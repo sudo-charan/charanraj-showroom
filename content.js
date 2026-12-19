@@ -46,35 +46,84 @@ const projects = [
   },
 ];
 
-
-const details=[
- ['In preview','Coordinating a group activity often takes several separate chats.','Hosts create free events, and members can join a group chat, vote in polls and set reminders.','',''],
- ['Local application','A final response alone does not explain where a safety check changed an AI request.','The service follows a request across two MCP servers and records the guard decisions under one trace ID.','',''],
- ['Live','Custom bouquets need details that a standard shopping cart cannot capture.','A bouquet builder turns a customer’s selections into a formatted WhatsApp order.','https://amrasstudio.vercel.app/','/assets/studio-screen.webp'],
- ['Live','People need a quick way to compare and save photos from a search.','The interface loads additional Unsplash results on demand and shows download progress.','https://image-search-engine-tawny-zeta.vercel.app/','/assets/search-screen.webp'],
- ['Source available','Teachers, administrators and students need different views of the same classroom information.','The React app uses Firebase for shared records and separate views for each role.','','']
+const details = [
+  [
+    "In preview",
+    "Coordinating a group activity often takes several separate chats.",
+    "Hosts create free events, and members can join a group chat, vote in polls and set reminders.",
+    "",
+    "",
+  ],
+  [
+    "Local application",
+    "A final response alone does not explain where a safety check changed an AI request.",
+    "The service follows a request across two MCP servers and records the guard decisions under one trace ID.",
+    "",
+    "",
+  ],
+  [
+    "Live",
+    "Custom bouquets need details that a standard shopping cart cannot capture.",
+    "A bouquet builder turns a customer’s selections into a formatted WhatsApp order.",
+    "https://amrasstudio.vercel.app/",
+    "/assets/studio-screen.webp",
+  ],
+  [
+    "Live",
+    "People need a quick way to compare and save photos from a search.",
+    "The interface loads additional Unsplash results on demand and shows download progress.",
+    "https://image-search-engine-tawny-zeta.vercel.app/",
+    "/assets/search-screen.webp",
+  ],
+  [
+    "Source available",
+    "Teachers, administrators and students need different views of the same classroom information.",
+    "The React app uses Firebase for shared records and separate views for each role.",
+    "",
+    "",
+  ],
 ];
-export const defaults={
-  profile:{
-    name:'Charanraj M',role:'Full-stack developer based in India.',
-    bio:'I build web and mobile apps with React, TypeScript and Python. I’m also interested in how software handles untrusted input. That curiosity led me to build GuardGPT, a local tool that checks AI prompts and responses.',
-    education:'B.Tech in Information Science and Engineering, NMAM Institute of Technology, Nitte · Class of 2027',
-    availability:'Open to internships and entry-level software roles',
-    resume:'/assets/charanraj-m.pdf', portrait:'', assistant:''
+export const defaults = {
+  profile: {
+    name: "Charanraj M",
+    role: "Full-stack developer based in India.",
+    bio: "I build web and mobile apps with React, TypeScript and Python. I’m also interested in how software handles untrusted input. That curiosity led me to build GuardGPT, a local tool that checks AI prompts and responses.",
+    education:
+      "B.Tech in Information Science and Engineering, NMAM Institute of Technology, Nitte · Class of 2027",
+    availability: "Open to internships and entry-level software roles",
+    resume: "/assets/charanraj-m.pdf",
+    portrait: "",
+    assistant: "",
   },
-  experience:[
-    {company:'Experimind Labs Pvt. Ltd.',role:'Software Developer Intern',detail:'June – July 2026 · Nitte'},
-    {company:'Zephyr Technologies and Solutions',role:'Full Stack Web Development Intern',detail:'Four months · Best Intern'},
-    {company:'Elevate Labs',role:'Java Developer Intern',detail:'Best Performer'}
+  experience: [
+    {
+      company: "Experimind Labs Pvt. Ltd.",
+      role: "Software Developer Intern",
+      detail: "June – July 2026 · Nitte",
+    },
+    {
+      company: "Zephyr Technologies and Solutions",
+      role: "Full Stack Web Development Intern",
+      detail: "Four months · Best Intern",
+    },
+    { company: "Elevate Labs", role: "Java Developer Intern", detail: "Best Performer" },
   ],
-  skills:[
-    {group:'Web & mobile',items:'React, React Native, TypeScript, JavaScript, HTML, CSS'},
-    {group:'Backend & data',items:'Python, Java, REST APIs, Firebase, Supabase, MongoDB, MySQL'},
-    {group:'Tools',items:'Git, GitHub, Linux, Docker, Postman, Figma'}
+  skills: [
+    { group: "Web & mobile", items: "React, React Native, TypeScript, JavaScript, HTML, CSS" },
+    { group: "Backend & data", items: "Python, Java, REST APIs, Firebase, Supabase, MongoDB, MySQL" },
+    { group: "Tools", items: "Git, GitHub, Linux, Docker, Postman, Figma" },
   ],
-  certificates:[],
-  projects:projects.map((project,i)=>{
-    const [status,problem,solution,demo,screenshot]=details[i];
-    return {...project,status,problem,solution,demo,screenshot,cover:'/assets/'+project.id+'.webp'};
-  })
+  certificates: [],
+  projects: projects.map((project, i) => {
+    const [status, problem, solution, demo, screenshot] = details[i];
+    return {
+      ...project,
+      status,
+      problem,
+      solution,
+      demo,
+      screenshot,
+      cover: "/assets/" + project.id + ".webp",
+    };
+  }),
 };

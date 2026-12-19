@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/admin
+Disallow: /api/contact
+Sitemap: https://charanraj-showroom.vercel.app/sitemap.xml

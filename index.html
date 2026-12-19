@@ -4,6 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://charanraj-showroom.vercel.app/" />
+    <meta property="og:url" content="https://charanraj-showroom.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="author" content="Charanraj M" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Charanraj M",
+          "url": "https://charanraj-showroom.vercel.app/",
+          "jobTitle": "Full-stack developer",
+          "sameAs": ["https://github.com/sudo-charan", "https://www.linkedin.com/in/charanrajm/"],
+          "knowsAbout": ["React", "JavaScript", "TypeScript", "Python", "Java", "AI security"]
+        }
+      }
+    </script>
     <title>Charanraj M — Full-stack Developer</title>
     <meta
       name="description"
@@ -14,7 +33,7 @@
       property="og:description"
       content="Full-stack developer based in India. Explore my work in web, mobile and AI security."
     />
-    <meta property="og:image" content="/assets/vibin.webp" />
+    <meta property="og:image" content="https://charanraj-showroom.vercel.app/assets/vibin.webp" />
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/hall.webp" as="image" />
@@ -30,12 +49,18 @@
         ><a href="#contact">Contact <i class="arrow down" aria-hidden="true"></i></a>
       </nav>
     </header>
-    <main><button id="recruiter" class="line" aria-pressed="false">Recruiter mode</button>
+    <main>
+      <button id="recruiter" class="line" aria-pressed="false">Recruiter mode</button>
       <section class="hall" aria-label="Project gallery">
         <div class="stage">
           <div class="room" aria-hidden="true"><div class="print"></div></div>
-          <div class="frames"></div>
-          <div class="grain"></div><div class="shadow"></div>
+          <div class="frames">
+            <div id="first" aria-hidden="true" class="art vibin">
+              <img src="/assets/vibin.webp" fetchpriority="high" alt="" />
+            </div>
+          </div>
+          <div class="grain"></div>
+          <div class="shadow"></div>
           <div class="intro">
             <h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
@@ -53,7 +78,9 @@
               </button>
             </div>
           </div>
-          <progress max="1" value="0" aria-label="Loading gallery" hidden></progress><button id="sound" aria-pressed="false">Sound off</button><nav class="rail" aria-label="Jump to a project"></nav>
+          <progress max="1" value="0" aria-label="Loading gallery" hidden></progress
+          ><button id="sound" aria-pressed="false">Sound off</button>
+          <nav class="rail" aria-label="Jump to a project"></nav>
           <button class="explore" type="button">
             Scroll to explore
             <svg
@@ -69,7 +96,8 @@
           </button>
         </div>
       </section>
-      <div id="work"><div id="summary" class="section"></div></div><section id="collection" class="section">
+      <div id="work"><div id="summary" class="section"></div></div>
+      <section id="collection" class="section">
         <h2>Selected work</h2>
         <div class="grid"></div>
         <noscript
@@ -79,8 +107,21 @@
         >
       </section>
       <section id="about" class="section">
-        <div class="identity"><h2>About me</h2><img id="portrait" alt="Charanraj M" hidden><a class="line resume" href="/assets/charanraj-m.pdf" target="_blank" rel="noopener">View résumé <i class="arrow"></i></a> <a class="line resume" href="/assets/charanraj-m.pdf" download="Charanraj-M.pdf">Download PDF</a></div>
-        <div class="bio"><p>Open to internships and entry-level software roles.</p>
+        <div class="identity">
+          <h2>About me</h2>
+          <img id="portrait" alt="Charanraj M" hidden /><a
+            class="line resume"
+            href="/assets/charanraj-m.pdf"
+            target="_blank"
+            rel="noopener"
+            >View résumé <i class="arrow"></i
+          ></a>
+          <a class="line resume" href="/assets/charanraj-m.pdf" download="Charanraj-M.pdf"
+            >Download PDF</a
+          >
+        </div>
+        <div class="bio">
+          <p>Open to internships and entry-level software roles.</p>
           <p>
             I’m Charanraj M, a full-stack developer studying Information Science and Engineering at NMAM
             Institute of Technology in Nitte, India.
@@ -90,7 +131,10 @@
             software handles untrusted input. That curiosity led me to build GuardGPT, a local tool that
             checks AI prompts and responses.
           </p>
-          <h3>Experience</h3><div class="row"><span>Experimind Labs Pvt. Ltd.</span><span>Software Developer Intern</span></div>
+          <h3>Experience</h3>
+          <div class="row">
+            <span>Experimind Labs Pvt. Ltd.</span><span>Software Developer Intern</span>
+          </div>
           <div class="row">
             <span>Zephyr Technologies and Solutions</span><span>Full Stack Web Development Intern</span>
           </div>
@@ -112,17 +156,21 @@
           >GitHub <i class="arrow" aria-hidden="true"></i
         ></a>
       </div>
-      <form id="message">
-<label>Name<input name="name" required maxlength="90" autocomplete="name"></label>
-<label>Email<input type="email" name="email" required maxlength="180" autocomplete="email"></label>
-<label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
-<label>Message<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea></label>
-<small>Your details go to my private inbox so I can reply.</small>
-<button class="line">Send message <i class="arrow"></i></button>
-<output role="status"></output>
-</form>
-<div class="end">
-        <span>© Charanraj M</span
+      <form id="message" method="post" action="/api/contact">
+        <label>Name<input name="name" required maxlength="90" autocomplete="name" /></label>
+        <label
+          >Email<input type="email" name="email" required maxlength="180" autocomplete="email"
+        /></label>
+        <label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <label
+          >Message<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea>
+        </label>
+        <small>Your details go to my private inbox so I can reply.</small>
+        <button class="line">Send message <i class="arrow"></i></button>
+        <output role="status"></output>
+      </form>
+      <div class="end">
+        <span>© Charanraj M</span><button id="consoleButton">Terminal</button
         ><a href="#home">Back to top <i class="arrow up" aria-hidden="true"></i></a>
       </div>
     </footer>
@@ -130,13 +178,19 @@
       <button type="button" class="close" aria-label="Close project" autofocus>×</button>
       <div id="detailArt"></div>
       <div class="details">
-        <small id="projectState"></small><h2 id="detailTitle"></h2>
+        <small id="projectState"></small>
+        <h2 id="detailTitle"></h2>
         <p id="description"></p>
         <p id="tech"></p>
-          <h3>Challenge</h3><p id="problem"></p>
-          <h3>Solution</h3><p id="solution"></p>
-          <p id="repository"></p><figure id="screen" hidden></figure>
-          <a class="line" id="demo" target="_blank" rel="noopener" hidden>Live demo <i class="arrow"></i></a>
+        <h3>Challenge</h3>
+        <p id="problem"></p>
+        <h3>Solution</h3>
+        <p id="solution"></p>
+        <p id="repository"></p>
+        <figure id="screen" hidden></figure>
+        <a class="line" id="demo" target="_blank" rel="noopener" hidden
+          >Live demo <i class="arrow"></i
+        ></a>
         <div class="actions">
           <a class="line" id="source" target="_blank" rel="noopener"
             >View on GitHub <i class="arrow" aria-hidden="true"></i
@@ -152,28 +206,55 @@
         </div>
       </div>
     </dialog>
-  <dialog id="ask" class="tool" aria-labelledby="askTitle">
-<button class="close" data-dismiss aria-label="Close assistant">×</button>
-<h2 id="askTitle">Ask Charan</h2>
-<p>Local AI assistant · Answers from this portfolio</p>
-<div id="conversation" role="log" aria-live="polite"><div class="answer">What would you like to know about Charanraj?</div></div>
-<div id="quick"></div>
-<form><input name="question" placeholder="Ask about a project or skill" aria-label="Your question" required maxlength="250" autofocus><button>Ask</button></form>
-</dialog>
-<dialog id="terminal" class="tool" aria-labelledby="terminalTitle">
-<button class="close" data-dismiss aria-label="Close terminal">×</button>
-<h2 id="terminalTitle">Terminal</h2>
-<p id="commands">about · projects · experience · skills · education · resume · contact · github · vault · clear · exit</p>
-<div id="output" role="log"></div>
-<form><input name="command" aria-label="Command" placeholder="$ help" autocomplete="off" maxlength="60" autofocus><button>Run</button></form>
-</dialog>
-<dialog id="vault" class="tool" aria-labelledby="vaultTitle">
-<button class="close" data-dismiss aria-label="Close vault">×</button>
-<h2 id="vaultTitle">The vault</h2>
-<p>Earlier experiments in layout, shopping flows and authentication</p>
-<a href="https://github.com/sudo-charan/flipkart_clone_html-css" class="line">Storefront in HTML and CSS</a>
-<a href="https://github.com/sudo-charan/nextjs-auth-app" class="line">Next.js authentication</a>
-<a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line">Recipe finder in PHP</a>
-</dialog>
-</body>
+    <dialog id="ask" class="tool" aria-labelledby="askTitle">
+      <button class="close" data-dismiss aria-label="Close assistant">×</button>
+      <h2 id="askTitle">Ask Charan</h2>
+      <p>Local AI assistant · Answers from this portfolio</p>
+      <div id="conversation" role="log" aria-live="polite">
+        <div class="answer">What would you like to know about Charanraj?</div>
+      </div>
+      <div id="quick"></div>
+      <form>
+        <input
+          name="question"
+          placeholder="Ask about a project or skill"
+          aria-label="Your question"
+          required
+          maxlength="250"
+          autofocus
+        /><button>Ask</button>
+      </form>
+    </dialog>
+    <dialog id="terminal" class="tool" aria-labelledby="terminalTitle">
+      <button class="close" data-dismiss aria-label="Close terminal">×</button>
+      <h2 id="terminalTitle">Terminal</h2>
+      <p id="commands">
+        about · projects · experience · skills · education · resume · contact · github · vault · clear ·
+        exit
+      </p>
+      <div id="output" role="log"></div>
+      <form>
+        <input
+          name="command"
+          aria-label="Command"
+          placeholder="$ help"
+          autocomplete="off"
+          maxlength="60"
+          autofocus
+        /><button>Run</button>
+      </form>
+    </dialog>
+    <dialog id="vault" class="tool" aria-labelledby="vaultTitle">
+      <button class="close" data-dismiss aria-label="Close vault">×</button>
+      <h2 id="vaultTitle">The vault</h2>
+      <p>Earlier experiments in layout, shopping flows and authentication</p>
+      <a href="https://github.com/sudo-charan/flipkart_clone_html-css" class="line"
+        >Storefront in HTML and CSS</a
+      >
+      <a href="https://github.com/sudo-charan/nextjs-auth-app" class="line">Next.js authentication</a>
+      <a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line"
+        >Recipe finder in PHP</a
+      >
+    </dialog>
+  </body>
 </html>

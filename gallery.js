@@ -1,17 +1,23 @@
-import {defaults} from './content.js';
-import {populate} from './profile.js';
+import { defaults } from "./content.js";
+import { populate } from "./profile.js";
 let renderScene;
-import './contact.js';
-async function loadContent(){
- try{
-   const res=await fetch('/api/content',{signal:AbortSignal.timeout(3800)});
-   if(res.ok){const published=await res.json();if(published.projects?.length)return published}
- }catch{/* A static build always has a complete local edition. */}
- return defaults;
+import "./contact.js";
+async function loadContent() {
+  try {
+    const res = await fetch("/api/content", { signal: AbortSignal.timeout(3800) });
+    if (res.ok) {
+      const published = await res.json();
+      if (published.projects?.length) return published;
+    }
+  } catch {
+    /* A static build always has a complete local edition. */
+  }
+  return defaults;
 }
-const data=await loadContent();
-const {projects}=data;
+const data = await loadContent();
+const { projects } = data;
 populate(data);
+document.querySelector("#first").remove();
 const $ = (selector) => document.querySelector(selector);
 const hall = $(".hall"),
   stage = $(".stage"),
@@ -28,7 +34,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 function artwork(project) {
   const art = document.createElement("span");
-  art.className = project.cover==='/assets/vibin.webp' ? 'art vibin' : 'art';
+  art.className = project.cover === "/assets/vibin.webp" ? "art vibin" : "art";
   const img = new Image();
   img.src = project.cover;
   img.alt = "";
@@ -43,32 +49,48 @@ function showDetail(index) {
   selected = (index + count) % count;
   const project = projects[selected];
   $("#detailArt").replaceChildren(artwork(project));
-  $('#projectState').textContent=project.category+' / '+project.status;
-  $('#problem').textContent=project.problem;
-  $('#solution').textContent=project.solution;
-  const demo=$('#demo');
-  demo.hidden=!project.demo;
-  if(project.demo) demo.href=project.demo;
-  const screen=$('#screen');
-  screen.hidden=!project.screenshot;
-  if(project.screenshot){
-    const img=new Image();img.src=project.screenshot;img.alt=project.name+' homepage';
+  $("#projectState").textContent = project.category + " / " + project.status;
+  $("#problem").textContent = project.problem;
+  $("#solution").textContent = project.solution;
+  const demo = $("#demo");
+  demo.hidden = !project.demo;
+  if (project.demo) demo.href = project.demo;
+  const screen = $("#screen");
+  screen.hidden = !project.screenshot;
+  if (project.screenshot) {
+    const img = new Image();
+    img.src = project.screenshot;
+    img.alt = project.name + " homepage";
     screen.replaceChildren(img);
-  }else screen.replaceChildren();
-  const info=$('#repository');
-  info.textContent='';
-  metadata??=fetch('/api/repos').then(r=>r.json()).catch(()=>[]);
-  metadata.then(repos=>{
-    if(project!==projects[selected]||!Array.isArray(repos))return;
-    const repo=repos.find(r=>r.name===project.repo);
-    if(repo?.pushed_at)info.textContent='GitHub · '+(repo.language||'Source')+' · Updated '+new Date(repo.pushed_at).toLocaleDateString('en-GB');
+  } else screen.replaceChildren();
+  const info = $("#repository");
+  info.textContent = "";
+  metadata ??= fetch("/api/repos")
+    .then((r) => r.json())
+    .catch(() => []);
+  metadata.then((repos) => {
+    if (project !== projects[selected] || !Array.isArray(repos)) return;
+    const repo = repos.find((r) => r.name === project.repo);
+    if (repo?.pushed_at)
+      info.textContent =
+        "GitHub · " +
+        (repo.language || "Source") +
+        " · Updated " +
+        new Date(repo.pushed_at).toLocaleDateString("en-GB");
   });
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
   $("#tech").textContent = project.tech;
   $("#source").href = "https://github.com/sudo-charan/" + project.repo;
   if (!dialog.open) dialog.showModal();
-  if(!reduced.matches) $('#detailArt').animate([{opacity:.3,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:390,easing:'ease-out'});
+  if (!reduced.matches)
+    $("#detailArt").animate(
+      [
+        { opacity: 0.3, transform: "scale(.97)" },
+        { opacity: 1, transform: "scale(1)" },
+      ],
+      { duration: 390, easing: "ease-out" },
+    );
   dialog.scrollTop = 0;
 }
 $(".close").onclick = () => dialog.close();
@@ -89,13 +111,15 @@ document.querySelectorAll("[data-move]").forEach((button) => {
 
 const frames = projects.map((project, i) => {
   const stop = document.createElement("div");
-  stop.id = "frame-"+project.id;
+  stop.id = "frame-" + project.id;
   stop.style.position = "absolute";
   hall.prepend(stop);
   const tick = document.createElement("a");
   tick.href = "#" + stop.id;
   tick.setAttribute("aria-label", project.name);
-  const name=document.createElement('span');name.textContent=project.name;tick.append(name);
+  const name = document.createElement("span");
+  name.textContent = project.name;
+  tick.append(name);
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
@@ -103,9 +127,9 @@ const frames = projects.map((project, i) => {
   tile.append(artwork(project));
   const label = document.createElement("span");
   label.className = "row";
-  const category=document.createElement('small');
-  category.textContent=project.category;
-  label.append(name.cloneNode(true),category);
+  const category = document.createElement("small");
+  category.textContent = project.category;
+  label.append(name.cloneNode(true), category);
   tile.append(label);
   $(".grid").append(tile);
 
@@ -174,10 +198,13 @@ function render() {
     });
     if (active >= 0) {
       $("#counter").textContent = number(active + 1) + " / " + number(count);
-      $('#inspect').textContent=projects[active].name;
+      $("#inspect").textContent = projects[active].name;
     }
   }
-  if(renderScene && stage.classList.contains('immersive') && !reduced.matches){renderScene(progress,mobile);return;}
+  if (renderScene && stage.classList.contains("immersive") && !reduced.matches) {
+    renderScene(progress, mobile);
+    return;
+  }
   frames.forEach(({ frame, reflection }, i) => {
     const distance = i + 1 - progress;
     const hidden = distance <= -0.94 || distance > 3.6;
@@ -235,7 +262,14 @@ document.querySelectorAll("[data-step]").forEach((button) => {
   button.onclick = () => move(Number(button.dataset.step));
 });
 document.addEventListener("keydown", (event) => {
-  if (event.target.matches('input,textarea,select') || document.querySelector('dialog:not(#project)[open]') || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (
+    event.target.matches("input,textarea,select") ||
+    document.querySelector("dialog:not(#project)[open]") ||
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey
+  )
+    return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
   if (dialog.open) showDetail(selected + delta);
@@ -255,54 +289,91 @@ window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
 
-function initScene(){if(!reduced.matches && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')){
-  const meter=$('progress');meter.hidden=false;
-  import('./scene.js').then(({createScene})=>createScene(stage,projects,showDetail,value=>meter.value=value)).then(draw=>{
-    if(!draw)return;
-    renderScene=draw;stage.classList.add('immersive');
-    render();
-    stage.classList.add('immersive');
-  }).catch(()=>stage.classList.remove('immersive')).finally(()=>meter.hidden=true);
+function initScene() {
+  if (
+    !reduced.matches &&
+    !navigator.connection?.saveData &&
+    !new URLSearchParams(location.search).has("lite")
+  ) {
+    const meter = $("progress");
+    meter.hidden = false;
+    import("./scene.js")
+      .then(({ createScene }) =>
+        createScene(stage, projects, showDetail, (value) => (meter.value = value)),
+      )
+      .then((draw) => {
+        if (!draw) return;
+        renderScene = draw;
+        stage.classList.add("immersive");
+        render();
+      })
+      .catch(() => stage.classList.remove("immersive"))
+      .finally(() => (meter.hidden = true));
+  }
 }
-
-}
-if(new URLSearchParams(location.search).get('view')!=='recruiter')initScene();
-else document.querySelector('#recruiter').addEventListener('click',()=>requestAnimationFrame(()=>{layout();initScene()}),{once:true});
+if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
+else
+  document.querySelector("#recruiter").addEventListener(
+    "click",
+    () =>
+      requestAnimationFrame(() => {
+        layout();
+        initScene();
+      }),
+    { once: true },
+  );
 // Opt-in ambient chord. Pause it whenever the page is in the background.
-let audio,gain;
-const sound=$('#sound');
-if(!window.AudioContext)sound.hidden=true;
-function volume(){
-  if(!gain)return;
-  const audible=sound.getAttribute('aria-pressed')==='true'&&!document.hidden;
-  gain.gain.setTargetAtTime(audible?.019:0,audio.currentTime,.22);
+let audio, gain;
+const sound = $("#sound");
+if (!window.AudioContext) sound.hidden = true;
+function volume() {
+  if (!gain) return;
+  const audible = sound.getAttribute("aria-pressed") === "true" && !document.hidden;
+  gain.gain.setTargetAtTime(audible ? 0.019 : 0, audio.currentTime, 0.22);
 }
-sound.onclick=()=>{
-  if(!audio){
-    audio=new AudioContext();
-    gain=audio.createGain();gain.gain.value=0;gain.connect(audio.destination);
-    for(const frequency of [110,164.81,220.3,277.18]){
-      const note=audio.createOscillator();note.frequency.value=frequency;note.connect(gain);note.start();
+sound.onclick = () => {
+  if (!audio) {
+    audio = new AudioContext();
+    gain = audio.createGain();
+    gain.gain.value = 0;
+    gain.connect(audio.destination);
+    for (const frequency of [110, 164.81, 220.3, 277.18]) {
+      const note = audio.createOscillator();
+      note.frequency.value = frequency;
+      note.connect(gain);
+      note.start();
     }
   }
   audio.resume();
-  const on=sound.getAttribute('aria-pressed')!=='true';
-  sound.setAttribute('aria-pressed',String(on));sound.textContent=on?'Sound on':'Sound off';
+  const on = sound.getAttribute("aria-pressed") !== "true";
+  sound.setAttribute("aria-pressed", String(on));
+  sound.textContent = on ? "Sound on" : "Sound off";
   volume();
 };
-document.addEventListener('visibilitychange',volume);
+document.addEventListener("visibilitychange", volume);
 
 // Vertical touch movement stays native. Horizontal swipes move one gallery stop.
 let startTouch;
-stage.addEventListener('touchstart',event=>{
- const t=event.touches[0];
- startTouch=event.touches.length===1 && !event.target.closest('nav') ? [t.clientX,t.clientY] : null;
-},{passive:true});
-stage.addEventListener('touchend',event=>{
- if(!startTouch)return;
- const t=event.changedTouches[0],dx=t.clientX-startTouch[0],dy=t.clientY-startTouch[1];
- startTouch=null;
- if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*2)move(dx<0?1:-1);
-},{passive:true});
-import {tools} from './tools.js';
-tools(data,showDetail);
+stage.addEventListener(
+  "touchstart",
+  (event) => {
+    const t = event.touches[0];
+    startTouch =
+      event.touches.length === 1 && !event.target.closest("nav") ? [t.clientX, t.clientY] : null;
+  },
+  { passive: true },
+);
+stage.addEventListener(
+  "touchend",
+  (event) => {
+    if (!startTouch) return;
+    const t = event.changedTouches[0],
+      dx = t.clientX - startTouch[0],
+      dy = t.clientY - startTouch[1];
+    startTouch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
+  },
+  { passive: true },
+);
+import { tools } from "./tools.js";
+tools(data, showDetail);
