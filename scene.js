@@ -55,7 +55,7 @@ export async function createScene(stage,projects,open,ready){
     const texture=await loader.loadAsync(p.cover||'/assets/'+p.id+'.webp');
     texture.colorSpace=T.SRGBColorSpace;
     texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);
-    if(p.id==='vibin' && !p.cover){
+    if(p.cover==='/assets/vibin.webp'){
       const logo=document.createElement('canvas');
       logo.width=1280;logo.height=720;
       const c=logo.getContext('2d');c.drawImage(texture.image,0,0,1280,720);
