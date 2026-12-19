@@ -37,20 +37,24 @@
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/hall.webp" as="image" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/exhibit.css" />
     <script src="/gallery.js" type="module"></script>
   </head>
   <body id="home">
-    <a class="skip" href="#work">Skip to projects</a>
-    <header>
+    <div id="pointer" aria-hidden="true"></div><a class="skip" href="#work">Skip to projects</a>
+    <header id="mast">
       <a class="mark" href="#home" aria-label="Charanraj M, home">CR</a>
-      <nav aria-label="Main">
-        <button id="askButton">Ask Charan</button><a href="#work">Projects</a><a href="#about">About</a
-        ><a href="#contact">Contact <i class="arrow down" aria-hidden="true"></i></a>
+      <nav aria-label="Main" id="primary">
+        <a href="#home" aria-current="location">Gallery</a><a href="#work">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
       </nav>
+      <div class="utilities">
+        <button id="askButton"><span aria-hidden="true">✦</span> Ask Charan</button>
+        <button id="recruiter" aria-pressed="false">Recruiter mode</button>
+        <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="Toggle navigation"><i></i><i></i></button>
+      </div>
     </header>
     <main>
-      <button id="recruiter" class="line" aria-pressed="false">Recruiter mode</button>
       <section class="hall" aria-label="Project gallery">
         <div class="stage">
           <div class="room" aria-hidden="true"><div class="print"></div></div>
@@ -62,9 +66,9 @@
           <div class="grain"></div>
           <div class="shadow"></div>
           <div class="intro">
-            <h1>Charanraj M</h1>
+            <div class="eyebrow"><i></i> Developer portfolio</div><h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
-            <a class="line" href="#work">View all projects</a>
+            <div class="heroActions"><a class="line" href="#work">View all projects <i class="arrow down"></i></a></div>
           </div>
           <div class="caption" hidden>
             <span id="counter"></span>
@@ -78,8 +82,8 @@
               </button>
             </div>
           </div>
-          <progress max="1" value="0" aria-label="Loading gallery" hidden></progress
-          ><button id="sound" aria-pressed="false">Sound off</button>
+          <div id="loading" hidden><span class="mark">CR</span><progress max="1" value="0" aria-label="Loading gallery"></progress><small>0%</small></div>
+          <button id="sound" aria-pressed="false">Sound off</button>
           <nav class="rail" aria-label="Jump to a project"></nav>
           <button class="explore" type="button">
             Scroll to explore
@@ -98,7 +102,7 @@
       </section>
       <div id="work"><div id="summary" class="section"></div></div>
       <section id="collection" class="section">
-        <h2>Selected work</h2>
+        <div class="sectionHead"><h2>Selected work</h2></div>
         <div class="grid"></div>
         <noscript
           ><p>
@@ -166,7 +170,7 @@
           >Message<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea>
         </label>
         <small>Your details go to my private inbox so I can reply.</small>
-        <button class="line">Send message <i class="arrow"></i></button>
+        <button class="send">Send message <i class="arrow"></i></button>
         <output role="status"></output>
       </form>
       <div class="end">

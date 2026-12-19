@@ -2,6 +2,8 @@ import { defaults } from "./content.js";
 import { populate } from "./profile.js";
 let renderScene;
 import "./contact.js";
+import {navigation} from "./navigation.js";
+navigation();
 async function loadContent() {
   try {
     const res = await fetch("/api/content", { signal: AbortSignal.timeout(3800) });
@@ -93,7 +95,7 @@ function showDetail(index) {
     );
   dialog.scrollTop = 0;
 }
-$(".close").onclick = () => dialog.close();
+$("#project .close").onclick = () => dialog.close();
 dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
   const box = dialog.getBoundingClientRect();
@@ -123,7 +125,7 @@ const frames = projects.map((project, i) => {
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
-  tile.className = "tile";
+  tile.className = "tile";tile.dataset.cursor="Open";
   tile.append(artwork(project));
   const label = document.createElement("span");
   label.className = "row";
@@ -134,7 +136,7 @@ const frames = projects.map((project, i) => {
   $(".grid").append(tile);
 
   const frame = document.createElement("button");
-  frame.className = "frame";
+  frame.className = "frame";frame.dataset.cursor="Open";
   frame.setAttribute("aria-label", "Open " + project.name);
   frame.tabIndex = -1;
   frame.append(artwork(project));
@@ -272,6 +274,7 @@ document.addEventListener("keydown", (event) => {
     return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
+  if (document.body.classList.contains("recruiter") && !dialog.open)return;
   if (dialog.open) showDetail(selected + delta);
   else if (scrollY <= step * count && step) move(delta);
 });
@@ -295,11 +298,12 @@ function initScene() {
     !navigator.connection?.saveData &&
     !new URLSearchParams(location.search).has("lite")
   ) {
-    const meter = $("progress");
-    meter.hidden = false;
+    const meter = $("progress"), load=$("#loading");
+    load.hidden=false;
+    const timeout=setTimeout(()=>load.hidden=true,3500);
     import("./scene.js")
       .then(({ createScene }) =>
-        createScene(stage, projects, showDetail, (value) => (meter.value = value)),
+        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.lastElementChild.textContent=Math.round(100*value)+"%"}),
       )
       .then((draw) => {
         if (!draw) return;
@@ -308,7 +312,7 @@ function initScene() {
         render();
       })
       .catch(() => stage.classList.remove("immersive"))
-      .finally(() => (meter.hidden = true));
+      .finally(()=>{clearTimeout(timeout); load.hidden=true});
   }
 }
 if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
