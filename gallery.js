@@ -7,7 +7,7 @@ populate(data);
 const $ = (selector) => document.querySelector(selector);
 const hall = $(".hall"),
   stage = $(".stage"),
-  dialog = $("dialog");
+  dialog = $("#project");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
@@ -160,7 +160,7 @@ function render() {
       $('#inspect').textContent=projects[active].name;
     }
   }
-  if(renderScene && !reduced.matches){renderScene(progress,mobile);return;}
+  if(renderScene && stage.classList.contains('immersive') && !reduced.matches){renderScene(progress,mobile);return;}
   frames.forEach(({ frame, reflection }, i) => {
     const distance = i + 1 - progress;
     const hidden = distance <= -0.94 || distance > 3.6;
@@ -218,7 +218,7 @@ document.querySelectorAll("[data-step]").forEach((button) => {
   button.onclick = () => move(Number(button.dataset.step));
 });
 document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target.matches('input,textarea,select') || document.querySelector('dialog:not(#project)[open]') || event.altKey || event.metaKey || event.ctrlKey) return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
   if (dialog.open) showDetail(selected + delta);
@@ -238,11 +238,11 @@ window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
 
-if(!reduced.matches){
+if(!reduced.matches && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')){
   const meter=$('progress');meter.hidden=false;
   import('./scene.js').then(({createScene})=>createScene(stage,projects,showDetail,value=>meter.value=value)).then(draw=>{
     if(!draw)return;
-    renderScene=draw;
+    renderScene=draw;stage.classList.add('immersive');
     render();
     stage.classList.add('immersive');
   }).catch(()=>stage.classList.remove('immersive')).finally(()=>meter.hidden=true);
@@ -271,3 +271,16 @@ sound.onclick=()=>{
   volume();
 };
 document.addEventListener('visibilitychange',volume);
+
+// Vertical touch movement stays native. Horizontal swipes move one gallery stop.
+let startTouch;
+stage.addEventListener('touchstart',event=>{
+ const t=event.touches[0];
+ startTouch=event.touches.length===1 && !event.target.closest('nav') ? [t.clientX,t.clientY] : null;
+},{passive:true});
+stage.addEventListener('touchend',event=>{
+ if(!startTouch)return;
+ const t=event.changedTouches[0],dx=t.clientX-startTouch[0],dy=t.clientY-startTouch[1];
+ startTouch=null;
+ if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*2)move(dx<0?1:-1);
+},{passive:true});
