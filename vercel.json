@@ -3,6 +3,10 @@
     {
       "source": "/showroom",
       "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
     }
   ],
   "headers": [

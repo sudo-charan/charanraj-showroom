@@ -112,7 +112,16 @@
           >GitHub <i class="arrow" aria-hidden="true"></i
         ></a>
       </div>
-      <div class="end">
+      <form id="message">
+<label>Name<input name="name" required maxlength="90" autocomplete="name"></label>
+<label>Email<input type="email" name="email" required maxlength="180" autocomplete="email"></label>
+<label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+<label>Message<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea></label>
+<small>Your details go to my private inbox so I can reply.</small>
+<button class="line">Send message <i class="arrow"></i></button>
+<output role="status"></output>
+</form>
+<div class="end">
         <span>© Charanraj M</span
         ><a href="#home">Back to top <i class="arrow up" aria-hidden="true"></i></a>
       </div>
