@@ -691,3 +691,22 @@ progress{position:absolute;top:0;left:0;width:100%;height:2px;accent-color:var(-
 #projectState{display:block;margin-bottom:9px;color:#ceb797}
 #demo{margin-top:12px}
 .tile .row span:after,#inspect:after{content:'';display:inline-block;background:currentColor;width:1em;height:1em;vertical-align:-.12em;margin-left:.4em;mask:url(/assets/arrow.svg) center/contain no-repeat;transform:rotate(-45deg)}
+@media(max-width:950px){.bio .row span+span{max-width:none;margin-top:4px}}
+@media(max-width:720px){
+  .caption{bottom:24%;background:#0009}
+  .tile .row,.bio .row{overflow-wrap:anywhere}
+  .rail{max-width:54vw;overflow-x:auto;scrollbar-width:none}
+  .rail a{flex:none}
+  .intro{bottom:17%;max-width:90%}
+  #sound{bottom:9px;right:var(--edge)}
+  .explore{bottom:52px}
+  .rail{bottom:10px}
+  .actions{flex-wrap:wrap}
+  #inspect{max-width:42vw;line-height:1.2;overflow-wrap:anywhere}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .intro{bottom:16%}.intro .line{font-size:13px}.intro p{margin:5px 0}
+ .explore{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){#sound{display:none}}
+@media(prefers-reduced-motion:reduce){.explore,.rail,.caption{display:none!important}}
