@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Charanraj M — Full-stack Developer</title>
+    <meta
+      name="description"
+      content="Explore Charanraj M’s portfolio of mobile apps, web projects and AI security tools, from VIBIN to GuardGPT."
+    />
+    <meta property="og:title" content="Charanraj M — The Project Gallery" />
+    <meta
+      property="og:description"
+      content="Full-stack developer based in India. Explore my work in web, mobile and AI security."
+    />
+    <meta property="og:image" content="/assets/vibin.webp" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" href="assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/hall.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="gallery.js" defer></script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#work">Skip to projects</a>
+    <header>
+      <a class="mark" href="#home" aria-label="Charanraj M, home">CR</a>
+      <nav aria-label="Main">
+        <a href="#work">Projects</a><a href="#about">About</a
+        ><a href="#contact">Contact <i class="arrow down" aria-hidden="true"></i></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hall" aria-label="Project gallery">
+        <div class="stage">
+          <div class="room" aria-hidden="true"><div class="print"></div></div>
+          <div class="frames"></div>
+          <div class="shadow"></div>
+          <div class="intro">
+            <h1>Charanraj M</h1>
+            <p>Full-stack developer based in India.</p>
+            <a class="line" href="#work">View all projects</a>
+          </div>
+          <div class="caption" hidden>
+            <span id="counter"></span>
+            <button id="inspect" type="button"></button>
+            <div class="arrows">
+              <button type="button" data-step="-1" aria-label="Previous frame">
+                <i class="arrow left"></i>
+              </button>
+              <button type="button" data-step="1" aria-label="Next frame">
+                <i class="arrow right"></i>
+              </button>
+            </div>
+          </div>
+          <nav class="rail" aria-label="Jump to a project"></nav>
+          <button class="explore" type="button">
+            Scroll to explore
+            <svg
+              width="15"
+              height="22"
+              viewBox="0 0 15 22"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M7.5 1v19m-6-6 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </section>
+      <section id="work" class="section">
+        <h2>Selected work</h2>
+        <div class="grid"></div>
+        <noscript
+          ><p>
+            <a class="line" href="https://github.com/sudo-charan">Browse all projects on GitHub</a>
+          </p></noscript
+        >
+      </section>
+      <section id="about" class="section">
+        <h2>About me</h2>
+        <div class="bio">
+          <p>
+            I’m Charanraj M, a full-stack developer studying Information Science and Engineering at NMAM
+            Institute of Technology in Nitte, India.
+          </p>
+          <p>
+            I build web and mobile apps with React, TypeScript and Python. I’m also interested in how
+            software handles untrusted input. That curiosity led me to build GuardGPT, a local tool that
+            checks AI prompts and responses.
+          </p>
+          <h3>Experience</h3>
+          <div class="row">
+            <span>Zephyr Technologies and Solutions</span><span>Full Stack Web Development Intern</span>
+          </div>
+          <div class="row"><span>Elevate Labs</span><span>Java Developer Intern</span></div>
+          <h3>Tools &amp; languages</h3>
+          <p>
+            JavaScript, TypeScript, Python, Java, React, React Native, Firebase, Supabase, Git and Linux
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer id="contact" class="section">
+      <h2>Get in touch</h2>
+      <div class="links">
+        <a class="line" href="https://www.linkedin.com/in/charanrajm/" target="_blank" rel="noopener"
+          >LinkedIn <i class="arrow" aria-hidden="true"></i
+        ></a>
+        <a class="line" href="https://github.com/sudo-charan" target="_blank" rel="noopener"
+          >GitHub <i class="arrow" aria-hidden="true"></i
+        ></a>
+      </div>
+      <div class="end">
+        <span>© Charanraj M</span
+        ><a href="#home">Back to top <i class="arrow up" aria-hidden="true"></i></a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="detailTitle">
+      <button type="button" class="close" aria-label="Close project" autofocus>×</button>
+      <div id="detailArt"></div>
+      <div class="details">
+        <h2 id="detailTitle"></h2>
+        <p id="description"></p>
+        <p id="tech"></p>
+        <div class="actions">
+          <a class="line" id="source" target="_blank" rel="noopener"
+            >View on GitHub <i class="arrow" aria-hidden="true"></i
+          ></a>
+          <div class="arrows">
+            <button type="button" data-move="-1" aria-label="Previous project">
+              <i class="arrow left"></i>
+            </button>
+            <button type="button" data-move="1" aria-label="Next project">
+              <i class="arrow right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
