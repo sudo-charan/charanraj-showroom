@@ -15,11 +15,11 @@
       content="Full-stack developer based in India. Explore my work in web, mobile and AI security."
     />
     <meta property="og:image" content="/assets/vibin.webp" />
-    <link rel="icon" href="mark.svg" />
-    <link rel="preload" href="assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/hall.webp" as="image" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" href="/assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/hall.webp" as="image" />
     <link rel="stylesheet" href="style.css" />
-    <script src="gallery.js" defer></script>
+    <script src="/gallery.js" type="module"></script>
   </head>
   <body id="home">
     <a class="skip" href="#work">Skip to projects</a>
@@ -35,7 +35,7 @@
         <div class="stage">
           <div class="room" aria-hidden="true"><div class="print"></div></div>
           <div class="frames"></div>
-          <div class="shadow"></div>
+          <div class="grain"></div><div class="shadow"></div>
           <div class="intro">
             <h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
@@ -53,7 +53,7 @@
               </button>
             </div>
           </div>
-          <nav class="rail" aria-label="Jump to a project"></nav>
+          <progress max="1" value="0" aria-label="Loading gallery" hidden></progress><button id="sound" aria-pressed="false">Sound off</button><nav class="rail" aria-label="Jump to a project"></nav>
           <button class="explore" type="button">
             Scroll to explore
             <svg
