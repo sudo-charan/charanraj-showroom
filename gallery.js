@@ -1,7 +1,15 @@
 import {defaults} from './content.js';
 import {populate} from './profile.js';
 let renderScene;
-const data=defaults;
+import './contact.js';
+async function loadContent(){
+ try{
+   const res=await fetch('/api/content',{signal:AbortSignal.timeout(3800)});
+   if(res.ok){const published=await res.json();if(published.projects?.length)return published}
+ }catch{/* A static build always has a complete local edition. */}
+ return defaults;
+}
+const data=await loadContent();
 const {projects}=data;
 populate(data);
 const $ = (selector) => document.querySelector(selector);
