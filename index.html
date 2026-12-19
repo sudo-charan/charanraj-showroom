@@ -26,11 +26,11 @@
     <header>
       <a class="mark" href="#home" aria-label="Charanraj M, home">CR</a>
       <nav aria-label="Main">
-        <a href="#work">Projects</a><a href="#about">About</a
+        <button id="askButton">Ask Charan</button><a href="#work">Projects</a><a href="#about">About</a
         ><a href="#contact">Contact <i class="arrow down" aria-hidden="true"></i></a>
       </nav>
     </header>
-    <main>
+    <main><button id="recruiter" class="line" aria-pressed="false">Recruiter mode</button>
       <section class="hall" aria-label="Project gallery">
         <div class="stage">
           <div class="room" aria-hidden="true"><div class="print"></div></div>
@@ -69,7 +69,7 @@
           </button>
         </div>
       </section>
-      <section id="work" class="section">
+      <div id="work"><div id="summary" class="section"></div></div><section id="collection" class="section">
         <h2>Selected work</h2>
         <div class="grid"></div>
         <noscript
@@ -135,7 +135,7 @@
         <p id="tech"></p>
           <h3>Challenge</h3><p id="problem"></p>
           <h3>Solution</h3><p id="solution"></p>
-          <figure id="screen" hidden></figure>
+          <p id="repository"></p><figure id="screen" hidden></figure>
           <a class="line" id="demo" target="_blank" rel="noopener" hidden>Live demo <i class="arrow"></i></a>
         <div class="actions">
           <a class="line" id="source" target="_blank" rel="noopener"
@@ -152,5 +152,28 @@
         </div>
       </div>
     </dialog>
-  </body>
+  <dialog id="ask" class="tool" aria-labelledby="askTitle">
+<button class="close" data-dismiss aria-label="Close assistant">×</button>
+<h2 id="askTitle">Ask Charan</h2>
+<p>Local AI assistant · Answers from this portfolio</p>
+<div id="conversation" role="log" aria-live="polite"><div class="answer">What would you like to know about Charanraj?</div></div>
+<div id="quick"></div>
+<form><input name="question" placeholder="Ask about a project or skill" aria-label="Your question" required maxlength="250" autofocus><button>Ask</button></form>
+</dialog>
+<dialog id="terminal" class="tool" aria-labelledby="terminalTitle">
+<button class="close" data-dismiss aria-label="Close terminal">×</button>
+<h2 id="terminalTitle">Terminal</h2>
+<p id="commands">about · projects · experience · skills · education · resume · contact · github · vault · clear · exit</p>
+<div id="output" role="log"></div>
+<form><input name="command" aria-label="Command" placeholder="$ help" autocomplete="off" maxlength="60" autofocus><button>Run</button></form>
+</dialog>
+<dialog id="vault" class="tool" aria-labelledby="vaultTitle">
+<button class="close" data-dismiss aria-label="Close vault">×</button>
+<h2 id="vaultTitle">The vault</h2>
+<p>Earlier experiments in layout, shopping flows and authentication</p>
+<a href="https://github.com/sudo-charan/flipkart_clone_html-css" class="line">Storefront in HTML and CSS</a>
+<a href="https://github.com/sudo-charan/nextjs-auth-app" class="line">Next.js authentication</a>
+<a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line">Recipe finder in PHP</a>
+</dialog>
+</body>
 </html>
