@@ -37,6 +37,7 @@ function artwork(project) {
   return art;
 }
 
+let metadata;
 let selected = 0;
 function showDetail(index) {
   selected = (index + count) % count;
@@ -54,6 +55,14 @@ function showDetail(index) {
     const img=new Image();img.src=project.screenshot;img.alt=project.name+' homepage';
     screen.replaceChildren(img);
   }else screen.replaceChildren();
+  const info=$('#repository');
+  info.textContent='';
+  metadata??=fetch('/api/repos').then(r=>r.json()).catch(()=>[]);
+  metadata.then(repos=>{
+    if(project!==projects[selected]||!Array.isArray(repos))return;
+    const repo=repos.find(r=>r.name===project.repo);
+    if(repo?.pushed_at)info.textContent='GitHub · '+(repo.language||'Source')+' · Updated '+new Date(repo.pushed_at).toLocaleDateString('en-GB');
+  });
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
   $("#tech").textContent = project.tech;
@@ -246,7 +255,7 @@ window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
 
-if(!reduced.matches && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')){
+function initScene(){if(!reduced.matches && !navigator.connection?.saveData && !new URLSearchParams(location.search).has('lite')){
   const meter=$('progress');meter.hidden=false;
   import('./scene.js').then(({createScene})=>createScene(stage,projects,showDetail,value=>meter.value=value)).then(draw=>{
     if(!draw)return;
@@ -256,6 +265,9 @@ if(!reduced.matches && !navigator.connection?.saveData && !new URLSearchParams(l
   }).catch(()=>stage.classList.remove('immersive')).finally(()=>meter.hidden=true);
 }
 
+}
+if(new URLSearchParams(location.search).get('view')!=='recruiter')initScene();
+else document.querySelector('#recruiter').addEventListener('click',()=>requestAnimationFrame(()=>{layout();initScene()}),{once:true});
 // Opt-in ambient chord. Pause it whenever the page is in the background.
 let audio,gain;
 const sound=$('#sound');
@@ -292,3 +304,5 @@ stage.addEventListener('touchend',event=>{
  startTouch=null;
  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*2)move(dx<0?1:-1);
 },{passive:true});
+import {tools} from './tools.js';
+tools(data,showDetail);
