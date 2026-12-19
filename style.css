@@ -680,3 +680,14 @@ progress{position:absolute;top:0;left:0;width:100%;height:2px;accent-color:var(-
   dialog[open]{animation-duration:.32s}
   @keyframes enter{from{opacity:0;translate:0 9px}to{translate:0 0}}
 }
+.resume{margin:16px 20px 0 0}
+.bio .availability{font-size:15px;color:#e7c9a8}
+.bio .row small{display:block;margin-top:5px;color:#aca296}
+.bio .row span+span{max-width:58%}
+.details h3{margin:25px 0 0;font-size:27px}
+.details h3+p{margin-top:5px;color:var(--dim)}
+#screen img,#portrait{width:100%;margin-top:25px}
+#portrait{max-width:300px}
+#projectState{display:block;margin-bottom:9px;color:#ceb797}
+#demo{margin-top:12px}
+.tile .row span:after,#inspect:after{content:'';display:inline-block;background:currentColor;width:1em;height:1em;vertical-align:-.12em;margin-left:.4em;mask:url(/assets/arrow.svg) center/contain no-repeat;transform:rotate(-45deg)}

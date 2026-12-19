@@ -1,52 +1,9 @@
+import {defaults} from './content.js';
+import {populate} from './profile.js';
 let renderScene;
-const projects = [
-  {
-    id: "vibin",
-    name: "VIBIN",
-    category: "Mobile app",
-    repo: "VIBIN-Production",
-    description:
-      "Find a free group activity nearby, join the chat and help pick a time. I built VIBIN around the small decisions that turn a plan into a meetup. The app is in preview for adults in India.",
-    tech: "React Native · Expo · Supabase",
-  },
-  {
-    id: "guard",
-    name: "GuardGPT",
-    category: "AI security",
-    repo: "GuardGPT_Main",
-    description:
-      "GuardGPT checks prompts before they reach a local language model and reviews answers before returning them. A shared trace ID lets developers follow a request through the checks and see where a decision was made.",
-    tech: "Python · LangGraph · MCP · Ollama",
-  },
-  {
-    id: "studio",
-    name: "Amra’s Studio",
-    category: "Storefront",
-    repo: "AmrasStudio",
-    description:
-      "A storefront for a handmade flower studio in Goa. Customers can browse arrangements, build a custom bouquet and send their choices to the studio in a single WhatsApp message.",
-    tech: "React · TypeScript · Vite",
-  },
-  {
-    id: "search",
-    name: "Image Search",
-    category: "Web app",
-    repo: "image_search_engine",
-    description:
-      "A photo search tool built around the Unsplash API. Browse by keyword or category, open a photo to inspect its details and track your download as it runs.",
-    tech: "JavaScript · HTML · CSS · Unsplash API",
-  },
-  {
-    id: "study",
-    name: "StudyHub",
-    category: "Education",
-    repo: "StudyHub-LMS_Web",
-    description:
-      "A school learning management system that brings teachers, students and administrators into one web app. Firebase keeps classroom information up to date across their views.",
-    tech: "React · TypeScript · Firebase",
-  },
-];
-
+const data=defaults;
+const {projects}=data;
+populate(data);
 const $ = (selector) => document.querySelector(selector);
 const hall = $(".hall"),
   stage = $(".stage"),
@@ -63,9 +20,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 function artwork(project) {
   const art = document.createElement("span");
-  art.className = "art " + project.id;
+  art.className = project.cover==='/assets/vibin.webp' ? 'art vibin' : 'art';
   const img = new Image();
-  img.src = "assets/" + project.id + ".webp";
+  img.src = project.cover;
   img.alt = "";
   img.draggable = false;
   art.append(img);
@@ -77,6 +34,18 @@ function showDetail(index) {
   selected = (index + count) % count;
   const project = projects[selected];
   $("#detailArt").replaceChildren(artwork(project));
+  $('#projectState').textContent=project.category+' / '+project.status;
+  $('#problem').textContent=project.problem;
+  $('#solution').textContent=project.solution;
+  const demo=$('#demo');
+  demo.hidden=!project.demo;
+  if(project.demo) demo.href=project.demo;
+  const screen=$('#screen');
+  screen.hidden=!project.screenshot;
+  if(project.screenshot){
+    const img=new Image();img.src=project.screenshot;img.alt=project.name+' homepage';
+    screen.replaceChildren(img);
+  }else screen.replaceChildren();
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
   $("#tech").textContent = project.tech;
@@ -103,13 +72,13 @@ document.querySelectorAll("[data-move]").forEach((button) => {
 
 const frames = projects.map((project, i) => {
   const stop = document.createElement("div");
-  stop.id = project.id;
+  stop.id = "frame-"+project.id;
   stop.style.position = "absolute";
   hall.prepend(stop);
   const tick = document.createElement("a");
-  tick.href = "#" + project.id;
+  tick.href = "#" + stop.id;
   tick.setAttribute("aria-label", project.name);
-  tick.innerHTML = "<span>" + project.name + "</span>";
+  const name=document.createElement('span');name.textContent=project.name;tick.append(name);
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
@@ -117,12 +86,9 @@ const frames = projects.map((project, i) => {
   tile.append(artwork(project));
   const label = document.createElement("span");
   label.className = "row";
-  label.innerHTML =
-    "<span>" +
-    project.name +
-    ' <i class="arrow" aria-hidden="true"></i></span><small>' +
-    project.category +
-    "</small>";
+  const category=document.createElement('small');
+  category.textContent=project.category;
+  label.append(name.cloneNode(true),category);
   tile.append(label);
   $(".grid").append(tile);
 
@@ -191,7 +157,7 @@ function render() {
     });
     if (active >= 0) {
       $("#counter").textContent = number(active + 1) + " / " + number(count);
-      $("#inspect").innerHTML = projects[active].name + ' <i class="arrow" aria-hidden="true"></i>';
+      $('#inspect').textContent=projects[active].name;
     }
   }
   if(renderScene && !reduced.matches){renderScene(progress,mobile);return;}
