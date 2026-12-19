@@ -1,11 +1,11 @@
 @font-face {
   font-family: Grenze;
-  src: url(assets/grenze-gotisch.woff2) format("woff2");
+  src: url(/assets/grenze-gotisch.woff2) format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: Geologica;
-  src: url(assets/geologica.woff2) format("woff2");
+  src: url(/assets/geologica.woff2) format("woff2");
   font-display: swap;
 }
 :root {
@@ -144,7 +144,7 @@ header nav a:hover,
 .print:before,
 .print:after {
   content: "";
-  background-image: url(assets/hall.webp);
+  background-image: url(/assets/hall.webp);
   background-repeat: no-repeat;
 }
 .print:before {
@@ -641,7 +641,7 @@ dialog::backdrop {
   width: 1em;
   height: 1em;
   background: currentColor;
-  mask: url(assets/arrow.svg) center / contain no-repeat;
+  mask: url(/assets/arrow.svg) center / contain no-repeat;
   transform: rotate(-45deg);
 }
 .arrow.left {
@@ -665,3 +665,7 @@ header {
 .frames {
   isolation: isolate;
 }
+.webgl{position:absolute;top:0;left:0;pointer-events:auto}
+.immersive .frames{display:none}
+.immersive .print:after{opacity:.18}
+@media(prefers-reduced-motion:reduce){.webgl{display:none}.immersive .frames{display:block}}

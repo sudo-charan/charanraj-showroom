@@ -1,0 +1,19 @@
+{
+  "name": "charanraj-showroom",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/*.test.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

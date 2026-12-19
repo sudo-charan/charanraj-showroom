@@ -1,3 +1,4 @@
+let renderScene;
 const projects = [
   {
     id: "vibin",
@@ -192,6 +193,7 @@ function render() {
       $("#inspect").innerHTML = projects[active].name + ' <i class="arrow" aria-hidden="true"></i>';
     }
   }
+  if(renderScene && !reduced.matches){renderScene(progress,mobile);return;}
   frames.forEach(({ frame, reflection }, i) => {
     const distance = i + 1 - progress;
     const hidden = distance <= -0.94 || distance > 3.6;
@@ -268,3 +270,12 @@ window.addEventListener(
 window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
+
+if(!reduced.matches){
+  import('./scene.js').then(({createScene})=>createScene(stage,projects,showDetail,()=>{})).then(draw=>{
+    if(!draw)return;
+    renderScene=draw;
+    render();
+    stage.classList.add('immersive');
+  }).catch(()=>stage.classList.remove('immersive'));
+}
