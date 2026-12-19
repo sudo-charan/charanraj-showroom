@@ -1,2 +1,2 @@
-import {defineConfig} from 'vite';
-export default defineConfig({build:{rolldownOptions:{input:['index.html','admin.html']}}});
+import { defineConfig } from "vite";
+export default defineConfig({ build: { rolldownOptions: { input: ["index.html", "admin.html"] } } });
