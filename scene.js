@@ -67,7 +67,16 @@ export async function createScene(stage,projects,open,ready){
     block(mount,metal,0,0,.09,span+.17,height+.17,.03);
     block(mount,ebony,0,0,.115,span+.13,height+.13,.04);
     block(mount,metal,0,0,.14,span+.035,height+.035,.015);
-    for(const dir of [-1,1]) block(mount,metal,dir*1.76,4.5,0,.018,6.3,.018);
+    
+    const chain=new T.InstancedMesh(new T.TorusGeometry(.022,.006,5,10),metal,180);
+    const link=new T.Object3D();
+    for(let n=0;n<180;n++){
+      link.position.set(n<90?-1.76:1.76,1.39+(n%90)*.058,0);
+      link.rotation.y=n%2?.98:0;
+      link.scale.set(1,1.8,1);
+      link.updateMatrix();chain.setMatrixAt(n,link.matrix);
+    }
+    mount.add(chain);
     const art=new T.Mesh(new T.PlaneGeometry(span,height),new T.MeshBasicMaterial({map:texture}));
     art.position.z=.156;art.userData.index=i;mount.add(art);
     const reflection=new T.Mesh(art.geometry,new T.MeshBasicMaterial({map:texture,color:0xc2b39e,transparent:true,opacity:.65}));
@@ -85,7 +94,33 @@ export async function createScene(stage,projects,open,ready){
   canvas.onpointermove=e=>canvas.style.cursor=pick(e)!==undefined?'zoom-in':'default';
   canvas.setAttribute('aria-hidden','true');canvas.className='webgl';
   stage.insertBefore(canvas,stage.querySelector('.shadow'));
-  let width=0,h=0;
+  
+  const dustGeometry=new T.BufferGeometry();
+  const particles=new Float32Array(3*800);
+  for(let j=0;j<particles.length;j+=3){
+    particles[j]=Math.random()*16-8;
+    particles[j+1]=Math.random()*7;
+    particles[j+2]=Math.random()*54-42;
+  }
+  dustGeometry.setAttribute('position',new T.BufferAttribute(particles,3));
+  const dust=new T.Points(dustGeometry,new T.PointsMaterial({size:.018,color:0xf4daa2,opacity:.37,transparent:true,depthWrite:false}));
+  scene.add(dust);
+  let width=0,h=0,pan=0,tilt=0,currentX=0,currentY=0,last=0,small=false,raf;
+  const move=e=>{
+    if(e.pointerType!=='mouse'||small||scrollY>stage.parentNode.offsetHeight)return;
+    pan=(e.clientX/width-.5)*.26;
+    tilt=(e.clientY/h-.5)*.15;
+    schedule();
+  };
+  window.addEventListener('pointermove',move,{passive:true});
+  function schedule(){
+    if(!raf)raf=requestAnimationFrame(()=>{
+      raf=0;
+      if(document.hidden||!stage.classList.contains('immersive')||scrollY>stage.parentNode.offsetHeight)return;
+      draw(last,small);
+    });
+  }
+  
   function draw(progress,mobile){
     const w=stage.clientWidth,viewHeight=Math.round(stage.clientHeight*(mobile?.7:1));
     if(width!==w||h!==viewHeight){
@@ -103,7 +138,14 @@ export async function createScene(stage,projects,open,ready){
     const x=mix(previous,side(i)*offset,smooth(t));
     const z=distance-Math.max(progress-1,0)*pitch;
     const y=mix(mobile?2.35:1.72,2.34,enter);
-    camera.position.set(x,y,z);
+    last=progress;small=mobile;
+    currentX=mix(currentX,mobile?0:pan,.18);
+    currentY=mix(currentY,mobile?0:tilt,.18);
+    camera.position.set(x+currentX,y+currentY,z);
+    dust.position.y=.21*Math.sin(progress*2)+currentY;
+    dust.position.x=currentX*3+Math.sin(progress)*.27;
+    if(!mobile && Math.abs(currentX-pan)+Math.abs(currentY-tilt)>.004)schedule();
+    
     camera.fov=2*Math.atan(fovWidth/(2*aspect))*180/Math.PI;
     camera.setViewOffset(w,h,-w*(mobile?-.056:.098)*(1-enter),h*(mobile?.065:.015)*enter,w,h);
     camera.updateProjectionMatrix();
@@ -121,6 +163,7 @@ export async function createScene(stage,projects,open,ready){
     });
     renderer.render(scene,camera);
   }
-  canvas.onwebglcontextlost=e=>{e.preventDefault();stage.classList.remove('immersive')};
+  canvas.onwebglcontextlost=e=>{e.preventDefault();stage.classList.remove('immersive');canvas.hidden=true};
+  canvas.onwebglcontextrestored=()=>{canvas.hidden=false;stage.classList.add('immersive');draw(last,small)};
   return draw;
 }
