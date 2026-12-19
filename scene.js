@@ -1,3 +1,4 @@
+import { architecture, floorMap, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
@@ -36,47 +37,37 @@ export async function createScene(stage, projects, open, ready) {
     mesh.position.set(x, y, z);
     group.add(mesh);
   }
-  // The illustrated apse remains visible through the openings between the columns.
-  const shaft = new T.CylinderGeometry(0.24, 0.29, 6.6, 16);
-  for (let bay = -1; bay <= projects.length + 1; bay++) {
-    for (const dir of [-1, 1]) {
-      const column = new T.Group();
-      column.position.set(dir * 7.4, 0, -bay * pitch);
-      const post = new T.Mesh(shaft, stone);
-      post.position.y = 3.5;
-      column.add(post);
-      for (const y of [0.18, 6.72]) {
-        block(column, stone, 0, y, 0, 0.96, 0.36, 0.96);
-        block(column, metal, 0, y < 1 ? 0.4 : 6.5, 0, 0.79, 0.06, 0.79);
-      }
-      block(column, stone, 0, 6.95, -4, 1, 0.32, 8);
-      scene.add(column);
-    }
+
+  const canReflect = innerWidth >= 1000 && (navigator.hardwareConcurrency || 4) >= 4;
+  const length = Math.max(96, projects.length * pitch + 40),
+    center = 18 - length / 2;
+  architecture(scene, stone, metal, pitch, projects.length);
+  const marble = floorMap(length);
+  const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
+  const rays = beam(scene);
+  const rim = new T.PointLight(0xc87841, 64, 12);
+  scene.add(rim);
+  if (canReflect) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.set(512, 512);
+    key.shadow.bias = -0.0005;
+    key.shadow.normalBias = 0.01;
   }
-  const floor = document.createElement("canvas");
-  floor.width = floor.height = 256;
-  const brush = floor.getContext("2d");
-  brush.fillStyle = "#171516";
-  brush.fillRect(0, 0, 256, 256);
-  brush.fillStyle = "#91877c";
-  brush.fillRect(0, 0, 128, 128);
-  brush.fillRect(128, 128, 128, 128);
-  const marble = new T.CanvasTexture(floor);
-  marble.wrapS = marble.wrapT = T.RepeatWrapping;
-  marble.repeat.set(8, 32);
-  marble.colorSpace = T.SRGBColorSpace;
   const ground = new T.Mesh(
-    new T.PlaneGeometry(24, 96),
+    new T.PlaneGeometry(24, length),
     new T.MeshStandardMaterial({
       map: marble,
-      roughness: 0.44,
+      roughness: 0.38,
       transparent: true,
-      opacity: 0.71,
+      opacity: 0.76,
       depthWrite: false,
     }),
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.z = -28;
+  ground.position.z = center;
+  ground.receiveShadow = true;
   ground.renderOrder = 3;
   scene.add(ground);
   const faces = [],
@@ -120,6 +111,15 @@ export async function createScene(stage, projects, open, ready) {
         new T.MeshBasicMaterial({ map: texture }),
       );
       art.position.z = 0.156;
+      art.castShadow = true;
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 1;
+      const pixel = sample.getContext("2d");
+      pixel.drawImage(texture.image, 0, 0, 1, 1);
+      const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
+      const color = new T.Color().setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace);
+      const peak = Math.max(color.r, color.g, color.b, 0.02);
+      color.multiplyScalar(1 / peak);
       art.userData.index = i;
       mount.add(art);
       const reflection = new T.Mesh(
@@ -130,7 +130,7 @@ export async function createScene(stage, projects, open, ready) {
       reflection.renderOrder = 1;
       scene.add(reflection);
       faces[i] = art;
-      mounts[i] = { mount, art, reflection };
+      mounts[i] = { mount, art, reflection, color };
       ready(++loaded / projects.length);
     }),
   );
@@ -149,9 +149,18 @@ export async function createScene(stage, projects, open, ready) {
   }
   canvas.onclick = (e) => {
     const i = pick(e);
-    if (i !== undefined) open(i);
+    if (i === undefined || zoom) return;
+    if (quality <= 0.56) {
+      open(i);
+      return;
+    }
+    zoom = { index: i, at: performance.now() };
+    schedule();
   };
-  canvas.onpointermove = (e) => (canvas.style.cursor = pick(e) !== undefined ? "zoom-in" : "default");
+  canvas.onpointermove = (e) => {
+    if (pick(e) !== undefined) canvas.dataset.cursor = "Open";
+    else delete canvas.dataset.cursor;
+  };
   canvas.setAttribute("aria-hidden", "true");
   canvas.className = "webgl";
   stage.insertBefore(canvas, stage.querySelector(".shadow"));
@@ -184,6 +193,27 @@ export async function createScene(stage, projects, open, ready) {
     last = 0,
     small = false,
     raf;
+  let zoom,
+    slow = 0,
+    quality = canReflect ? 1 : 0.78,
+    previousTime = 0,
+    velocity = 0,
+    swingStart = 0;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const stopZoom = () => {
+    if (zoom) {
+      zoom = null;
+      schedule();
+    }
+  };
+  addEventListener("wheel", stopZoom, { passive: true });
+  addEventListener("touchstart", stopZoom, { passive: true });
+  addEventListener("keydown", stopZoom);
+  document.querySelector("#project").addEventListener("close", () => {
+    zoom = null;
+    schedule();
+  });
+  window.addEventListener("museum-light", schedule);
   const move = (e) => {
     if (e.pointerType !== "mouse" || small || scrollY > stage.parentNode.offsetHeight) return;
     pan = (e.clientX / width - 0.5) * 0.26;
@@ -196,6 +226,8 @@ export async function createScene(stage, projects, open, ready) {
       raf = requestAnimationFrame(() => {
         raf = 0;
         if (
+          !stage.clientWidth ||
+          reduced.matches ||
           document.hidden ||
           !stage.classList.contains("immersive") ||
           scrollY > stage.parentNode.offsetHeight
@@ -208,11 +240,22 @@ export async function createScene(stage, projects, open, ready) {
   function draw(progress, mobile) {
     const w = stage.clientWidth,
       viewHeight = Math.round(stage.clientHeight * (mobile ? 0.7 : 1));
+    if (!w || !viewHeight) return;
+    const now = performance.now(),
+      elapsed = now - previousTime;
+    previousTime = now;
+    if (elapsed > 35 && elapsed < 1500 && (slow += elapsed > 100 ? 3 : 1) >= 8 && quality > 0.56) {
+      quality = Math.max(0.55, quality - 0.22);
+      slow = 0;
+      width = 0;
+      if (mirror) mirror.visible = false;
+      renderer.shadowMap.enabled = false;
+    }
     if (width !== w || h !== viewHeight) {
       width = w;
       h = viewHeight;
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, mobile ? 1.3 : 1.6, Math.sqrt(2400000 / (w * h))),
+        Math.min(devicePixelRatio, mobile ? 1.3 : 1.6, Math.sqrt(2100000 / (w * h))) * quality,
       );
       renderer.setSize(w, h);
     }
@@ -226,13 +269,34 @@ export async function createScene(stage, projects, open, ready) {
     const offset = mobile ? 1.43 : 2.34;
     const previous = i ? side(i - 1) * offset : 0;
     const x = mix(previous, side(i) * offset, smooth(t));
-    const z = distance - Math.max(progress - 1, 0) * pitch;
+    const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.65);
+    const z = distance - path * pitch;
+    if (progress !== last) {
+      velocity = T.MathUtils.clamp(0.6 * velocity + 0.1 * (progress - last), -0.017, 0.017);
+      swingStart = now;
+    }
+    const age = (now - swingStart) * 0.001;
+    const sway = velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
+    if (age > 1.6) velocity = 0;
+    if (velocity && age < 1.6 && quality > 0.56) schedule();
     const y = mix(mobile ? 2.35 : 1.72, 2.34, enter);
     last = progress;
     small = mobile;
     currentX = mix(currentX, mobile ? 0 : pan, 0.18);
     currentY = mix(currentY, mobile ? 0 : tilt, 0.18);
     camera.position.set(x + currentX, y + currentY, z);
+    let push = 0;
+    if (zoom) {
+      push = smooth((now - zoom.at) / 380);
+      camera.position.x = mix(camera.position.x, side(zoom.index) * offset, push * 0.5);
+      camera.position.y = mix(camera.position.y, 2.45, push * 0.5);
+      camera.position.z -= Math.min(1.2, Math.max(0, z + zoom.index * pitch - 3.6)) * push;
+      if (push < 1) schedule();
+      else if (!zoom.opened) {
+        zoom.opened = true;
+        open(zoom.index);
+      }
+    }
     dust.position.y = 0.21 * Math.sin(progress * 2) + currentY;
     dust.position.x = currentX * 3 + Math.sin(progress) * 0.27;
     if (!mobile && Math.abs(currentX - pan) + Math.abs(currentY - tilt) > 0.004) schedule();
@@ -246,19 +310,38 @@ export async function createScene(stage, projects, open, ready) {
       w,
       h,
     );
+    camera.zoom = 1 + push * 0.1;
     camera.updateProjectionMatrix();
+    const a = mounts[Math.max(0, i - 1)].color,
+      b = mounts[Math.min(i, mounts.length - 1)].color;
+    const daylight = document.body.dataset.light === "day";
+    const theme = document.body.dataset.theme;
+    rim.color.copy(a).lerp(b, smooth(t));
+    if (theme === "mono") rim.color.set(0xc8c8c8);
+    key.color.set(daylight ? 0xffecd3 : 0xffd6a4).lerp(rim.color, 0.28);
+    key.intensity = daylight ? 156 : 105;
+    fill.intensity = daylight ? 1.6 : 1;
+    rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
+    rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
+    rays.rotation.z = -0.24;
+    rays.material.uniforms.tint.value.copy(key.color);
+    rays.visible = quality > 0.56;
     key.position.set(x, 5.8, z - 1.35);
     key.target.position.set(x, 1.7, z - focusDepth);
     mounts.forEach(({ mount, art, reflection }, j) => {
       const dz = z + j * pitch;
       reflection.visible = mount.visible = dz > 0 && dz < 44;
       if (!mount.visible) return;
+      reflection.visible = !mirror?.visible;
       const angle = -side(j) * 0.235 * smooth(Math.abs(progress - j - 1));
       mount.position.set(side(j) * offset, 2.47, -j * pitch);
-      mount.rotation.y = angle;
+      mount.rotation.set(sway, angle, 0, "YXZ");
+      // The chain tops are the pivot, so a swing moves the lower edge most.
+      mount.position.z -= 4.2 * Math.sin(sway);
+      mount.position.y += 4.2 * (1 - Math.cos(sway));
       reflection.position.copy(mount.position);
       reflection.position.y *= -1;
-      reflection.rotation.y = angle;
+      reflection.rotation.set(-sway, angle, 0);
       const brightness = 1 - 0.67 * smooth((dz - 10) / 8);
       art.material.color.setScalar(brightness);
     });
