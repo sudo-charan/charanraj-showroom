@@ -14,6 +14,13 @@ with sync_playwright() as p:
         page.wait_for_selector(".tile")
         page.keyboard.press("PageDown")
         page.wait_for_selector("#labelCard")
+        page.wait_for_function("!document.querySelector('#labelCard').inert")
+        frame = page.locator(".frame").first.bounding_box()
+        label = page.locator("#labelCard strong").bounding_box()
+        note = page.locator("#labelCard span").bounding_box()
+        assert label["y"] + label["height"] <= frame["y"] + 1, (w, label, frame)
+        assert note["y"] >= frame["y"] + frame["height"] - 1, (w, note, frame)
+        assert page.locator("#labelCard strong").inner_text() == page.locator("#inspect").inner_text()
         page.click("#labelCard")
         assert page.locator("#project").evaluate("d=>d.clientWidth>=innerWidth-24")
         assert page.locator("#tech span").count() > 1

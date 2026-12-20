@@ -634,69 +634,18 @@ body[data-theme="modern"] :is(h2, h3) {
   }
 }
 
-#labelCard,
 #finale {
   position: absolute;
   color: #fff6e7;
-  z-index: 4;
 }
-#labelCard {
-  top: 47%;
-  left: 7%;
-  width: 29%;
-  transform: translateY(-50%);
-  padding: clamp(14px, 2vw, 34px);
-  text-align: left;
-  background: linear-gradient(115deg, #0e0b09fa, #100d0ad9);
-  border-left: 2px solid #c9a472;
-  box-shadow: 0 12px 48px #0006;
-  backdrop-filter: blur(12px);
-}
-#labelCard.right:not(.stacked) {
-  left: auto;
-  right: 7%;
-}
-#labelCard small,
-#finale small,
-#labelCard em {
+#finale small {
   font: 12px/1.4 monospace;
   color: #e7c18c;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
-#labelCard strong,
-#finale h2 {
-  display: block;
-  margin: 0.32em 0;
-  font:
-    normal clamp(26px, 3.2vw, 60px) / 1.04 Georgia,
-    serif;
-  overflow-wrap: anywhere;
-}
-#labelCard span {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font: clamp(14px, 1.05vw, 18px) / 1.5 system-ui;
-  color: #eee3d5;
-}
-#labelCard em {
-  display: block;
-  margin-top: 1.35em;
-}
-#labelCard:hover em,
 #finale a:hover {
   color: white;
   text-decoration: underline;
-}
-#labelCard.stacked {
-  width: 86%;
-  top: 62%;
-  padding: 14px;
-}
-#labelCard.stacked span {
-  -webkit-line-clamp: 3;
 }
 #finale {
   inset: 0;
@@ -732,48 +681,6 @@ body[data-theme="modern"] :is(h2, h3) {
   padding: 0.85em 1.25em;
   border-radius: 3em;
 }
-@media (max-height: 650px) {
-  #labelCard {
-    padding: 10px;
-    width: 35%;
-    left: 4%;
-  }
-  #labelCard.right:not(.stacked) {
-    right: 4%;
-  }
-  #labelCard span {
-    -webkit-line-clamp: 2;
-    font-size: 13px;
-  }
-  #labelCard em {
-    margin-top: 0.5em;
-  }
-  #labelCard strong {
-    font-size: 22px;
-  }
-}
-#labelCard.stacked + #finale + .caption {
-  bottom: 12%;
-  z-index: 5;
-}
-@media (min-height: 500px) {
-  #labelCard:not(.stacked) span {
-    -webkit-line-clamp: 5;
-  }
-}
-@media (max-height: 700px) {
-  #labelCard.stacked {
-    padding: 9px;
-    top: 61%;
-  }
-  #labelCard.stacked em {
-    display: none;
-  }
-  #labelCard.stacked span {
-    -webkit-line-clamp: 2;
-  }
-}
-
 #skipHall {
   position: absolute;
   top: calc(9% + 32px);
@@ -873,30 +780,6 @@ body[data-theme="modern"] :is(h2, h3) {
   width: 100%;
   max-height: 56vh;
   background: black;
-}
-@media (min-width: 1000px) and (min-height: 580px) {
-  .stage .rail a {
-    width: 44px;
-    align-items: center;
-    padding: 0;
-  }
-  .stage .rail a:after {
-    width: 36px;
-    height: 22px;
-    background: var(--thumb) center/cover;
-    border: 1px solid #e0c69988;
-    opacity: 0.65;
-    transition: transform 0.25s;
-  }
-  .stage .rail a:is([aria-current], :hover, :focus-visible):after {
-    opacity: 1;
-    border-color: #ecca94;
-    transform: translateY(-4px);
-  }
-  .stage .rail {
-    max-width: 35vw;
-    flex-wrap: wrap;
-  }
 }
 @media (max-height: 560px) {
   #skipHall {
@@ -1048,4 +931,363 @@ body[data-theme="modern"] :is(h2, h3) {
 .stage:not(.immersive) .print::after {
   background-color: #f2cca2;
   background-blend-mode: multiply;
+}
+
+/* Showroom: the scene is the navigation surface. */
+#home {
+  --edge: clamp(22px, 3.2vw, 74px);
+}
+#home #mast:not(.expanded) {
+  background: linear-gradient(#030201b5, transparent);
+  padding-block: clamp(8px, 1.35vw, 24px);
+  border: 0;
+  backdrop-filter: none;
+}
+#home #mast.scrolled:not(.expanded) {
+  background: linear-gradient(#060503db, transparent);
+}
+#home #mast .mark {
+  font-size: 34px;
+}
+#mast #primary {
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  padding: 0;
+  gap: 2.1vw;
+}
+#mast #primary a:before {
+  display: none;
+}
+#mast #primary a,
+.utilities,
+#mast #recruiter {
+  font-size: clamp(12px, 0.94vw, 16px);
+  font-weight: 400;
+  text-shadow: 0 1px 5px #000;
+}
+#home #mast #recruiter {
+  border: none;
+  padding: 0;
+}
+#home #mast #directory {
+  width: 21px;
+}
+#home .intro h1 {
+  color: #e4dbce;
+  letter-spacing: -0.025em;
+}
+#home .heroActions .line {
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: #c9bbaa99;
+  text-underline-offset: 5px;
+}
+#home .heroActions {
+  font-size: clamp(13px, 1vw, 17px);
+}
+#home #tour {
+  color: #d3c7b7;
+}
+#home .heroActions button:hover,
+#home .heroActions a:hover {
+  color: var(--gold);
+}
+#home #sound,
+.stage .explore,
+.stage .caption,
+.stage #skipHall {
+  font-size: 12px;
+  color: #e0d7c9;
+}
+.stage .caption,
+.stage #skipHall {
+  border: none;
+  background: #080604aa;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+.stage #skipHall {
+  top: auto;
+  right: var(--edge);
+  bottom: calc(clamp(20px, 3.5vh, 56px) + 51px);
+  padding: 5px 9px;
+}
+.stage .caption {
+  gap: 12px;
+  z-index: 3;
+}
+.stage .rail {
+  background: #030202b5;
+  padding: 0 8px;
+  gap: 0;
+  max-width: 37vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stage .rail a {
+  width: clamp(30px, 2.9vw, 54px);
+  flex: none;
+  align-items: center;
+  padding: 0;
+}
+.stage .rail a:after {
+  height: 9px;
+  width: 1px;
+  opacity: 0.88;
+}
+.stage .rail a[aria-current]:after,
+.stage .rail a:is(:hover, :focus-visible):after {
+  height: 23px;
+  width: 2px;
+}
+.stage .rail a span {
+  display: none;
+}
+.stage .rail,
+.stage .explore,
+.stage .caption,
+#home #sound {
+  bottom: clamp(12px, 2vh, 32px);
+}
+#labelCard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: block;
+  padding: 0;
+  border: 0;
+  font:
+    clamp(11px, 0.88vw, 15px) / 1.45 ui-monospace,
+    monospace;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0.01em;
+  cursor: zoom-in;
+}
+#labelCard strong,
+#labelCard span {
+  position: absolute;
+  left: 0;
+  max-width: 100%;
+  width: max-content;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+#labelCard strong {
+  bottom: calc(100% + 5px);
+  font-weight: 500;
+  color: #171410;
+  background: #e4dacb;
+  padding: 2px 7px;
+  -webkit-line-clamp: 1;
+}
+#labelCard span {
+  top: calc(100% + 5px);
+  padding: 3px 7px;
+  color: #f2ece2;
+  background: #050403ed;
+}
+#labelCard:is(:hover, :focus-visible) strong {
+  background: #ffdda9;
+}
+#labelCard:is(:hover, :focus-visible) strong:after {
+  content: " ↗";
+}
+#labelCard.opening {
+  font-size: clamp(10px, 0.8vw, 14px);
+}
+.stage:has(#loading:not(.ready)) #labelCard {
+  visibility: hidden;
+}
+.stage.viewing:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#0005, transparent 19%, transparent 78%, #0009);
+}
+.stage .grain {
+  z-index: 1;
+  opacity: 0.38;
+}
+#home .intro {
+  z-index: 2;
+}
+#home #collection .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 36px;
+}
+#home #collection .tile {
+  grid-column: auto;
+  margin: 0;
+  position: relative;
+  contain-intrinsic-size: auto;
+  content-visibility: visible;
+}
+#home #collection .tile .art {
+  filter: saturate(0.3) sepia(0.14);
+  border: none;
+}
+#home #collection .tile:is(:hover, :focus-visible) .art {
+  filter: none;
+}
+#home #collection .tile .row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  padding: 3px 7px;
+  z-index: 5;
+  color: #e6dbca;
+  background: #050402e0;
+  font: 12px/1.5 monospace;
+  border: 0;
+  text-align: left;
+}
+#collection .tile .row small {
+  display: none;
+}
+#home #collection .tile:is(:hover, :focus-visible) .row {
+  color: black;
+  background: #e6dbca;
+}
+@media (min-width: 721px) {
+  #home .intro {
+    max-width: 37vw;
+    top: 49%;
+  }
+  #home .intro h1 {
+    font-size: clamp(52px, 7.15vw, 172px);
+  }
+  #home .intro p {
+    max-width: 19ch;
+    font-size: clamp(16px, 1.42vw, 26px);
+    margin: clamp(12px, 1.5vw, 30px) 0 clamp(6px, 1vw, 18px);
+    color: #e9e1d7;
+  }
+  #home .shadow {
+    background: linear-gradient(
+      90deg,
+      #000 0 23%,
+      #000f 28%,
+      #000b 34%,
+      #0002 44%,
+      transparent 53%
+    );
+  }
+  .stage .rail {
+    overflow: visible;
+  }
+  .stage .rail a:is(:hover, :focus-visible) span {
+    display: block;
+    color: #16120e;
+    background: #e6dbcc;
+    font: 12px/1.6 monospace;
+  }
+}
+@media (max-width: 1000px) {
+  #home #collection .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  #home #mast #recruiter {
+    font-size: 11px;
+  }
+  #home #sound {
+    left: auto;
+    right: var(--edge);
+    transform: none;
+  }
+  #home .stage .rail {
+    max-width: 52vw;
+  }
+  #home .stage .caption {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: 13%;
+    gap: 6px;
+    padding-left: 8px;
+  }
+  #home #labelCard {
+    font-size: 12px;
+  }
+  #home .stage #skipHall {
+    top: auto;
+    bottom: calc(13% + 50px);
+  }
+  #home #collection .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #home #labelCard {
+    font-size: 10px;
+  }
+  #home .stage .caption {
+    left: auto;
+    bottom: 4px;
+    right: 12px;
+  }
+  #home .stage #skipHall {
+    display: none;
+  }
+  #home .intro h1 {
+    font-size: 7vw;
+  }
+  #home .intro {
+    top: 52%;
+  }
+  #home .intro p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  #home .heroActions {
+    gap: 10px;
+  }
+  #home .heroActions .line,
+  #home #tour {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  #home #mast .mark {
+    font-size: 29px;
+  }
+  #home #mast .utilities {
+    gap: 7px;
+  }
+  #home #mast #askButton {
+    font-size: 11px;
+  }
+  #home #labelCard span {
+    font-size: 11px;
+  }
+}
+#home #collection .grid:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #home #labelCard span {
+    -webkit-line-clamp: 3;
+  }
+  #home #collection .grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #home #mast:not(.expanded) {
+    padding-block: 4px;
+  }
+  #home #labelCard strong {
+    bottom: calc(100% + 2px);
+  }
 }

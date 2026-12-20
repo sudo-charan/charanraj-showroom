@@ -1,4 +1,4 @@
-import { fixtures, trim } from "./decor.js";
+import { fixtures } from "./decor.js";
 import { architecture, surface, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
@@ -9,7 +9,14 @@ const pitch = 8,
 const side = (i) => (i % 2 ? -1 : 1);
 const mix = T.MathUtils.lerp;
 const smooth = (x) => T.MathUtils.smoothstep(x, 0, 1);
-export async function createScene(stage, projects, open, ready, settings = {}) {
+export async function createScene(
+  stage,
+  projects,
+  open,
+  ready,
+  settings = {},
+  positionPlate = () => {},
+) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     alpha: true,
@@ -20,14 +27,14 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(50, 1, 0.1, 58);
-  scene.fog = new T.FogExp2(0x060509, 0.033);
+  scene.fog = new T.FogExp2(0x060509, 0.027);
   scene.add(new T.HemisphereLight(0xffeddb, 0x74665b, 1.15));
   const key = new T.SpotLight(0xffdfb1, 98, 21, 0.68, 0.8);
   scene.add(key, key.target);
   const fill = new T.DirectionalLight(0xffeee6, 1.2);
   fill.position.set(-2, 5, 4);
   scene.add(fill);
-  const metal = new T.MeshStandardMaterial({ color: 0xa99173, metalness: 0.52, roughness: 0.36 });
+  const metal = new T.MeshStandardMaterial({ color: 0xab9d88, metalness: 0.52, roughness: 0.36 });
   const ebony = new T.MeshStandardMaterial({ color: 0x282526, roughness: 0.66 });
   const stone = new T.MeshStandardMaterial({ color: 0x3d3834, roughness: 0.86 });
   const box = new T.BoxGeometry(),
@@ -107,7 +114,7 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
       }
       const mount = new T.Group();
       scene.add(mount);
-      trim(mount, metal);
+
       block(mount, ebony, 0, 0, 0, span + 0.24, height + 0.24, 0.18);
       block(mount, metal, 0, 0, 0.09, span + 0.17, height + 0.17, 0.03);
       block(mount, ebony, 0, 0, 0.115, span + 0.13, height + 0.13, 0.04);
@@ -135,7 +142,10 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
           "uniform float defocus;\n" +
           shader.fragmentShader.replace(
             "#include <map_fragment>",
-            "diffuseColor *= texture2D(map,vMapUv,defocus);",
+            `vec4 printColor = texture2D(map,vMapUv,defocus);
+             float ink = dot(printColor.rgb,vec3(.2126,.7152,.0722));
+             vec3 paper = vec3(1.0,.91,.79) * ink * (.68+.23*cos(gl_FragCoord.y*2.09));
+             diffuseColor *= vec4(mix(printColor.rgb,paper,defocus),printColor.a);`,
           );
       };
       art.userData.defocus = defocus;
@@ -181,8 +191,7 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
     return ray.intersectObjects(faces, false).find((hit) => hit.object.parent.visible)?.object
       .userData.index;
   }
-  canvas.onclick = (e) => {
-    const i = pick(e);
+  function inspect(i) {
     if (i === undefined || zoom) return;
     if (quality <= 0.56) {
       open(i);
@@ -190,9 +199,17 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
     }
     zoom = { index: i, at: performance.now() };
     schedule();
+  }
+  draw.inspect = inspect;
+  canvas.onclick = (e) => inspect(pick(e));
+  let hover;
+  canvas.onpointerleave = () => {
+    hover = undefined;
+    schedule();
   };
   canvas.onpointermove = (e) => {
-    if (pick(e) !== undefined) canvas.dataset.cursor = "Open";
+    hover = pick(e);
+    if (hover !== undefined) canvas.dataset.cursor = "Open";
     else delete canvas.dataset.cursor;
   };
   canvas.setAttribute("aria-hidden", "true");
@@ -277,6 +294,7 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
       });
   }
 
+  const corner = new T.Vector3();
   function draw(progress, mobile) {
     const w = stage.clientWidth,
       viewHeight = Math.round(stage.clientHeight * (mobile ? 0.7 : 1));
@@ -306,12 +324,12 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
       t = progress - i;
     const focusDepth = mobile ? 4.6 : 5.8;
     const fovWidth = mix(
-      mobile ? 1.21 : Math.max(1.32, aspect * 0.78),
-      mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.82, aspect * 1.04),
+      mobile ? 1.21 : Math.max(1.55, aspect * 0.79),
+      mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.84, aspect * 1.07),
       enter,
     );
     const distance = mix(mobile ? 7.25 : 10.65, focusDepth, enter);
-    const offset = mobile ? 1.43 : 2.34;
+    const offset = mobile ? 1.43 : 2.53;
     const previous = i ? side(i - 1) * offset : 0;
     const x = mix(previous, side(i) * offset, smooth(t));
     const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.65);
@@ -325,12 +343,13 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
     const sway = swing * velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
     if (age > 1.6) velocity = 0;
     if (swing && velocity && age < 1.6 && quality > 0.56) schedule();
-    const y = mix(mobile ? 2.35 : 1.72, 2.34, enter);
+    const y = mix(mobile ? 2.35 : 1.46, 2.34, enter);
     last = progress;
     small = mobile;
     currentX = mix(currentX, mobile ? 0 : pan, 0.18);
     currentY = mix(currentY, mobile ? 0 : tilt, 0.18);
-    camera.position.set(x * (1 - exit) + currentX, y + currentY, z);
+    // A central path leaves the following exhibit visible across the aisle.
+    camera.position.set((mobile ? x : x * 0.08) * (1 - exit) + currentX, y + currentY, z);
     let push = 0;
     if (zoom) {
       push = smooth((now - zoom.at) / 380);
@@ -351,9 +370,13 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
     camera.setViewOffset(
       w,
       h,
-      -w * (mobile ? -0.056 : 0.098) * (1 - enter) -
-        (mobile ? 0 : ((w * 0.17 * (1 - exit) * x) / offset) * (1 - push)),
-      h * (mobile ? 0.065 : 0.015) * enter,
+      -w *
+        (1 - push) *
+        (mobile
+          ? -0.056 * (1 - enter)
+          : 0.141 * (1 - enter) +
+            (0.22 - (offset * 0.92) / (focusDepth * fovWidth)) * (x / offset) * enter * (1 - exit)),
+      h * (mobile ? -0.05 * enter : mix(0.05, 0.026, enter)) * (1 - push),
       w,
       h,
     );
@@ -383,9 +406,10 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
       reflection.visible = mount.visible = dz > 0 && dz < 44;
       if (!mount.visible) return;
       reflection.visible = !mirror?.visible;
-      art.userData.defocus.value = 1.7 * enter * smooth((dz - focusDepth - 1) / 7);
+      const muted = j === hover || j === zoom?.index ? 0 : smooth((dz - distance - 1) / 6);
+      art.userData.defocus.value = muted;
       reflection.material.opacity = 0.62 * (1 - smooth((dz - 6) / 12));
-      const angle = -side(j) * 0.235 * smooth(Math.abs(progress - j - 1));
+      const angle = -side(j) * 0.145 * smooth(Math.abs(progress - j - 1));
       mount.position.set(side(j) * offset, 2.47, -j * pitch);
       mount.rotation.set(sway, angle, 0, "YXZ");
       // The chain tops are the pivot, so a swing moves the lower edge most.
@@ -395,10 +419,32 @@ export async function createScene(stage, projects, open, ready, settings = {}) {
       reflection.position.copy(mount.position);
       reflection.position.y *= -1;
       reflection.rotation.set(-sway, angle, 0);
-      const brightness = 1 - 0.67 * smooth((dz - 10) / 8);
+      const brightness = 1 - 0.74 * muted;
       art.material.color.setScalar(brightness);
     });
     renderer.render(scene, camera);
+    // Project the outer frame, including its bevel, after the camera matrices update.
+    const target = mounts[Math.max(0, Math.round(progress) - 1)].mount;
+    if (target.visible && exit < 0.5) {
+      let l = w,
+        r = 0,
+        top = h,
+        bottom = 0;
+      for (const sx of [-1, 1])
+        for (const sy of [-1, 1]) {
+          corner
+            .set((sx * (span + 0.24)) / 2, (sy * (height + 0.24)) / 2, 0.15)
+            .applyMatrix4(target.matrixWorld)
+            .project(camera);
+          const px = ((1 + corner.x) * w) / 2,
+            py = ((1 - corner.y) * h) / 2;
+          l = Math.min(l, px);
+          r = Math.max(r, px);
+          top = Math.min(top, py);
+          bottom = Math.max(bottom, py);
+        }
+      positionPlate(l, top, r, bottom);
+    }
   }
   canvas.onwebglcontextlost = (e) => {
     e.preventDefault();

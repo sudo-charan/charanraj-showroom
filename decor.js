@@ -11,28 +11,6 @@ function batch(parent, shape, material, items) {
   });
   parent.add(group);
 }
-export function trim(frame, brass) {
-  const ornaments = [];
-  for (const x of [-1, 1])
-    for (const y of [-1, 1]) {
-      for (let i = 0; i < 6; i++) {
-        ornaments.push([
-          x * (2.29 - i * 0.085),
-          y * 1.302,
-          0.16,
-          0.055,
-          0.033,
-          0.03,
-          0,
-          0,
-          0.75 * x * y,
-        ]);
-        ornaments.push([x * 2.29, y * (1.302 - i * 0.085), 0.16, 0.032, 0.05, 0.03, 0, 0, -0.7 * x * y]);
-      }
-      ornaments.push([x * 2.29, y * 1.302, 0.165, 0.094, 0.094, 0.042, 0, 0, 0.785]);
-    }
-  batch(frame, new T.OctahedronGeometry(), brass, ornaments);
-}
 export function fixtures(scene, brass, stone, count) {
   const rings = [],
     crystals = [],

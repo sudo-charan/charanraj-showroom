@@ -175,14 +175,33 @@ document.querySelectorAll("[data-move]").forEach((button) => {
   button.onclick = () => showDetail(selected + Number(button.dataset.move));
 });
 
+// The title and caption follow the projected edges in both renderers.
+const plate = $("#labelCard");
+function positionPlate(left, top, right, bottom) {
+  plate.style.transform = "translate3d(" + left + "px," + top + "px,0)";
+  plate.style.width = Math.max(0, right - left) + "px";
+  plate.style.height = Math.max(0, bottom - top) + "px";
+}
+let plateIndex = -1;
+function describe(index) {
+  if (index === plateIndex && plate.dataset.layout === String(portrait.matches)) return;
+  plate.dataset.layout = String(portrait.matches);
+  plateIndex = index;
+  const project = projects[index];
+  plate.querySelector("strong").textContent = project.name;
+  const summary = project.description.split(/(?<=[.!?])\s+/)[0];
+  plate.querySelector("span").textContent =
+    summary.length > 88 && !portrait.matches ? project.category + " / " + project.tech : summary;
+  plate.setAttribute("aria-label", "Open " + project.name);
+}
 const frames = projects.map((project, i) => {
   const stop = document.createElement("div");
   stop.id = "frame-" + project.id;
   stop.style.position = "absolute";
   hall.prepend(stop);
   const tick = document.createElement("a");
-  tick.style.setProperty("--thumb", 'url("' + (project.screenshot || project.cover) + '")');
-  tick.dataset.number = number(i + 1);
+
+  tick.title = project.name;
   tick.href = "#" + stop.id;
   tick.setAttribute("aria-label", project.name);
   const name = document.createElement("span");
@@ -262,9 +281,9 @@ function render() {
         [0.4, 0.59, 0.18],
       ]
     : [
-        [0.775, 0.403, 0.337],
-        [0.501, 0.45, 0.171],
-        [0.617, 0.493, 0.124],
+        [0.794, 0.34, 0.288],
+        [0.51, 0.39, 0.166],
+        [0.638, 0.425, 0.12],
       ];
   const fade = clamp(1 - progress * 1.75);
   intro.style.opacity = fade;
@@ -281,11 +300,16 @@ function render() {
   finale.inert = ending < 0.5;
   finale.style.opacity = ease(ending);
   finale.style.setProperty("--rise", (1 - ease(ending)) * 48 + "px");
-  const card = $("#labelCard");
   const current = Math.round(progress) - 1;
-  card.hidden = caption.hidden = current < 0 || ending >= 0.5;
-  card.classList.toggle("stacked", mobile);
-  card.style.opacity = 1 - ease(2 * Math.abs(progress - Math.round(progress)));
+  const introFrame = current < 0;
+  describe(Math.max(0, current));
+  caption.hidden = introFrame || ending >= 0.5;
+  plate.hidden = ending >= 0.5 || (introFrame && (mobile || width < 850 || height < 520));
+  plate.classList.toggle("opening", introFrame);
+  const opacity = 1 - ease(clamp(2 * Math.abs(progress - Math.round(progress))));
+  plate.style.opacity = opacity;
+  plate.inert = opacity < 0.35 || !!ending;
+  stage.classList.toggle("viewing", !introFrame && ending < 0.5);
   if (current !== active || !step) {
     active = current;
 
@@ -295,11 +319,6 @@ function render() {
       else tick.removeAttribute("aria-current");
     });
     if (active >= 0) {
-      const project = projects[active];
-      card.classList.toggle("right", active % 2 === 1);
-      card.querySelector("small").textContent = number(active + 1) + "  /  " + project.category;
-      card.querySelector("strong").textContent = project.name;
-      card.querySelector("span").textContent = project.description.split(/(?<=[.!?])\s+/)[0];
       $("#counter").textContent = number(active + 1) + " / " + number(count);
       $("#inspect").textContent = projects[active].name;
     }
@@ -326,15 +345,12 @@ function render() {
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
     const x =
       width *
-      mix(
-        start[0],
-        0.5 + side * ((mobile ? 0 : 0.17 * scale) + shift * 0.89 + retreat * 1.25),
-        focus,
-      );
+      mix(start[0], 0.5 + side * ((mobile ? shift * 0.89 : 0.22 * scale) + retreat * 1.25), focus);
     const y =
       roomHeight *
-      mix(start[1], (mobile ? 0.47 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
-    const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
+      mix(start[1], (mobile ? 0.53 : 0.45) + 0.04 * depth * scale - 0.07 * retreat, focus);
+    if (i === plateIndex) positionPlate(x - w / 2, y - w * 0.28125, x + w / 2, y + w * 0.28125);
+    const angle = mix(-side * 8, -side * 18 * clamp(depth + retreat), focus);
     const light = mix(i === 0 ? 1 : i === 1 ? 0.68 : 0.45, 1 - 0.64 * clamp(depth), focus);
     const opacity = clamp((3.6 - distance) * 2) * clamp(1 - retreat * 1.4);
     const transform =
@@ -374,7 +390,12 @@ function move(delta) {
   else window.scrollTo(0, Math.max(0, next) * step);
 }
 explore.onclick = () => move(1);
-$("#labelCard").onclick = $("#inspect").onclick = () => showDetail(active);
+plate.onclick = () => {
+  if (renderScene && stage.classList.contains("immersive") && !reduced.matches)
+    renderScene.inspect(plateIndex);
+  else showDetail(plateIndex);
+};
+$("#inspect").onclick = () => showDetail(active);
 document.querySelectorAll("[data-step]").forEach((button) => {
   button.onclick = () => move(Number(button.dataset.step));
 });
@@ -488,6 +509,7 @@ async function initScene() {
         meter.value = value;
       },
       data.gallery,
+      positionPlate,
     );
     if (!draw) return;
     renderScene = draw;
