@@ -52,7 +52,7 @@ function tour(projects, jump) {
   function next() {
     if (index >= projects.length) {
       end();
-      $("#work").scrollIntoView();
+      jump(projects.length);
       return;
     }
     if (!jump(index)) {

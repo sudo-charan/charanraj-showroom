@@ -181,7 +181,7 @@ function layout() {
   width = stage.clientWidth;
   height = stage.clientHeight;
   step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.68 : 0.8));
-  hall.style.height = height + step * count + "px";
+  hall.style.height = height + step * (count + 1) + "px";
   frames.forEach(({ stop }, i) => (stop.style.top = step * (i + 1) + "px"));
   render();
 }
@@ -193,7 +193,7 @@ function render() {
   const progress = step ? Math.min(count, Math.max(0, scrollY / step)) : 0;
   const focus = ease(clamp(progress));
   const roomHeight = height * (mobile ? 0.7 : 1);
-  const maxWidth = Math.min(width * (mobile ? 0.87 : 0.58), height * (mobile ? 0.83 : 1.04));
+  const maxWidth = Math.min(width * (mobile ? 0.78 : 0.45), height * (mobile ? 0.54 : 0.79));
   const opening = mobile
     ? [
         [0.625, 0.49, 0.66],
@@ -211,16 +211,30 @@ function render() {
   $(".shadow").style.opacity = mobile ? 1 : fade;
   $(".print").style.transform = "scale(" + (1 + progress * 0.095) + ")";
   $(".room").style.opacity = 1 - 0.3 * focus;
+  const ending = step ? clamp(scrollY / step - count) : 0;
+  const finale = $("#finale");
+  finale.hidden = !ending;
+  finale.inert = ending < 0.5;
+  finale.style.opacity = ease(ending);
+  const card = $("#labelCard");
   const current = Math.round(progress) - 1;
+  card.hidden = caption.hidden = current < 0 || ending >= 0.5;
+  card.classList.toggle("stacked", mobile);
+  card.style.opacity = 1 - ease(2 * Math.abs(progress - Math.round(progress)));
   if (current !== active || !step) {
     active = current;
-    caption.hidden = active < 0;
+
     explore.hidden = active >= 0;
     frames.forEach(({ tick }, i) => {
       if (i === active) tick.setAttribute("aria-current", "true");
       else tick.removeAttribute("aria-current");
     });
     if (active >= 0) {
+      const project = projects[active];
+      card.classList.toggle("right", active % 2 === 1);
+      card.querySelector("small").textContent = number(active + 1) + "  /  " + project.category;
+      card.querySelector("strong").textContent = project.name;
+      card.querySelector("span").textContent = project.description.split(/(?<=[.!?])\s+/)[0];
       $("#counter").textContent = number(active + 1) + " / " + number(count);
       $("#inspect").textContent = projects[active].name;
     }
@@ -245,9 +259,9 @@ function render() {
       focus,
     );
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
-    const x = width * mix(start[0], 0.5 + side * (shift * 0.89 + retreat * 1.25), focus);
+    const x = width * mix(start[0], 0.5 + side * ((mobile ? 0 : 0.17 * scale) + shift * 0.89 + retreat * 1.25), focus);
     const y =
-      roomHeight * mix(start[1], (mobile ? 0.58 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
+      roomHeight * mix(start[1], (mobile ? 0.47 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
     const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
     const light = mix(i === 0 ? 1 : i === 1 ? 0.68 : 0.45, 1 - 0.64 * clamp(depth), focus);
     const opacity = clamp((3.6 - distance) * 2) * clamp(1 - retreat * 1.4);
@@ -276,12 +290,12 @@ function render() {
 }
 function move(delta) {
   if (!step) return;
-  const next = active + 1 + delta;
-  if (next > count) $("#work").scrollIntoView();
+  const next = Math.round(scrollY / step) + delta;
+  if (next > count + 1) $("#work").scrollIntoView();
   else window.scrollTo(0, Math.max(0, next) * step);
 }
 explore.onclick = () => move(1);
-$("#inspect").onclick = () => showDetail(active);
+$("#labelCard").onclick = $("#inspect").onclick = () => showDetail(active);
 document.querySelectorAll("[data-step]").forEach((button) => {
   button.onclick = () => move(Number(button.dataset.step));
 });
@@ -298,7 +312,7 @@ document.addEventListener("keydown", (event) => {
   if (!delta) return;
   if (document.body.classList.contains("recruiter") && !dialog.open) return;
   if (dialog.open) showDetail(selected + delta);
-  else if (scrollY <= step * count && step) move(delta);
+  else if (scrollY <= step * (count + 1) && step) move(delta);
 });
 window.addEventListener(
   "scroll",

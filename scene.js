@@ -267,7 +267,8 @@ export async function createScene(stage, projects, open, ready) {
     const i = Math.floor(progress),
       t = progress - i;
     const focusDepth = mobile ? 4.6 : 5.8;
-    const fovWidth = mobile ? 1.21 : Math.max(1.32, aspect * 0.78);
+    const fovWidth = mix(mobile ? 1.21 : Math.max(1.32, aspect * 0.78),
+      mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.82, aspect * 1.04), enter);
     const distance = mix(mobile ? 7.25 : 10.65, focusDepth, enter);
     const offset = mobile ? 1.43 : 2.34;
     const previous = i ? side(i - 1) * offset : 0;
@@ -308,7 +309,7 @@ export async function createScene(stage, projects, open, ready) {
     camera.setViewOffset(
       w,
       h,
-      -w * (mobile ? -0.056 : 0.098) * (1 - enter),
+      -w * (mobile ? -0.056 : 0.098) * (1 - enter) - (mobile ? 0 : w * 0.17 * x / offset * (1 - push)),
       h * (mobile ? 0.065 : 0.015) * enter,
       w,
       h,

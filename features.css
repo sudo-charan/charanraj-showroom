@@ -662,3 +662,69 @@ body[data-theme="modern"] :is(h2, h3) {
     box-shadow: 0 3px 14px #000a;
   }
 }
+
+#labelCard, #finale {
+  position:absolute;
+  color:#fff6e7;
+  z-index:4;
+}
+#labelCard {
+  top:47%; left:7%; width:29%;
+  transform:translateY(-50%);
+  padding:clamp(14px,2vw,34px);
+  text-align:left;
+  background:linear-gradient(115deg,#0e0b09fa,#100d0ad9);
+  border-left:2px solid #c9a472;
+  box-shadow:0 12px 48px #0006;
+  backdrop-filter:blur(12px);
+}
+#labelCard.right:not(.stacked){left:auto;right:7%}
+#labelCard small,#finale small,#labelCard em{
+  font: 12px/1.4 monospace;
+  color:#e7c18c;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+#labelCard strong,#finale h2 {
+  display:block;
+  margin:.32em 0;
+  font:normal clamp(26px,3.2vw,60px)/1.04 Georgia,serif;
+  overflow-wrap:anywhere;
+}
+#labelCard span{
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  font:clamp(14px,1.05vw,18px)/1.5 system-ui;
+  color:#eee3d5;
+}
+#labelCard em{display:block;margin-top:1.35em}
+#labelCard:hover em,#finale a:hover{color:white;text-decoration:underline}
+#labelCard.stacked{width:86%;top:62%;padding:14px}
+#labelCard.stacked span{-webkit-line-clamp:3}
+#finale{
+  inset:0;z-index:6;text-align:center;
+  background:radial-gradient(ellipse at 50% 100%,#442917de, #090807f7 74%),url('/assets/hall.webp') center/cover;
+}
+#finale:not([hidden]){display:grid;place-content:center;padding:6%}
+#finale h2{font-size:clamp(44px,6vw,110px);margin:.36em 0 .6em}
+#finale div{display:flex;gap:1.4em;flex-wrap:wrap;justify-content:center;align-items:center}
+#finale a{color:#ebc99b;padding:.8em 0}
+#finale a:first-child{background:#e7c18c;color:#17100a;padding:.85em 1.25em;border-radius:3em}
+@media(max-height:650px){
+  #labelCard{padding:10px;width:35%;left:4%}
+  #labelCard.right:not(.stacked){right:4%}
+  #labelCard span{-webkit-line-clamp:2;font-size:13px}
+  #labelCard em{margin-top:.5em}
+  #labelCard strong{font-size:22px}
+}
+#labelCard.stacked + #finale + .caption {bottom:12%;z-index:5}
+@media(min-height:500px){
+  #labelCard:not(.stacked) span{-webkit-line-clamp:5}
+}
+@media(max-height:700px){
+  #labelCard.stacked{padding:9px;top:61%}
+  #labelCard.stacked em{display:none}
+  #labelCard.stacked span{-webkit-line-clamp:2}
+}
