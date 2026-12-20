@@ -1,3 +1,4 @@
+import { allow } from "../server/operations.js";
 import { randomUUID } from "node:crypto";
 import { contact, Invalid } from "../server/rules.js";
 import { read, save } from "../server/storage.js";
@@ -16,6 +17,11 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: "Wait a minute before sending another message." });
   try {
     const message = contact(req.body);
+    if (
+      (message.message.match(/https?:\/\//gi) || []).length > 4 ||
+      !(await allow(req, "contact", 3, 600000))
+    )
+      return res.status(429).json({ error: "Please wait or contact me on LinkedIn." });
     if (attempts.size >= 2000) attempts.clear();
     attempts.set(ip, now + 60000);
     const inbox = await read("inbox", []);
@@ -30,10 +36,8 @@ export default async function handler(req, res) {
     return res.status(201).json({ ok: true });
   } catch (e) {
     attempts.delete(ip);
-    return res
-      .status(e instanceof Invalid ? 400 : 503)
-      .json({
-        error: e instanceof Invalid ? e.message : "Message not sent. Please retry or use LinkedIn.",
-      });
+    return res.status(e instanceof Invalid ? 400 : 503).json({
+      error: e instanceof Invalid ? e.message : "Message not sent. Please retry or use LinkedIn.",
+    });
   }
 }

@@ -501,7 +501,7 @@ body {
   margin-top: 32px;
   background:
     radial-gradient(ellipse at center, #3b1709a1, #090807cf),
-    url(/assets/hall.webp) center/cover;
+    var(--hall-image, url(/assets/hall.webp)) center/cover;
   border: 1px solid var(--rule);
   outline: 1px solid #b693625e;
   outline-offset: -9px;

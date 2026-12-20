@@ -11,6 +11,11 @@ import { resolve } from "node:path";
 const live = process.env.VERCEL_ENV === "production" && process.env.BLOB_READ_WRITE_TOKEN;
 const edition = live ? validate((await read("portfolio", defaults)).data) : defaults;
 const first = edition.projects[0];
+import sharp from "sharp";
+await sharp("public/assets/hall.webp")
+  .resize(820)
+  .webp({ quality: 73 })
+  .toFile("public/assets/hall-small.webp");
 await build({
   plugins: [
     {
@@ -30,7 +35,7 @@ await build({
 });
 const template = await readFile("dist/case.html", "utf8");
 const base = "https://charanraj-showroom.vercel.app";
-const sitemap = [base + "/", base + "/blog", base + "/recruiter"];
+const sitemap = [base + "/", base + "/blog", base + "/recruiter", base + "/museum"];
 for (const [index, p] of edition.projects.entries()) {
   const path = studyPath(p.id, edition.projects),
     url = base + path;
@@ -75,7 +80,11 @@ for (const route of ["blog", "recruiter"]) {
 import { readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 const assets = (await readdir("dist/assets")).filter(
-  (f) => /\.(woff2|css|webp|js|png)$/.test(f) && !/^(reader-|scene-|admin-|pdf\.)/.test(f),
+  (f) =>
+    /\.(woff2|css|webp|js|png)$/.test(f) &&
+    !/^(archive-|markdown-|browser-|reader-|museum-|scene-|hall-|three|cinema-|walk-|grain-|zip-|admin-|pdf\.)/.test(
+      f,
+    ),
 );
 const files = [
   "/",
@@ -92,3 +101,31 @@ await writeFile(
     ";\n" +
     (await readFile("offline-worker.js", "utf8")),
 );
+
+for (const [key, fields] of Object.entries(edition.seo || {})) {
+  const file =
+    "dist/" +
+    (key.startsWith("project-")
+      ? "projects/" + key.slice(8) + "/index.html"
+      : {
+          home: "index.html",
+          museum: "museum.html",
+          blog: "blog/index.html",
+          recruiter: "recruiter/index.html",
+        }[key]);
+  let html = await readFile(file, "utf8");
+  if (fields.title)
+    html = html.replace(/<title>.*?<\/title>/, () => "<title>" + escapeHTML(fields.title) + "</title>");
+  if (fields.description)
+    html = html
+      .replace(/<meta\s+name="description"[^>]*>/g, "")
+      .replace(
+        "</head>",
+        () => '<meta name="description" content="' + escapeHTML(fields.description) + '"></head>',
+      );
+  await writeFile(file, html);
+}
+
+import dxt from "dxt-js";
+import { pixels } from "./marble.js";
+await writeFile("dist/assets/marble.dxt", Buffer.from(dxt.compress(pixels(), 512, 512, dxt.flags.DXT1)));

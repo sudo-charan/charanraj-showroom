@@ -127,3 +127,12 @@
     font-size: 14px;
   }
 }
+@view-transition {
+  navigation: auto;
+}
+.lead img {
+  box-shadow: 0 24px 70px #0007;
+}
+.chapter p {
+  max-width: 62ch;
+}

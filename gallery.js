@@ -1,3 +1,4 @@
+import { record } from "./metrics.js";
 import { visit, steps } from "./visit.js";
 import { loadContent, studyPath } from "./published.js";
 import { populate } from "./profile.js";
@@ -29,6 +30,11 @@ function artwork(project) {
   const img = new Image();
   img.onload = () => img.classList.add("loaded");
   img.decoding = "async";
+  img.onerror = () => {
+    img.hidden = true;
+    art.classList.add("unavailable");
+    art.append(document.createTextNode(project.name));
+  };
   img.src = project.cover;
   img.alt = "";
   img.draggable = false;
@@ -41,6 +47,7 @@ let selected = 0;
 function showDetail(index) {
   selected = (index + count) % count;
   const project = projects[selected];
+  record("project-" + project.id);
   $("#detailArt").replaceChildren(artwork(project));
   $("#projectState").textContent = project.category + " / " + project.status;
   $("#problem").textContent = project.problem;
@@ -126,6 +133,19 @@ const frames = projects.map((project, i) => {
   const category = document.createElement("small");
   category.textContent = project.category;
   label.append(name.cloneNode(true), category);
+  const info = document.createElement("span");
+  info.className = "peek";
+  info.textContent = project.tech;
+  tile.querySelector(".art").append(info);
+  if (project.screenshot) {
+    const preview = new Image();
+    preview.alt = "";
+    preview.className = "projectShot";
+    preview.loading = "lazy";
+    preview.src = project.screenshot;
+    preview.onerror = () => preview.remove();
+    tile.querySelector(".art").append(preview);
+  }
   tile.append(label);
   $(".grid").append(tile);
 
@@ -419,6 +439,9 @@ features(data, jump);
 visit(projects, jump);
 if (import.meta.env.PROD && "serviceWorker" in navigator && !navigator.connection?.saveData) {
   const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
-  if (document.readyState === "complete") setTimeout(register, 1400);
-  else addEventListener("load", () => setTimeout(register, 1400), { once: true });
+  if (document.readyState === "complete") setTimeout(register, 3500);
+  else addEventListener("load", () => setTimeout(register, 3500), { once: true });
 }
+
+import { applySEO } from "./seo.js";
+applySEO(data);

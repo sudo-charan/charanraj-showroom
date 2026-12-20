@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Walk the museum · Charanraj M</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/exhibit.css" />
+    <link rel="stylesheet" href="/walk.css" />
+  </head>
+  <body id="walk">
+    <main id="space"></main>
+    <nav>
+      <a href="/" class="mark" aria-label="Back to gallery">CR</a>
+      <div id="rooms"></div>
+      <button id="fx" aria-pressed="false">Cinema</button>
+    </nav>
+    <section id="console">
+      <small class="kicker" id="location">Opening museum…</small>
+      <h1 id="name"></h1>
+      <p id="note">Use WASD to walk and drag to look around.</p>
+      <div class="actions">
+        <button id="prev" aria-label="Previous exhibit">←</button
+        ><a id="inspectWork" href="/#work">Explore projects</a
+        ><button id="next" aria-label="Next exhibit">→</button>
+      </div>
+    </section>
+    <small id="guideHint">Drag to look · WASD to walk</small>
+    <div id="pad">
+      <button data-key="w" aria-label="Forward">↑</button
+      ><button data-key="a" aria-label="Left">←</button><button data-key="s" aria-label="Back">↓</button
+      ><button data-key="d" aria-label="Right">→</button>
+    </div>
+    <script src="/walk.js" type="module"></script>
+  </body>
+</html>

@@ -75,6 +75,13 @@ test("Contact messages appear only in the inbox and can be removed", async () =>
     data: { messages },
   } = await request(admin);
   assert.equal(messages[0].message, message.message);
+  for (const mode of ["read", "archive", "restore", "unread"]) {
+    const changed = await request(admin, { action: "message", data: { mode, id: messages[0].id } });
+    assert.equal(
+      changed.data.messages[0][["archive", "restore"].includes(mode) ? "archived" : "read"],
+      ["read", "archive"].includes(mode),
+    );
+  }
   assert.equal(JSON.stringify((await request(content)).data).includes(message.email), false);
   assert.equal(
     (await request(admin, { action: "remove", data: messages[0].id })).data.messages.length,
@@ -113,6 +120,43 @@ test("Draft posts never appear on the blog, stale saves fail and backups are pri
   await request(admin, { action: "saveBlog", data: [post], version: saved.data.version });
   assert.deepEqual((await request(blog)).data, [post]);
   assert.ok((await request(admin)).data.history.some((r) => r.action === "Blog saved"));
+});
+test("Persistent quotas reject excess requests and keep separate scopes", async () => {
+  const { allow } = await import("../server/operations.js");
+  const req = { headers: { "x-real-ip": "192.0.2.1" } };
+  assert.ok(await allow(req, "example", 1));
+  assert.equal(await allow(req, "example", 1), false);
+  assert.ok(await allow(req, "other", 1));
+});
+test("SEO settings round-trip without introducing raw HTML", async () => {
+  const { validate } = await import("../server/rules.js");
+  const { defaults } = await import("../content.js");
+  const seo = { home: { title: "Gallery", description: "A portfolio" } };
+  assert.deepEqual(validate({ ...defaults, seo }).seo, seo);
+  assert.throws(() => validate({ ...defaults, seo: { home: { title: 42 } } }));
+});
+test("Recovery codes are consumed once", async () => {
+  const { read, save } = await import("../server/storage.js");
+  const { TOTP, Secret } = await import("otpauth");
+  const { createHash } = await import("node:crypto");
+  const secret = new Secret().base32;
+  const session = "test-session";
+  await save(
+    "two-factor",
+    { secret, session: createHash("sha256").update(session).digest("hex"), expires: Date.now() + 60000 },
+    "",
+  );
+  const result = await request(admin, { action: "recovery" }, null, {
+    "x-studio-session": session,
+    "x-studio-code": new TOTP({ secret }).generate(),
+  });
+  assert.equal(result.data.codes.length, 8);
+  const code = { "x-studio-code": result.data.codes[0] };
+  assert.equal((await request(admin, null, null, code)).code, 200);
+  assert.equal((await request(admin, null, null, code)).code, 400);
+  const state = await read("two-factor", {});
+  assert.equal(state.data.recovery.length, 7);
+  await save("two-factor", {}, state.version);
 });
 test("Authenticator enrollment requires proof and logout invalidates the session", async () => {
   const { TOTP } = await import("otpauth");

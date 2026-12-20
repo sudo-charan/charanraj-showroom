@@ -21,12 +21,14 @@ jobs:
       - name: Check generated pages
         run: |
           test -s dist/sw.js
+          test -s dist/museum.html
+          test -s dist/assets/rose.glb
           test -s dist/recruiter/index.html
           test -s dist/blog/index.html
           grep -q 'Case study' dist/projects/guard/index.html
       - name: Check the production deployment
         if: github.event_name == 'schedule'
         run: |
-          for route in / /recruiter /blog /api/content /api/blog /sitemap.xml; do
+          for route in / /museum /recruiter /blog /api/content /api/blog /sitemap.xml; do
             curl -fsSL --retry 2 "https://charanraj-showroom.vercel.app$route" -o /dev/null
           done

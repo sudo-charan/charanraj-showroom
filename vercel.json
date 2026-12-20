@@ -19,6 +19,10 @@
     {
       "source": "/recruiter",
       "destination": "/pages.html"
+    },
+    {
+      "source": "/museum",
+      "destination": "/museum.html"
     }
   ],
   "headers": [

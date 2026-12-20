@@ -1,5 +1,5 @@
 import { fixtures, trim } from "./decor.js";
-import { architecture, floorMap, mirrorFloor, beam } from "./museum.js";
+import { architecture, surface, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
@@ -44,7 +44,7 @@ export async function createScene(stage, projects, open, ready) {
     center = 18 - length / 2;
   architecture(scene, stone, metal, pitch, projects.length);
   if (canReflect) fixtures(scene, metal, stone, projects.length);
-  const marble = floorMap(length);
+  const marble = await surface(renderer, length);
   const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
   const rays = beam(scene);
   const rim = new T.PointLight(0xc87841, 64, 12);
@@ -360,5 +360,17 @@ export async function createScene(stage, projects, open, ready) {
     stage.classList.add("immersive");
     draw(last, small);
   };
+  addEventListener("pagehide", (e) => {
+    if (e.persisted) return;
+    cancelAnimationFrame(raf);
+    scene.traverse((o) => {
+      o.geometry?.dispose();
+      o.material?.map?.dispose();
+      o.material?.dispose();
+      o.getRenderTarget?.().dispose();
+    });
+    key.shadow.dispose();
+    renderer.dispose();
+  });
   return draw;
 }

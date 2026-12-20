@@ -104,3 +104,203 @@
 #editor canvas {
   max-width: 100%;
 }
+body {
+  --bg: #0c0b0a;
+  --card: #161411;
+  --rule: #40372b;
+  --ink: #f6efe3;
+  background: var(--bg);
+  color: var(--ink);
+}
+body.day {
+  color-scheme: light;
+  --bg: #f5f0e9;
+  --paper: #241c12;
+  --ink: #241c12;
+  --dim: #675948;
+  --rule: #cbbca7;
+  --card: #fffaf2;
+  --gold: #84470f;
+}
+#studio {
+  max-width: 1380px;
+  margin: auto;
+  padding: 28px 5vw 80px;
+}
+#studio h1 {
+  font: 500 clamp(50px, 6vw, 86px) / 1 var(--display);
+  margin: 40px 0;
+}
+#studio h2 {
+  font: 500 clamp(35px, 4vw, 60px) / 1.1 var(--display);
+  margin: 18px 0;
+}
+#studio h3 {
+  color: var(--ink);
+  font-weight: 500;
+  margin: 25px 0 16px;
+}
+#studio input,
+#studio textarea {
+  background: var(--bg);
+  border-color: var(--rule);
+  border-radius: 5px;
+  margin-top: 8px;
+}
+#studio label,
+#studio small {
+  color: var(--dim);
+}
+#studio input,
+#studio textarea {
+  color: var(--ink);
+}
+#studio button,
+#studio .line {
+  font-size: 14px;
+  border-radius: 5px;
+}
+#studio button:hover,
+#studio a:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+#studio #login {
+  padding: 26px;
+  background: var(--card);
+  max-width: 500px;
+  border: 1px solid var(--rule);
+}
+#studio .mark {
+  font-size: 40px;
+  order: -1;
+  margin-right: auto;
+}
+#studio .danger {
+  color: var(--gold);
+}
+#studio #tabs {
+  gap: 4px;
+  border-color: var(--rule);
+}
+#studio article,
+.numbers > div,
+#draft,
+.postPreview {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: clamp(16px, 2vw, 30px);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+#studio [draggable] {
+  cursor: grab;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 18px;
+}
+#studio [draggable]:before {
+  content: "⠿ ";
+  color: var(--gold);
+}
+#studio .numbers,
+#studio .library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 14px;
+}
+.numbers strong {
+  display: block;
+  font-size: 42px;
+  font-weight: 400;
+  margin-top: 12px;
+}
+.bars {
+  display: flex;
+  align-items: end;
+  gap: 5px;
+  height: 145px;
+  border-bottom: 1px solid var(--rule);
+}
+.bars i {
+  flex: 1;
+  background: linear-gradient(var(--gold), #8f512e);
+  min-height: 2px;
+}
+.report {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#studio img {
+  max-width: 100%;
+  display: block;
+}
+#studio #editor .library img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+#studio pre,
+.markdown pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: var(--bg);
+}
+#studio #editor,
+#draft {
+  min-width: 0;
+}
+#studio summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 12px 0;
+}
+#studio .postPreview {
+  background: var(--bg);
+  margin-top: 18px;
+}
+#studio .actions {
+  align-items: center;
+}
+@media (min-width: 860px) {
+  #panels:has(#draft:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  #draft {
+    position: sticky;
+    top: 18px;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  #studio #login {
+    margin: 0 auto;
+  }
+  body:has(#login:not([hidden])) #studio h1 {
+    text-align: center;
+  }
+}
+@media (max-width: 859px) {
+  #draft:not([hidden]) {
+    position: sticky;
+    bottom: 0;
+    max-height: 40vh;
+    overflow: auto;
+    box-shadow: 0 -10px 35px #0005;
+  }
+  #studio #tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  #tabs button {
+    white-space: nowrap;
+  }
+  #studio .numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}

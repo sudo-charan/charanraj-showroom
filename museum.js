@@ -1,3 +1,4 @@
+import { pixels as bake } from "./marble.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 
@@ -66,30 +67,7 @@ export function floorMap(length) {
   canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d"),
     pixels = ctx.createImageData(512, 512);
-  for (let y = 0; y < 512; y++)
-    for (let x = 0; x < 512; x++) {
-      const u = (x / 512) * Math.PI * 2,
-        v = (y / 512) * Math.PI * 2;
-      const waves = Math.sin(
-        4 * u +
-          2 * v +
-          1.6 * Math.sin(3 * v + u) +
-          0.32 * Math.cos(11 * u + v) +
-          0.13 * Math.sin(35 * v + 20 * u) +
-          0.045 * Math.sin(89 * u + 58 * v),
-      );
-      const light = x < 256 === y < 256;
-      const base = light ? 129 : 32;
-      const lum =
-        x % 256 < 2 || y % 256 < 2
-          ? 24
-          : base +
-            (light ? -1 : 1) * 24 * Math.exp(-Math.abs(waves) * 14) +
-            6 * waves +
-            Math.random() * 6;
-      const i = 4 * (x + y * 512);
-      pixels.data.set([lum, lum * 0.95, lum * 0.91, 255], i);
-    }
+  pixels.data.set(bake());
   ctx.putImageData(pixels, 0, 0);
   const map = new T.CanvasTexture(canvas);
   map.wrapS = map.wrapT = T.RepeatWrapping;
@@ -129,4 +107,28 @@ export function beam(scene) {
   const mesh = new T.Mesh(new T.CylinderGeometry(0.12, 3.2, 7.7, 40, 1, true), material);
   scene.add(mesh);
   return mesh;
+}
+
+export async function surface(renderer, length) {
+  if (import.meta.env.PROD && renderer.extensions.has("WEBGL_compressed_texture_s3tc_srgb")) {
+    try {
+      const response = await fetch("/assets/marble.dxt");
+      const data = new Uint8Array(await response.arrayBuffer());
+      if (response.ok && data.length === 131072) {
+        const tex = new T.CompressedTexture(
+          [{ data, width: 512, height: 512 }],
+          512,
+          512,
+          T.RGBA_S3TC_DXT1_Format,
+        );
+        tex.minFilter = T.LinearFilter;
+        tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        tex.repeat.set(8, length / 3);
+        tex.colorSpace = T.SRGBColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+      }
+    } catch {}
+  }
+  return floorMap(length);
 }

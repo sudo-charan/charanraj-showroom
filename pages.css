@@ -140,3 +140,38 @@
     font-size: 12px;
   }
 }
+.markdown pre,
+.markdown blockquote {
+  padding: 18px;
+  border-left: 2px solid var(--gold);
+  background: var(--surface);
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.markdown a {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 22px;
+}
+@view-transition {
+  navigation: auto;
+}
+#pages .mark {
+  font-family: var(--display);
+}
+#pages :is(article, section) h2 {
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+#pages article h2 a:hover {
+  color: var(--gold);
+}
+#pages :is(summary, .line) {
+  transition: color 0.25s ease;
+}
+#pages summary:hover {
+  color: var(--gold);
+}

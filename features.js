@@ -273,6 +273,7 @@ export function features(data, jump) {
     results = $("#results");
   const actions = [
     ["Gallery map and display options", () => $("#directory").click()],
+    ["Walk the museum", () => location.assign("/museum")],
     ["Technical blog", () => location.assign("/blog")],
     ["Recruiter page", () => location.assign("/recruiter")],
     ["Guided tour", () => $("#tour").click()],

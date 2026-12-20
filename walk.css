@@ -1,0 +1,176 @@
+#walk {
+  background: #100d0b url(/assets/hall.webp) center/cover;
+  height: 100dvh;
+  overflow: hidden;
+}
+#space canvas {
+  touch-action: none;
+  cursor: grab;
+}
+#walk nav {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4vw 40px;
+  background: linear-gradient(#080605ed, transparent);
+}
+#walk .mark {
+  font-size: 40px;
+}
+#walk button,
+#inspectWork {
+  padding: 11px 16px;
+  background: #110e0ceb;
+  border: 1px solid #80623a;
+  font-size: 14px;
+}
+#walk button[aria-pressed="true"],
+#walk button:hover,
+#walk a:hover {
+  color: #ffda9a;
+  background: #37271b;
+}
+#console {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 100px 4vw 4vh;
+  background: linear-gradient(transparent, #090605e6 45%, #090605);
+  pointer-events: none;
+}
+#console h1 {
+  font-size: clamp(32px, 4vw, 68px);
+  margin: 10px 0;
+}
+#note {
+  max-width: 65vw;
+  color: var(--dim);
+  font-size: 14px;
+}
+#console .actions {
+  pointer-events: auto;
+  width: fit-content;
+  margin-top: 14px;
+  display: flex;
+}
+#pad {
+  position: fixed;
+  bottom: 4vh;
+  right: 4vw;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+#pad button {
+  touch-action: none;
+  user-select: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+#pad button:first-child {
+  grid-column: 2;
+}
+#pad button:nth-child(2) {
+  grid-column: 1;
+}
+@media (max-width: 700px) {
+  #walk nav {
+    padding-inline: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #rooms {
+    order: 3;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  #walk button,
+  #inspectWork {
+    font-size: 12px;
+    padding: 10px;
+  }
+  #console {
+    padding-bottom: 18px;
+  }
+  #note {
+    font-size: 12px;
+    max-width: 100%;
+  }
+  #pad {
+    bottom: 36vh;
+    right: 10px;
+    opacity: 0.86;
+  }
+  #pad button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-height: 520px) {
+  #note,
+  #location {
+    display: none;
+  }
+  #pad {
+    bottom: 18px;
+  }
+  #console {
+    padding-top: 18px;
+  }
+}
+#prev,
+#next,
+#pad button {
+  font-size: 0 !important;
+  vertical-align: middle;
+}
+#prev:after,
+#next:after,
+#pad button:after {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  rotate: 45deg;
+}
+#prev:after,
+#pad [data-key="a"]:after {
+  rotate: 225deg;
+}
+#pad [data-key="w"]:after {
+  rotate: -45deg;
+}
+#pad [data-key="s"]:after {
+  rotate: 135deg;
+}
+#prev,
+#next {
+  width: 44px;
+}
+@media (max-width: 700px) {
+  #pad {
+    bottom: 28vh;
+  }
+  #console {
+    padding-top: 40px;
+  }
+}
+#guideHint {
+  position: fixed;
+  right: 4vw;
+  bottom: calc(4vh + 108px);
+  text-shadow: 1px 1px 5px #000;
+}
+@media (max-width: 700px), (max-height: 520px) {
+  #guideHint {
+    display: none;
+  }
+  #console h1 {
+    font-size: clamp(24px, 7vw, 33px);
+  }
+}

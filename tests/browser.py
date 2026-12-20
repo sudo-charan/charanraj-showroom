@@ -5,6 +5,7 @@ url=os.environ.get('LOCAL_TEST_URL','http://127.0.0.1:4173/')
 def mock(route):
  r=route.request
  if r.url.endswith('/api/admin'):
+  if r.method=='POST' and r.post_data_json['action']=='analytics':return route.fulfill(json={})
   if r.method=='GET':return route.fulfill(json={'data':data,'version':'','messages':[]})
   assert r.post_data_json['action']=='publish'
   return route.fulfill(json={'version':'test','data':r.post_data_json['data']})

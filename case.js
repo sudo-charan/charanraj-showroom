@@ -1,3 +1,4 @@
+import "./metrics.js";
 import { loadContent } from "./published.js";
 import { article } from "./studies.js";
 const id = location.pathname.split("/")[2] || new URLSearchParams(location.search).get("id");
@@ -11,7 +12,8 @@ main.addEventListener("click", async (e) => {
     e.target.replaceWith(document.createTextNode(location.href));
   }
 });
-const { projects, profile } = await loadContent();
+const edition = await loadContent();
+const { projects, profile } = edition;
 const index = projects.findIndex((p) => p.id === id);
 if (index < 0) {
   main.textContent = "This project is unavailable. Choose another from All projects.";
@@ -22,3 +24,6 @@ if (index < 0) {
   template.innerHTML = html;
   if (main.innerHTML !== template.innerHTML) main.replaceChildren(template.content);
 }
+
+import { applySEO } from "./seo.js";
+applySEO(edition);

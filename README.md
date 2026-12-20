@@ -47,4 +47,16 @@ Under Security in /admin, enroll an authenticator and keep a private recovery co
 
 Under Blog, create an article with a unique lowercase slug. Add headings with ## on a new paragraph. Save articles with Published unchecked for private drafts. Only published records are sent to the public reader. The two bundled posts appear until you save a custom collection. Portfolio and blog edits are saved independently.
 
-Every build runs the tests. CI also audits dependencies, builds the site and checks generated pages. A weekly scheduled run probes production routes. Rate limits are per function instance, with additional persisted inbox caps.
+Every build runs the tests. CI also audits dependencies, builds the site and checks generated pages. A weekly scheduled run probes production routes. Admin, contact and analytics requests also use shared storage counters. The inbox has persistent capacity limits.
+
+## Museum, studio and privacy
+
+Open /museum to enter the first-person rooms. Drag to turn, use WASD or the on-screen arrows to move and select an exhibit to inspect it. Cinema enables bloom and depth of field. The rose window is an original Blender mesh. Rebuild it with `blender -b -P art/window.py`. Desktop reflections, a worker-generated wood texture and a DXT1 marble map are enabled where supported. Offline mode covers the main portfolio, not this additional WebGL view.
+
+The studio Overview aggregates 30 days of UTC page views, browser-tab sessions, résumé download clicks, project opens and average Web Vitals. A visitor can opt out with Do Not Track or Global Privacy Control. No persistent visitor ID is created. The abuse controls use short-lived buckets with hashed network identifiers. These measurements are best effort and may be incomplete.
+
+Use Security to generate one-time recovery codes after setting up an authenticator. Provide a fresh code to replace the current set. Sign in with your owner key plus one recovery code if necessary. Keep your authenticator recovery key separately. Alerts appear in the dashboard on login. The inbox can be archived and replies open your email client.
+
+Use Download encrypted ZIP in Security with a unique passphrase. Save the archive independently of the hosting account. It includes the portfolio draft, articles and referenced uploaded media. It excludes authentication data, history and inbox messages. This is a manual export. Restore individual records through the studio. Media cleanup requires explicit confirmation and excludes references in published content and the five most recent portfolio backups. SEO fields affect browser metadata on the next content refresh and static metadata after a production build.
+
+Run tests/studio.py with the production build served locally on port 4173 and CHROMIUM_PATH pointing to Chromium. Tests use isolated data.

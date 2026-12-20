@@ -36,7 +36,8 @@
     <meta property="og:image" content="https://charanraj-showroom.vercel.app/assets/vibin.webp" />
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/hall.webp" as="image" />
+    <link rel="preload" href="/assets/hall.webp" as="image" media="(min-width:721px)" />
+    <link rel="preload" as="image" href="/assets/hall-small.webp" media="(max-width:720px)" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/exhibit.css" />
     <script src="/gallery.js" type="module"></script>
@@ -152,6 +153,7 @@
       <div id="work"><div id="summary" class="section"></div></div>
       <section id="collection" class="section">
         <div class="sectionHead">
+          <a class="line walkLink" href="/museum">Enter museum <i class="arrow"></i></a>
           <h2>Selected work</h2>
           <button class="line" id="compare">Compare projects</button>
         </div>
@@ -256,8 +258,9 @@
         <small class="kicker">Charanraj M / Directory</small>
         <h2 id="visitTitle">Explore</h2>
         <nav>
-          <a href="#home">Gallery</a><a href="#work">Projects</a><a href="#about">About</a
-          ><a href="/blog">Technical blog</a><a href="/recruiter">For recruiters</a
+          <a href="#home">Gallery</a><a href="#work">Projects</a><a href="#about">About</a>
+          <a href="/museum">Walk the museum</a>
+          <a href="/blog">Technical blog</a><a href="/recruiter">For recruiters</a
           ><a href="#contact">Contact</a>
         </nav>
         <button id="power" class="line"></button>

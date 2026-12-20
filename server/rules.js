@@ -65,6 +65,27 @@ export function validate(data) {
     new Set(result.projects.map((p) => p.id)).size === result.projects.length,
     "Use unique project IDs",
   );
+  if (data.seo) {
+    result.seo = {};
+    const valid = new Set([
+      "home",
+      "blog",
+      "museum",
+      "recruiter",
+      ...result.projects.map((p) => "project-" + p.id),
+    ]);
+    for (const [key, value] of Object.entries(data.seo)) {
+      if (!valid.has(key)) continue;
+      check(
+        typeof value?.title === "string" &&
+          value.title.length <= 80 &&
+          typeof value?.description === "string" &&
+          value.description.length <= 175,
+        "Check SEO fields",
+      );
+      result.seo[key] = { title: value.title.trim(), description: value.description.trim() };
+    }
+  }
   return result;
 }
 export function contact(data) {

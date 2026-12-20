@@ -1,3 +1,5 @@
+const content = loadContent();
+import "./metrics.js";
 import { loadContent, studyPath } from "./published.js";
 import { element as el } from "./profile.js";
 const main = document.querySelector("main");
@@ -54,13 +56,8 @@ async function posts() {
     const a = el("article", "", "prose");
     main.replaceChildren(a);
     a.append(link("All posts", "/blog"), el("h1", p.title), el("small", "Charanraj M · " + p.date));
-    for (const text of p.body.split(/\n\s*\n/)) {
-      const [first, ...rest] = text.split("\n");
-      if (first.startsWith("## ")) {
-        a.append(el("h2", first.slice(3)));
-        if (rest.length) a.append(el("p", rest.join("\n")));
-      } else a.append(el("p", text));
-    }
+    const { markdown } = await import("./markdown.js");
+    a.append(markdown(p.body));
     a.append(row(share(), link("Back to blog", "/blog")));
     return;
   }
@@ -95,7 +92,7 @@ const systems = {
   vibin: ["Expo app", "Supabase", "Activity chat"],
 };
 async function recruiter() {
-  const { profile, experience, skills, projects } = await loadContent();
+  const { profile, experience, skills, projects } = await content;
   document.title = profile.name + " · Recruiter overview";
   const resume = link("Download résumé", profile.resume);
   resume.download = "Charanraj-M.pdf";
@@ -183,3 +180,6 @@ async function recruiter() {
 }
 if (location.pathname.startsWith("/blog")) await posts();
 else await recruiter();
+
+import { applySEO } from "./seo.js";
+applySEO(await content);

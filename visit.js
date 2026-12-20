@@ -3,7 +3,10 @@ const $ = (s) => document.querySelector(s);
 export function visit(projects, jump) {
   const dialog = $("#visit"),
     map = $("#floorplan");
-  const open = () => dialog.showModal();
+  const open = () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
   dialog.querySelector("nav").onclick = () => dialog.close();
   $("#directory").onclick = open;
   projects.forEach((p, i) => {

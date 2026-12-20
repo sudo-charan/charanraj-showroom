@@ -30,7 +30,7 @@ function verify(secret, token, last = -1) {
 }
 export async function authenticate(req, res) {
   const auth = await read("two-factor", {});
-  const { secret, last, session, expires } = auth.data;
+  const { secret, last, session, expires, recovery = [] } = auth.data;
   const action = req.body?.action;
   if (!secret && action === "begin") {
     const seed = new Secret({ size: 20 }).base32;
@@ -46,11 +46,15 @@ export async function authenticate(req, res) {
       (!session || expires <= Date.now() || digest(req.headers["x-studio-session"] || "") !== session))
   ) {
     const seed = secret || auth.data.pending;
-    const step = verify(seed, req.headers["x-studio-code"], last);
+    const token = req.headers["x-studio-code"] || "";
+    const recovering = !!secret && recovery.includes(digest(token));
+    const step = recovering ? last : verify(seed, token, last);
+    if (recovering) await log("Alert · One-time recovery code used");
+    const codes = recovering ? recovery.filter((d) => d !== digest(token)) : recovery;
     const key = randomBytes(32).toString("hex");
     await save(
       "two-factor",
-      { secret: seed, last: step, session: digest(key), expires: Date.now() + 1800000 },
+      { secret: seed, last: step, recovery: codes, session: digest(key), expires: Date.now() + 1800000 },
       auth.version,
     );
     res.setHeader("X-Studio-Session", key);
@@ -59,8 +63,17 @@ export async function authenticate(req, res) {
       return;
     }
   }
+  if (action === "recovery") {
+    check(secret && session && expires > Date.now(), "Sign in with the authenticator first.");
+    const step = verify(secret, req.headers["x-studio-code"], last);
+    const codes = Array.from({ length: 8 }, () => randomBytes(12).toString("hex"));
+    await save("two-factor", { ...auth.data, last: step, recovery: codes.map(digest) }, auth.version);
+    await log("Recovery codes regenerated");
+    res.json({ codes });
+    return;
+  }
   if (action === "logout") {
-    if (secret) await save("two-factor", { secret, last }, auth.version);
+    if (secret) await save("two-factor", { secret, last, recovery }, auth.version);
     res.json({ ok: true });
     return;
   }
