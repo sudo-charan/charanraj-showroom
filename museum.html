@@ -2,35 +2,93 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0a08" />
     <title>Walk the museum · Charanraj M</title>
+    <link rel="icon" href="/mark.svg" />
+    <link
+      rel="preload"
+      href="/assets/grenze-gotisch.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/exhibit.css" />
     <link rel="stylesheet" href="/walk.css" />
   </head>
   <body id="walk">
-    <main id="space"></main>
-    <nav>
-      <a href="/" class="mark" aria-label="Back to gallery">CR</a>
+    <main id="space" aria-label="Interactive museum"></main>
+    <div id="loading" role="status"><span class="mark">CR</span>Opening the museum</div>
+    <nav aria-label="Museum rooms">
+      <a href="/" id="back" aria-label="Back to gallery"
+        ><span class="mark">CR</span><span>Gallery</span></a
+      >
       <div id="rooms"></div>
-      <button id="fx" aria-pressed="false">Cinema</button>
-    </nav>
-    <section id="console">
-      <small class="kicker" id="location">Opening museum…</small>
-      <h1 id="name"></h1>
-      <p id="note">Use WASD to walk and drag to look around.</p>
-      <div class="actions">
-        <button id="prev" aria-label="Previous exhibit">←</button
-        ><a id="inspectWork" href="/#work">Explore projects</a
-        ><button id="next" aria-label="Next exhibit">→</button>
+      <div class="tools">
+        <button id="fx" aria-pressed="false" hidden><i></i>Cinema</button>
+        <button class="circle" id="help" aria-label="How to navigate" aria-haspopup="dialog">
+          ?
+        </button>
       </div>
-    </section>
-    <small id="guideHint">Drag to look · WASD to walk</small>
-    <div id="pad">
-      <button data-key="w" aria-label="Forward">↑</button
-      ><button data-key="a" aria-label="Left">←</button><button data-key="s" aria-label="Back">↓</button
-      ><button data-key="d" aria-label="Right">→</button>
+    </nav>
+    <div id="tools" hidden>
+      <button id="reset" title="Recenter view (R)" aria-label="Recenter view">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="7" />
+          <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+        </svg>
+      </button>
+      <button id="move" aria-controls="pad" aria-expanded="false">Walk</button>
     </div>
+    <div id="pad" hidden>
+      <button data-key="w" aria-label="Forward"></button
+      ><button data-key="a" aria-label="Left"></button
+      ><button data-key="s" aria-label="Back"></button
+      ><button data-key="d" aria-label="Right"></button>
+    </div>
+    <section id="console" aria-label="Exhibit details">
+      <div id="info" aria-live="polite" aria-atomic="true">
+        <small id="location"></small>
+        <h1 id="name"></h1>
+        <p id="note"></p>
+      </div>
+      <div id="steps">
+        <button class="circle" id="prev" aria-label="Previous exhibit"></button>
+        <div id="stops" aria-label="Jump to an exhibit" role="group"></div>
+        <button class="circle" id="next" aria-label="Next exhibit"></button>
+      </div>
+      <a id="inspectWork" href="/#work">Explore projects</a>
+    </section>
+    <p id="hint" role="status"></p>
+    <dialog id="manual" aria-labelledby="instructions">
+      <form method="dialog"><button class="circle" aria-label="Close instructions">×</button></form>
+      <h2 id="instructions">Museum guide</h2>
+      <p>
+        Choose a room, then use the arrows or progress marks to select an exhibit. Tap the artwork
+        to open its details.
+      </p>
+      <dl>
+        <dt>Look around</dt>
+        <dd>Drag the scene</dd>
+        <dt>Walk</dt>
+        <dd>W A S D or Walk pad</dd>
+        <dt>Change exhibit</dt>
+        <dd>Left and right arrows</dd>
+        <dt>Recenter</dt>
+        <dd>R or the target icon</dd>
+      </dl>
+      <p id="cinemaHelp">
+        Cinema adds soft lighting and depth of field. Turn it off for smoother movement.
+      </p>
+    </dialog>
     <script src="/walk.js" type="module"></script>
   </body>
 </html>

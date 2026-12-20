@@ -19,6 +19,7 @@ export async function create(groups, select) {
     brass = mat(0xe8ab5f, 0.65, 0.27),
     panel = mat(0x421b17),
     box = new T.BoxGeometry();
+  let initialized = false;
   const worker = new Worker(new URL("./grain.worker.js", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }) => {
     const tex = new T.DataTexture(data, 256, 256);
@@ -27,7 +28,7 @@ export async function create(groups, select) {
     tex.needsUpdate = true;
     wood.map = tex;
     wood.needsUpdate = true;
-    render();
+    if (initialized) render();
   };
   worker.postMessage(1);
   function mesh(parent, g, m, x, y, z, w = 1, h = 1, d = 1) {
@@ -61,7 +62,8 @@ export async function create(groups, select) {
     side.rotation.y = (n * Math.PI) / 2;
     block(side, panel, 0, 4, -8, 16, 8, 0.15).receiveShadow = true;
     block(side, wood, 0, 0.65, -7.82, 16, 1.3, 0.2);
-    for (const y of [0.08, 1.29, 5.28, 5.46, 7.75]) block(side, brass, 0, y, -7.68, 16, 0.045, 0.08);
+    for (const y of [0.08, 1.29, 5.28, 5.46, 7.75])
+      block(side, brass, 0, y, -7.68, 16, 0.045, 0.08);
     for (let i = -7; i <= 7; i += 2) {
       block(side, wood, i, 3.2, -7.68, 0.14, 6.4, 0.25).castShadow = true;
       block(side, brass, i, 3.2, -7.54, 0.032, 6.4, 0.025);
@@ -95,6 +97,8 @@ export async function create(groups, select) {
     disposed = false,
     scale = 1,
     slow = 0;
+  let flight;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const keys = new Set(),
     dir = new T.Vector3();
   function plaque(name, note) {
@@ -110,7 +114,7 @@ export async function create(groups, select) {
     ctx.textAlign = "center";
     ctx.fillStyle = "#deb47d";
     ctx.font = "48px Georgia";
-    ctx.fillText("✦", 512, 167);
+    ctx.fillText("CR", 512, 167);
     ctx.font = "60px Georgia";
     ctx.fillStyle = "#fff2dc";
     ctx.fillText(name, 512, 295, 918);
@@ -134,15 +138,27 @@ export async function create(groups, select) {
     );
     web.setSize(innerWidth, innerHeight);
     eye.aspect = innerWidth / innerHeight;
-    eye.fov = innerWidth < 700 ? Math.min(98, (2 * Math.atan(0.424 / eye.aspect) * 180) / Math.PI) : 56;
+    eye.fov = T.MathUtils.radToDeg(
+      2 * Math.atan(Math.max(innerHeight <= 520 ? 0.62 : 0.51, 0.45 / eye.aspect)),
+    );
+    eye.setViewOffset(
+      innerWidth,
+      innerHeight,
+      0,
+      innerHeight * (innerWidth <= 850 && innerHeight > 520 ? 0.056 : 0.04),
+      innerWidth,
+      innerHeight,
+    );
     eye.updateProjectionMatrix();
     composer?.setSize(innerWidth, innerHeight);
     render();
   }
   function display(r, i) {
+    const animate = active >= 0 && !reduced.matches;
     if (active !== r) {
       active = r;
       panel.color.set([0x451c19, 0x143336, 0x362848][r]);
+      exhibits.children.forEach((a) => a.children[2].geometry.dispose());
       exhibits.clear();
       const list = groups[r][1],
         count = list.length;
@@ -183,12 +199,26 @@ export async function create(groups, select) {
     }
     focus = i;
     const a = exhibits.children[i];
-    yaw = a.rotation.y;
-    pitch = 0.025;
-    eye.position.set(0, 2, 0);
+    stop();
+    if (animate) {
+      const delta = a.rotation.y - yaw;
+      flight = {
+        start: performance.now(),
+        pos: eye.position.clone(),
+        yaw,
+        pitch,
+        turn: Math.atan2(Math.sin(delta), Math.cos(delta)),
+      };
+      if (!raf) raf = requestAnimationFrame(tick);
+    } else {
+      yaw = a.rotation.y;
+      pitch = 0.025;
+      eye.position.set(0, 2, 0);
+    }
     key.position.set(a.position.x * 0.55, 5.3, a.position.z * 0.55);
     key.target.position.copy(a.position);
-    for (const [j, b] of exhibits.children.entries()) b.children[1].material = j === i ? brass : stone;
+    for (const [j, b] of exhibits.children.entries())
+      b.children[1].material = j === i ? brass : stone;
     render();
   }
   new GLTFLoader().load(
@@ -208,7 +238,19 @@ export async function create(groups, select) {
   );
   function tick(now) {
     raf = 0;
-    if (!keys.size || document.hidden) return;
+    if (disposed || document.hidden) return;
+    if (flight) {
+      const t = T.MathUtils.smoothstep(now - flight.start, 0, 520);
+      yaw = flight.yaw + flight.turn * t;
+      pitch = T.MathUtils.lerp(flight.pitch, 0.025, t);
+      eye.position.copy(flight.pos).multiplyScalar(1 - t);
+      eye.position.y += 2 * t;
+      render();
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else flight = null;
+      return;
+    }
+    if (!keys.size) return;
     if (previous && now - previous > 40 && ++slow >= 6 && scale > 0.6) {
       scale *= 0.82;
       slow = 0;
@@ -217,7 +259,7 @@ export async function create(groups, select) {
     const dt = Math.min(0.055, (now - previous) / 1000);
     previous = now;
     const k = (s) => Number(keys.has(s));
-    yaw += (k("arrowleft") - k("arrowright")) * dt * 1.7;
+
     dir
       .set(k("d") - k("a"), 0, k("s") - k("w") + k("arrowdown") - k("arrowup"))
       .normalize()
@@ -231,7 +273,15 @@ export async function create(groups, select) {
     render();
     raf = requestAnimationFrame(tick);
   }
+  function stop() {
+    keys.clear();
+    drag = null;
+    flight = null;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
   function press(k) {
+    flight = null;
     keys.add(k);
     if (!raf) {
       previous = performance.now();
@@ -240,13 +290,18 @@ export async function create(groups, select) {
   }
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
-    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowright", "arrowleft"].includes(k)) {
+    if (e.ctrlKey || e.metaKey || e.altKey || $("#manual").open || !canvas.isConnected) return;
+    if (["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k)) {
       e.preventDefault();
       press(k);
     }
   });
   addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
-  addEventListener("blur", () => keys.clear());
+  addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else render();
+  });
   document.querySelectorAll("[data-key]").forEach((b) => {
     b.onpointerdown = (e) => {
       b.setPointerCapture(e.pointerId);
@@ -255,6 +310,7 @@ export async function create(groups, select) {
     b.onlostpointercapture = () => keys.delete(b.dataset.key);
   });
   canvas.onpointerdown = (e) => {
+    flight = null;
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY, yaw, pitch];
   };
@@ -275,11 +331,22 @@ export async function create(groups, select) {
         if (focus === hit.object.userData.index) $("#inspectWork").click();
         else select(active, hit.object.userData.index);
       }
+    } else if (drag) {
+      ray.setFromCamera({ x: 0, y: 0 }, eye);
+      const target = ray.intersectObject(exhibits).find((h) => h.object.userData.index != null);
+      if (target && target.object.userData.index !== focus) {
+        focus = target.object.userData.index;
+        select(active, focus, false);
+        key.target.position.copy(exhibits.children[focus].position);
+        exhibits.children.forEach((b, j) => (b.children[1].material = j === focus ? brass : stone));
+        render();
+      }
     }
     drag = null;
   };
   canvas.onpointercancel = () => (drag = null);
   addEventListener("resize", resize);
+  initialized = true;
   resize();
   $("#fx").onclick = async (e) => {
     const b = e.currentTarget;
@@ -293,6 +360,12 @@ export async function create(groups, select) {
         composer = cinema(web, world, eye);
       }
       b.setAttribute("aria-pressed", String(!!composer));
+      render();
+    } catch {
+      composer?.disposeAll();
+      composer = null;
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = "Cinema unavailable";
       render();
     } finally {
       b.disabled = false;
@@ -316,5 +389,5 @@ export async function create(groups, select) {
     });
     web.dispose();
   });
-  return { select: display };
+  return { select: display, stop };
 }
