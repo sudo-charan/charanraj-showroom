@@ -6,10 +6,26 @@ let renderScene;
 import "./contact.js";
 import { navigation } from "./navigation.js";
 navigation();
+const params = new URLSearchParams(location.search);
+const recruiterStart = params.get("view") === "recruiter";
+function supportsScene() {
+  return (
+    navigator.onLine &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !navigator.connection?.saveData &&
+    !["slow-2g", "2g"].includes(navigator.connection?.effectiveType) &&
+    !params.has("lite") &&
+    (params.has("full") ||
+      ((navigator.deviceMemory || 8) > 2 && (navigator.hardwareConcurrency || 4) > 2))
+  );
+}
+// Start fetching the renderer alongside the published content.
+const fetchScene = () => import("./scene.js").catch(() => null);
+const preloadScene = !recruiterStart && supportsScene() ? fetchScene() : null;
 const data = await loadContent();
 const { projects } = data;
 populate(data);
-document.querySelector("#first").remove();
+
 const $ = (selector) => document.querySelector(selector);
 const hall = $(".hall"),
   stage = $(".stage"),
@@ -435,8 +451,7 @@ addEventListener(
       const from = Math.round(origin / step);
       const next = nearest === from ? nearest + Math.sign(distance) : nearest;
       const target = Math.max(0, Math.min(count + 1, next)) * step;
-      if (Math.abs(target - scrollY) > 2)
-        scrollTo({ top: target, behavior: "smooth" });
+      if (Math.abs(target - scrollY) > 2) scrollTo({ top: target, behavior: "smooth" });
     }, 180);
   },
   { passive: true },
@@ -445,68 +460,57 @@ window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
 
-function initScene() {
-  if (
-    navigator.onLine &&
-    !reduced.matches &&
-    (navigator.deviceMemory || 8) > 2 &&
-    !navigator.connection?.saveData &&
-    !["slow-2g", "2g"].includes(navigator.connection?.effectiveType) &&
-    !new URLSearchParams(location.search).has("lite")
-  ) {
-    const meter = $("progress"),
-      load = $("#loading");
-    load.hidden = false;
-    const timeout = setTimeout(() => (load.hidden = true), 3500);
-    import("./scene.js")
-      .then(({ createScene }) =>
-        createScene(
-          stage,
-          projects,
-          showDetail,
-          (value) => {
-            meter.value = value;
-            load.lastElementChild.textContent = Math.round(100 * value) + "%";
-          },
-          data.gallery,
-        ),
-      )
-      .then((draw) => {
-        if (!draw) return;
-        renderScene = draw;
-        stage.classList.add("immersive");
-        render();
-      })
-      .catch(() => stage.classList.remove("immersive"))
-      .finally(() => {
-        clearTimeout(timeout);
-        load.hidden = true;
-      });
+const curtain = $("#loading");
+function reveal() {
+  if (curtain.inert) return;
+  curtain.inert = true;
+  curtain.classList.add("ready");
+  setTimeout(() => curtain.remove(), 500);
+}
+async function initScene() {
+  const meter = curtain.querySelector("progress");
+  if (!supportsScene()) {
+    reveal();
+    return;
+  }
+  const deadline = setTimeout(reveal, 4200);
+  // Let visitors navigate immediately while the scene finishes in the background.
+  const skip = new AbortController();
+  window.addEventListener("scroll", reveal, { once: true, passive: true, signal: skip.signal });
+  try {
+    const renderer = await (preloadScene || fetchScene());
+    if (!renderer) return;
+    const draw = await renderer.createScene(
+      stage,
+      projects,
+      showDetail,
+      (value) => {
+        meter.value = value;
+      },
+      data.gallery,
+    );
+    if (!draw) return;
+    renderScene = draw;
+    stage.classList.add("immersive");
+    render();
+    if (curtain.inert && !reduced.matches)
+      stage.querySelector(".webgl").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  } catch {
+    stage.classList.remove("immersive");
+    stage.querySelector(".webgl")?.remove();
+    renderScene = null;
+    render();
+  } finally {
+    clearTimeout(deadline);
+    skip.abort();
+    reveal();
   }
 }
-function startGallery() {
-  const auto = !new URLSearchParams(location.search).has("full");
-  if (
-    auto &&
-    (matchMedia("(pointer:coarse)").matches ||
-      navigator.hardwareConcurrency <= 2 ||
-      navigator.deviceMemory <= 2)
-  ) {
-    const cancel = new AbortController();
-    for (const type of ["pointerdown", "wheel", "keydown", "touchstart"])
-      stage.addEventListener(
-        type,
-        () => {
-          cancel.abort();
-          setTimeout(initScene, 160);
-        },
-        { passive: true, signal: cancel.signal },
-      );
-  } else initScene();
-}
-if (new URLSearchParams(location.search).get("view") !== "recruiter") startGallery();
-else
-  document.querySelector("#recruiter").addEventListener(
+if (!recruiterStart) initScene();
+else {
+  reveal();
+  $("#recruiter").addEventListener(
     "click",
     () =>
       requestAnimationFrame(() => {
@@ -515,6 +519,7 @@ else
       }),
     { once: true },
   );
+}
 // Opt-in ambient chord. Pause it whenever the page is in the background.
 let audio, gain;
 const sound = $("#sound");

@@ -424,35 +424,6 @@ body[data-theme="modern"] :is(h2, h3) {
 #floorplan span {
   color: var(--gold);
 }
-#doors:not([hidden]) {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  perspective: 1000px;
-}
-#doors i {
-  flex: 1;
-  background:
-    linear-gradient(90deg, #060505e6, #150e0980),
-    var(--hall-image, url(/assets/hall.webp)) center/cover;
-  border: 5px double #9b734c;
-  outline: 1px solid #936c47;
-  outline-offset: -28px;
-  transform-origin: left;
-  animation: unseal 1.25s cubic-bezier(0.45, 0, 0.18, 1) both;
-}
-#doors i + i {
-  transform-origin: right;
-  --angle: 95deg;
-}
-@keyframes unseal {
-  to {
-    transform: rotateY(var(--angle, -95deg));
-    opacity: 0;
-  }
-}
 @keyframes crest {
   from {
     opacity: 0;
@@ -986,4 +957,95 @@ body[data-theme="modern"] :is(h2, h3) {
       transform: scale(1);
     }
   }
+}
+
+/* The intro stays stationary while the first rendered frame replaces this layer. */
+#loading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--gold);
+  background:
+    radial-gradient(ellipse 35% 75% at 74% 43%, #60391977, transparent),
+    linear-gradient(110deg, #080605 25%, #1d120c 75%, #0d0907);
+  transition: opacity 0.42s ease-out;
+}
+#loading.ready {
+  opacity: 0;
+}
+.arrival {
+  position: absolute;
+  left: 74%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font:
+    11px/1.4 Geologica,
+    sans-serif;
+  white-space: nowrap;
+}
+.arrival .mark {
+  color: #f3d5a6;
+  font:
+    clamp(56px, 6vw, 94px) / 1 Grenze,
+    Georgia,
+    serif;
+  letter-spacing: -0.08em;
+}
+.arrival progress {
+  position: static;
+  width: 100%;
+  height: 2px;
+  accent-color: var(--gold);
+}
+.arrival progress::-webkit-progress-bar {
+  background: #ecce9d33;
+}
+.arrival progress::-webkit-progress-value {
+  background: var(--gold);
+}
+.stage:has(#loading:not(.ready)) .rail:not(:focus-within) {
+  pointer-events: none;
+  opacity: 0;
+}
+.stage :is(button, a):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 720px) and (min-height: 561px) {
+  #loading {
+    background: radial-gradient(ellipse 75% 42% at 50% 29%, #402612, #090705 98%);
+  }
+  .arrival {
+    left: 50%;
+    top: 29%;
+    gap: 12px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading {
+    transition: none;
+  }
+}
+/* Keep controls legible against the polished floor and tint the low-power hall. */
+.stage > .shadow::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(92px, 17vh, 178px);
+  pointer-events: none;
+  background: linear-gradient(transparent, #080503a6);
+}
+.stage :is(#sound, .explore) {
+  z-index: 2;
+}
+.stage:not(.immersive) .print::before,
+.stage:not(.immersive) .print::after {
+  background-color: #f2cca2;
+  background-blend-mode: multiply;
 }

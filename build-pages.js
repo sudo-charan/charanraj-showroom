@@ -25,10 +25,16 @@ await build({
         if (id === resolve("content.js")) return "export const defaults=" + JSON.stringify(edition);
       },
       transformIndexHtml(html) {
-        if (first.cover === "/assets/vibin.webp") return html;
         return html
-          .replaceAll("/assets/vibin.webp", first.cover)
-          .replace('class="art vibin"', 'class="art"');
+          .replaceAll("/assets/vibin.webp", first.screenshot || first.cover)
+          .replace(
+            "<h1>Charanraj M</h1>",
+            () => "<h1>" + escapeHTML(edition.profile.name) + "</h1>",
+          )
+          .replace(
+            "<p>Full-stack developer based in India.</p>",
+            () => "<p>" + escapeHTML(edition.profile.role) + "</p>",
+          );
       },
     },
   ],
@@ -40,21 +46,6 @@ await Promise.all(
       .resize(492)
       .webp({ quality: 78 })
       .toFile("dist/assets/" + id + "-small.webp"),
-  ),
-);
-const home = await readFile("dist/index.html", "utf8");
-await writeFile(
-  "dist/index.html",
-  home.replace(
-    /<img src="(\/assets\/(?:vibin|guard|study|studio|search))\.webp" fetchpriority="high"/,
-    (_, prefix) =>
-      '<img src="' +
-      prefix +
-      '.webp" srcset="' +
-      prefix +
-      "-small.webp 492w, " +
-      prefix +
-      '.webp 828w" sizes="(max-width:720px) 60vw, 38vw" fetchpriority="high"',
   ),
 );
 const template = await readFile("dist/case.html", "utf8");
@@ -90,7 +81,10 @@ await writeFile(
 );
 
 import QRCode from "qrcode";
-await QRCode.toFile("dist/assets/contact-qr.png", base + "/", { width: 360, errorCorrectionLevel: "M" });
+await QRCode.toFile("dist/assets/contact-qr.png", base + "/", {
+  width: 360,
+  errorCorrectionLevel: "M",
+});
 
 for (const route of ["blog", "recruiter"]) {
   const dir = "dist/" + route;
@@ -139,7 +133,10 @@ for (const [key, fields] of Object.entries(edition.seo || {})) {
         }[key]);
   let html = await readFile(file, "utf8");
   if (fields.title)
-    html = html.replace(/<title>.*?<\/title>/, () => "<title>" + escapeHTML(fields.title) + "</title>");
+    html = html.replace(
+      /<title>.*?<\/title>/,
+      () => "<title>" + escapeHTML(fields.title) + "</title>",
+    );
   if (fields.description)
     html = html
       .replace(/<meta\s+name="description"[^>]*>/g, "")
@@ -152,4 +149,7 @@ for (const [key, fields] of Object.entries(edition.seo || {})) {
 
 import dxt from "dxt-js";
 import { pixels } from "./marble.js";
-await writeFile("dist/assets/marble.dxt", Buffer.from(dxt.compress(pixels(), 512, 512, dxt.flags.DXT1)));
+await writeFile(
+  "dist/assets/marble.dxt",
+  Buffer.from(dxt.compress(pixels(), 512, 512, dxt.flags.DXT1)),
+);

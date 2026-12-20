@@ -42,15 +42,13 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="/assets/hall.webp" as="image" media="(min-width:721px)" />
-    <link rel="preload" as="image" href="/assets/hall-small.webp" media="(max-width:720px)" />
+    <link rel="preload" href="/assets/geologica.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/exhibit.css" />
     <script src="/gallery.js" type="module"></script>
     <link rel="stylesheet" href="/features.css" />
   </head>
   <body id="home">
-    <div id="doors" hidden aria-hidden="true"><i></i><i></i></div>
     <div id="pointer" aria-hidden="true"></div>
     <a class="skip" href="#work">Skip to projects</a>
     <header id="mast">
@@ -102,13 +100,16 @@
       <section class="hall" aria-label="Project gallery">
         <div class="stage">
           <div class="room" aria-hidden="true"><div class="print"></div></div>
-          <div class="frames">
-            <div id="first" aria-hidden="true" class="art vibin">
-              <img src="/assets/vibin.webp" fetchpriority="high" alt="" />
-            </div>
-          </div>
+          <div class="frames"></div>
           <div class="grain"></div>
           <div class="shadow"></div>
+          <div id="loading" role="status">
+            <div class="arrival">
+              <span class="mark" aria-hidden="true">CR</span>
+              <span>Preparing gallery</span>
+              <progress max="1" aria-label="Gallery loading"></progress>
+            </div>
+          </div>
           <div class="intro">
             <div class="eyebrow"><i></i> Developer portfolio</div>
             <h1>Charanraj M</h1>
@@ -152,10 +153,6 @@
                 <i class="arrow right"></i>
               </button>
             </div>
-          </div>
-          <div id="loading" hidden>
-            <span class="mark">CR</span
-            ><progress max="1" value="0" aria-label="Loading gallery"></progress><small>0%</small>
           </div>
           <button id="sound" aria-pressed="false">Sound off</button>
           <a id="skipHall" hidden href="#work">Skip gallery ↓</a>

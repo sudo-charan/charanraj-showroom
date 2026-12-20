@@ -728,14 +728,10 @@ progress {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .intro,
-  .webgl,
   dialog[open] {
     animation: enter 0.7s cubic-bezier(0.18, 0.68, 0.22, 1) backwards;
   }
-  .webgl {
-    animation-duration: 0.38s;
-  }
+
   dialog[open] {
     animation-duration: 0.32s;
   }
@@ -1032,19 +1028,5 @@ progress {
   header nav {
     gap: 9px;
     font-size: 11px;
-  }
-}
-#first {
-  position: absolute;
-  width: 33%;
-  top: 40%;
-  left: 77%;
-  transform: translate(-50%, -50%) perspective(90vw) rotateY(-13deg);
-}
-@media (max-width: 720px) {
-  #first {
-    width: 56%;
-    top: 35%;
-    left: 62%;
   }
 }

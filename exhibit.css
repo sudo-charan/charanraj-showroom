@@ -163,29 +163,6 @@ body {
   margin-left: 8px;
   color: var(--gold);
 }
-#loading {
-  position: absolute;
-  z-index: 4;
-  top: 68%;
-  right: 12%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: #100e0be6;
-}
-#loading .mark {
-  font-size: 24px;
-  animation: shimmer 1s infinite alternate;
-}
-#loading progress {
-  position: static;
-  width: 100px;
-  accent-color: var(--gold);
-}
-#loading small {
-  font: 11px monospace;
-}
 #pointer {
   pointer-events: none;
   position: fixed;
@@ -320,17 +297,6 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .intro h1,
-  .intro p,
-  .heroActions {
-    animation: typeset 0.78s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
-  }
-  .intro p {
-    animation-delay: 0.14s;
-  }
-  .heroActions {
-    animation-delay: 0.24s;
-  }
   @supports (animation-timeline: view()) {
     .tile,
     .bio > section,
@@ -424,10 +390,6 @@ body {
   #mast #recruiter {
     font-size: 12px;
     padding-left: 10px;
-  }
-  #loading {
-    top: 44%;
-    right: 9%;
   }
   .caption {
     bottom: 20%;
