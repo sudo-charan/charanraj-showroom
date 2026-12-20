@@ -1,0 +1,32 @@
+name: Portfolio checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '15 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - name: Check generated pages
+        run: |
+          test -s dist/sw.js
+          test -s dist/recruiter/index.html
+          test -s dist/blog/index.html
+          grep -q 'Case study' dist/projects/guard/index.html
+      - name: Check the production deployment
+        if: github.event_name == 'schedule'
+        run: |
+          for route in / /recruiter /blog /api/content /api/blog /sitemap.xml; do
+            curl -fsSL --retry 2 "https://charanraj-showroom.vercel.app$route" -o /dev/null
+          done

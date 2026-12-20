@@ -26,3 +26,14 @@ form.onsubmit = async (e) => {
     button.disabled = false;
   }
 };
+const interview = Number(new URLSearchParams(location.search).get("interview"));
+if (interview > Date.now() && interview < 8.64e15) {
+  form.elements.message.value =
+    "I'd like to schedule an interview on " +
+    new Date(interview).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "full",
+      timeStyle: "short",
+    }) +
+    " IST.\nRole and company — ";
+}

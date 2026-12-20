@@ -1,33 +1,65 @@
+import { initialPosts } from "../articles.js";
+import { limit, authenticate, log, backup, validatePosts } from "../server/studio.js";
 import { authorized, check, Invalid, validate, classify } from "../server/rules.js";
 import { read, save, upload } from "../server/storage.js";
 import { defaults } from "../content.js";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
+  if (!limit(req)) return res.status(429).json({ error: "Wait one minute and try again." });
+  if (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin")
+    return res.status(403).end();
   if (!authorized(req.headers.authorization, process.env.SHOWROOM_ADMIN_KEY))
     return res.status(401).json({ error: "Check your admin key." });
   try {
+    if (req.method === "POST") check(req.headers["content-type"]?.split(";")[0] === "application/json");
+    const auth = await authenticate(req, res);
+    if (!auth) return;
     if (req.method === "GET") {
+      await log("Dashboard opened");
       const [site, inbox] = await Promise.all([read("portfolio", defaults), read("inbox", [])]);
-      return res.json({ ...site, messages: inbox.data });
+      const history = await read("history", []);
+      return res.json({ ...site, messages: inbox.data, twoFactor: auth.enabled, history: history.data });
     }
     if (req.method !== "POST") return res.status(405).end();
     check(req.headers["content-type"]?.split(";")[0] === "application/json");
     const { action, version, data } = req.body || {};
+    if (action === "blog") return res.json(await read("articles", initialPosts));
+    if (action === "backups") {
+      check(["portfolio", "articles"].includes(data));
+      return res.json((await read("backup-" + data, [])).data);
+    }
+    if (action === "saveBlog") {
+      const entries = validatePosts(data);
+      const current = await read("articles", initialPosts);
+      check(current.version === version, "Blog changed. Reload first.");
+      await backup("articles", current);
+      const updated = await save("articles", entries, version);
+      await log("Blog saved");
+      return res.json({ data: entries, version: updated });
+    }
     if (action === "publish") {
       check(typeof version === "string");
       const content = validate(data);
-      return res.json({ version: await save("portfolio", content, version), data: content });
+      const current = await read("portfolio", defaults);
+      check(current.version === version, "Content changed. Reload before saving again.");
+      await backup("portfolio", current);
+      const updated = await save("portfolio", content, version);
+      await log("Portfolio published");
+      return res.json({ version: updated, data: content });
     }
     if (action === "upload") {
       check(typeof data === "string" && data.length <= 3000000, "Choose a file under 2.2 MB");
       const file = Buffer.from(data, "base64");
-      return res.json({ file: await upload(file, classify(file)) });
+      const path = await upload(file, classify(file));
+      await log("File uploaded");
+      return res.json({ file: path });
     }
     if (action === "remove") {
       const inbox = await read("inbox", []);
       const messages = inbox.data.filter((m) => m.id !== data);
       check(messages.length < inbox.data.length, "Message already removed");
       await save("inbox", messages, inbox.version);
+      await log("Message removed");
       return res.json({ messages });
     }
     throw new Invalid("Unknown action");

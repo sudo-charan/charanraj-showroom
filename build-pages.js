@@ -30,7 +30,7 @@ await build({
 });
 const template = await readFile("dist/case.html", "utf8");
 const base = "https://charanraj-showroom.vercel.app";
-const sitemap = [base + "/"];
+const sitemap = [base + "/", base + "/blog", base + "/recruiter"];
 for (const [index, p] of edition.projects.entries()) {
   const path = studyPath(p.id, edition.projects),
     url = base + path;
@@ -62,3 +62,33 @@ await writeFile(
 
 import QRCode from "qrcode";
 await QRCode.toFile("dist/assets/contact-qr.png", base + "/", { width: 360, errorCorrectionLevel: "M" });
+
+for (const route of ["blog", "recruiter"]) {
+  const dir = "dist/" + route;
+  await mkdir(dir, { recursive: true });
+  const html = (await readFile("dist/pages.html", "utf8")).replace(
+    "Charanraj M · Portfolio",
+    (route === "blog" ? "Technical blog" : "Recruiter overview") + " · Charanraj M",
+  );
+  await writeFile(dir + "/index.html", html);
+}
+import { readdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+const assets = (await readdir("dist/assets")).filter(
+  (f) => /\.(woff2|css|webp|js|png)$/.test(f) && !/^(reader-|scene-|admin-|pdf\.)/.test(f),
+);
+const files = [
+  "/",
+  "/recruiter/",
+  ...edition.projects.map((p) => "/projects/" + p.id + "/"),
+  ...assets.map((f) => "/assets/" + f),
+];
+await writeFile(
+  "dist/sw.js",
+  "const BUILD_ID=" +
+    JSON.stringify(randomUUID()) +
+    ", PUBLIC_FILES=" +
+    JSON.stringify(files) +
+    ";\n" +
+    (await readFile("offline-worker.js", "utf8")),
+);

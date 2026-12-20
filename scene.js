@@ -1,3 +1,4 @@
+import { fixtures, trim } from "./decor.js";
 import { architecture, floorMap, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
@@ -42,6 +43,7 @@ export async function createScene(stage, projects, open, ready) {
   const length = Math.max(96, projects.length * pitch + 40),
     center = 18 - length / 2;
   architecture(scene, stone, metal, pitch, projects.length);
+  if (canReflect) fixtures(scene, metal, stone, projects.length);
   const marble = floorMap(length);
   const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
   const rays = beam(scene);
@@ -91,6 +93,7 @@ export async function createScene(stage, projects, open, ready) {
       }
       const mount = new T.Group();
       scene.add(mount);
+      trim(mount, metal);
       block(mount, ebony, 0, 0, 0, span + 0.24, height + 0.24, 0.18);
       block(mount, metal, 0, 0, 0.09, span + 0.17, height + 0.17, 0.03);
       block(mount, ebony, 0, 0, 0.115, span + 0.13, height + 0.13, 0.04);
@@ -244,7 +247,7 @@ export async function createScene(stage, projects, open, ready) {
     const now = performance.now(),
       elapsed = now - previousTime;
     previousTime = now;
-    if (elapsed > 35 && elapsed < 1500 && (slow += elapsed > 100 ? 3 : 1) >= 8 && quality > 0.56) {
+    if (elapsed > 35 && elapsed < 240 && (slow += elapsed > 100 ? 3 : 1) >= 8 && quality > 0.56) {
       quality = Math.max(0.55, quality - 0.22);
       slow = 0;
       width = 0;
@@ -288,9 +291,9 @@ export async function createScene(stage, projects, open, ready) {
     let push = 0;
     if (zoom) {
       push = smooth((now - zoom.at) / 380);
-      camera.position.x = mix(camera.position.x, side(zoom.index) * offset, push * 0.5);
-      camera.position.y = mix(camera.position.y, 2.45, push * 0.5);
-      camera.position.z -= Math.min(1.2, Math.max(0, z + zoom.index * pitch - 3.6)) * push;
+      camera.position.x = mix(camera.position.x, side(zoom.index) * offset, push * 0.86);
+      camera.position.y = mix(camera.position.y, 2.45, push * 0.86);
+      camera.position.z -= Math.min(2.1, Math.max(0, z + zoom.index * pitch - 3.6)) * push;
       if (push < 1) schedule();
       else if (!zoom.opened) {
         zoom.opened = true;
@@ -323,7 +326,7 @@ export async function createScene(stage, projects, open, ready) {
     fill.intensity = daylight ? 1.6 : 1;
     rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
     rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
-    rays.rotation.z = -0.24;
+    rays.rotation.z = -0.24 + 0.09 * Math.sin(progress * 2);
     rays.material.uniforms.tint.value.copy(key.color);
     rays.visible = quality > 0.56;
     key.position.set(x, 5.8, z - 1.35);

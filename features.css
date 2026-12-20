@@ -365,3 +365,152 @@ body[data-theme="modern"] :is(h2, h3) {
 .comparison small {
   min-height: 3.2em;
 }
+#mast #menu {
+  display: none;
+}
+#directory {
+  width: 27px;
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+#directory i {
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+#visit[open] {
+  width: 100vw;
+  max-width: none;
+  max-height: 100dvh;
+  height: 100dvh;
+  padding: 10vh 10vw;
+  background: radial-gradient(circle at 70% 50%, #251913, #080706 65%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  align-items: center;
+  border: none;
+}
+#visit nav {
+  display: grid;
+  margin: 22px 0;
+  font: 400 clamp(24px, 3vw, 52px) / 1.28 var(--display);
+}
+#visit nav a:hover,
+#floorplan button:hover {
+  color: var(--gold);
+}
+#floorplan {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+  background: linear-gradient(90deg, transparent 49.8%, var(--rule) 50%, transparent 50.2%);
+}
+#floorplan button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 52%;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#floorplan button:nth-child(odd) {
+  margin-left: auto;
+}
+#floorplan span {
+  color: var(--gold);
+}
+#doors:not([hidden]) {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  perspective: 1000px;
+}
+#doors i {
+  flex: 1;
+  background:
+    linear-gradient(90deg, #060505e6, #150e0980),
+    url(/assets/hall.webp) center/cover;
+  border: 5px double #9b734c;
+  outline: 1px solid #936c47;
+  outline-offset: -28px;
+  transform-origin: left;
+  animation: unseal 1.25s cubic-bezier(0.45, 0, 0.18, 1) both;
+}
+#doors i + i {
+  transform-origin: right;
+  --angle: 95deg;
+}
+@keyframes unseal {
+  to {
+    transform: rotateY(var(--angle, -95deg));
+    opacity: 0;
+  }
+}
+@keyframes crest {
+  from {
+    opacity: 0;
+    letter-spacing: 0.15em;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mast .mark {
+    animation: crest 0.9s ease-out;
+  }
+  #find,
+  #tour,
+  #directory,
+  .send {
+    transition: translate 0.18s;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  .tile .art,
+  #detailArt .art {
+    background: linear-gradient(110deg, #14110f 20%, #29231c 40%, #14110f 60%);
+    background-size: 300% 100%;
+  }
+  .tile img:not(.loaded) {
+    animation: shimmer 1s infinite alternate;
+  }
+}
+@media (max-width: 760px) {
+  #visit[open] {
+    grid-template-columns: 1fr;
+    padding: 52px 7vw;
+    align-items: start;
+  }
+  #visit nav {
+    line-height: 1.5;
+  }
+  #floorplan button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  #directory {
+    width: 23px;
+  }
+}
+@media (max-width: 1110px) and (min-width: 1001px) {
+  #primary {
+    gap: 14px;
+    padding-inline: 16px;
+  }
+}
+#contact .links {
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  min-width: 0;
+}
+#contact .links .line {
+  font-size: 16px;
+}

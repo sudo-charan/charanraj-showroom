@@ -7,6 +7,18 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/pages.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/pages.html"
+    },
+    {
+      "source": "/recruiter",
+      "destination": "/pages.html"
     }
   ],
   "headers": [

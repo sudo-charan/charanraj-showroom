@@ -272,6 +272,9 @@ export function features(data, jump) {
     search = $("#query"),
     results = $("#results");
   const actions = [
+    ["Gallery map and display options", () => $("#directory").click()],
+    ["Technical blog", () => location.assign("/blog")],
+    ["Recruiter page", () => location.assign("/recruiter")],
     ["Guided tour", () => $("#tour").click()],
     ...(projects.length > 1 ? [["Compare projects", () => compare(projects)]] : []),
     ["Digital card", () => card(profile)],

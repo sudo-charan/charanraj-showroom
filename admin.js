@@ -8,7 +8,21 @@ let key = "",
   tab = "profile",
   dirty = false,
   pending = 0;
-const tabs = ["profile", "projects", "experience", "skills", "certificates", "inbox"];
+let session = "",
+  twoFactor = false,
+  historyRows = [],
+  blog,
+  blogDirty = false;
+const tabs = [
+  "profile",
+  "projects",
+  "experience",
+  "skills",
+  "certificates",
+  "inbox",
+  "blog",
+  "security",
+];
 const labels = {
   id: "Project ID",
   repo: "GitHub repository name",
@@ -31,13 +45,19 @@ function button(title, handler, cls = "") {
   b.onclick = handler;
   return b;
 }
-async function api(body) {
+async function api(body, code = "") {
   const res = await fetch("/api/admin", {
     method: body ? "POST" : "GET",
     cache: "no-store",
-    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    headers: {
+      "X-Studio-Session": session,
+      "X-Studio-Code": code,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
+  session = res.headers.get("X-Studio-Session") || session;
   const json = await res.json();
   if (!res.ok) throw Error(json.error || "Request failed");
   return json;
@@ -45,10 +65,11 @@ async function api(body) {
 $("#login").onsubmit = async (event) => {
   event.preventDefault();
   key = event.target.elements.key.value.trim();
+  const code = event.target.elements.otp.value.trim();
   event.target.reset();
   try {
     notify("Opening studio…");
-    ({ data, version, messages } = await api());
+    ({ data, version, messages, twoFactor, history: historyRows = [] } = await api(undefined, code));
     $("#login").hidden = true;
     $("#dashboard").hidden = false;
     change(false);
@@ -60,15 +81,18 @@ $("#login").onsubmit = async (event) => {
   }
 };
 window.addEventListener("beforeunload", (e) => {
-  if (dirty) {
+  if (dirty || blogDirty) {
     e.preventDefault();
     e.returnValue = "";
   }
 });
-$("#logout").onclick = () => {
-  if (dirty && !confirm("Discard unpublished changes?")) return;
+$("#logout").onclick = async () => {
+  if ((dirty || blogDirty) && !confirm("Discard unpublished changes?")) return;
+  try {
+    await api({ action: "logout" });
+  } catch {}
   key = "";
-  dirty = false;
+  blogDirty = dirty = false;
   location.reload();
 };
 $("#save").onclick = async () => {
@@ -203,6 +227,17 @@ function draw() {
       return b;
     }),
   );
+  $("#save").hidden = ["blog", "security", "inbox"].includes(tab);
+  $("#changes").textContent =
+    tab === "blog"
+      ? blogDirty
+        ? "Unsaved articles"
+        : "Blog"
+      : dirty
+        ? "Unpublished edits"
+        : "Up to date";
+  if (tab === "blog") return showBlog(panel).catch((e) => notify(e.message));
+  if (tab === "security") return security(panel);
   if (tab === "inbox") {
     panel.append(
       button("Refresh inbox", async () => {
@@ -258,4 +293,167 @@ function draw() {
     "line",
   );
   panel.append(add, ...list.map(editor));
+}
+function task(label, fn) {
+  return button(
+    label,
+    async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      try {
+        await fn();
+      } catch (e) {
+        notify(e.message);
+      } finally {
+        b.disabled = false;
+      }
+    },
+    "line",
+  );
+}
+function security(panel) {
+  panel.append(el("h3", "Account protection"));
+  if (twoFactor)
+    panel.append(el("p", "Two-factor authentication is active. Sign in again after 30 minutes."));
+  else
+    panel.append(
+      task("Set up two-factor authentication", async () => {
+        const { seed, uri } = await api({ action: "begin" });
+        const qr = el("canvas", ""),
+          code = el("input", "");
+        code.inputMode = "numeric";
+        code.maxLength = 6;
+        code.placeholder = "Six-digit code";
+        code.setAttribute("aria-label", "Confirm authenticator code");
+        const { default: QR } = await import("qrcode");
+        await QR.toCanvas(qr, uri, { width: 210 });
+        if (tab !== "security") return;
+        panel.replaceChildren(
+          el("h3", "Scan with your authenticator app"),
+          qr,
+          el("p", "Manual key · " + seed),
+          el(
+            "p",
+            "Store a copy of this key in a private password manager for recovery before confirming. Setup expires in ten minutes.",
+          ),
+          code,
+          task("Confirm and enable", async () => {
+            await api({ action: "confirm" }, code.value.trim());
+            twoFactor = true;
+            draw();
+            notify("Two-factor authentication enabled.");
+          }),
+        );
+      }),
+    );
+  panel.append(el("h3", "Backups"));
+  for (const key of ["portfolio", "articles"])
+    panel.append(
+      task("View " + key + " backups", async () => {
+        const entries = await api({ action: "backups", data: key });
+        if (tab !== "security") return;
+        const box = el("article", "");
+        panel.prepend(box);
+        box.append(el("h3", key + " · " + entries.length + " restore points"));
+        entries.forEach((entry) =>
+          box.append(
+            task("Load draft · " + new Date(entry.time).toLocaleString(), async () => {
+              if (!confirm("Replace the current draft? Review it before saving.")) return;
+              if (key === "portfolio") {
+                data = structuredClone(entry.data);
+                change();
+                tab = "profile";
+              } else {
+                blog ??= await api({ action: "blog" });
+                blog.data = structuredClone(entry.data);
+                blogDirty = true;
+                tab = "blog";
+              }
+              draw();
+            }),
+          ),
+        );
+      }),
+    );
+  panel.append(
+    el("h3", "Activity at sign-in"),
+    ...historyRows.map((r) => el("p", new Date(r.time).toLocaleString() + " · " + r.action)),
+  );
+}
+async function showBlog(panel) {
+  blog ??= await api({ action: "blog" });
+  if (tab !== "blog") return;
+  const mark = () => {
+    blogDirty = true;
+    $("#changes").textContent = "Unsaved articles";
+  };
+  panel.replaceChildren(
+    el(
+      "p",
+      "Save articles keeps drafts private. Check Published to show an article on the blog. Start a heading with ## and separate paragraphs with blank lines.",
+    ),
+    button("New article", () => {
+      blog.data.unshift({
+        title: "",
+        slug: "",
+        date: new Date().toISOString().slice(0, 10),
+        body: "",
+        published: false,
+      });
+      mark();
+      draw();
+    }),
+    task("Save articles", async () => {
+      $("#dashboard").inert = true;
+      try {
+        blog = await api({ action: "saveBlog", ...blog });
+        blogDirty = false;
+        draw();
+        notify("Saved. Public updates may take 30 seconds.");
+      } finally {
+        $("#dashboard").inert = false;
+      }
+    }),
+  );
+  const link = el("a", "Open blog", "line");
+  link.href = "/blog";
+  link.target = "_blank";
+  link.rel = "noopener";
+  panel.append(link);
+  blog.data.forEach((post, i) => {
+    const card = el("article", "");
+    for (const key of ["title", "slug", "date", "body", "published"]) {
+      const labelNode = el("label", label(key)),
+        input = el(key === "body" ? "textarea" : "input", "");
+      if (key === "published") {
+        input.type = "checkbox";
+        input.checked = post[key];
+      } else {
+        input.value = post[key];
+        input.maxLength = key === "body" ? 16000 : key === "title" ? 140 : 70;
+        if (key === "body") input.rows = 10;
+        if (key === "date") input.type = "date";
+      }
+      input.oninput = () => {
+        post[key] = key === "published" ? input.checked : input.value;
+        mark();
+      };
+      labelNode.append(input);
+      card.append(labelNode);
+    }
+    card.append(
+      button(
+        "Remove article",
+        () => {
+          if (confirm("Remove this article from the draft list?")) {
+            blog.data.splice(i, 1);
+            mark();
+            draw();
+          }
+        },
+        "danger",
+      ),
+    );
+    panel.append(card);
+  });
 }

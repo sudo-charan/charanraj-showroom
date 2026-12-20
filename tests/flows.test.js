@@ -31,12 +31,14 @@ const { default: content } = await import("../api/content.js");
 const { default: media } = await import("../api/media.js");
 const token = randomUUID();
 process.env.SHOWROOM_ADMIN_KEY = token;
-async function request(fn, body, query) {
-  const headers = { "content-type": "application/json" };
+async function request(fn, body, query, extra = {}) {
+  const headers = { ...extra, "content-type": "application/json" };
   if (fn === admin) headers.authorization = "Bearer " + token;
   const result = {
     code: 200,
-    setHeader() {},
+    setHeader(k, v) {
+      this[k] = v;
+    },
     status(s) {
       this.code = s;
       return this;
@@ -85,4 +87,44 @@ test("Upload and retrieve a résumé", async () => {
   assert.equal(result.code, 200);
   const file = await request(media, null, { id: result.data.file.split("=")[1] });
   assert.deepEqual(file.data, bytes);
+});
+test("Draft posts never appear on the blog, stale saves fail and backups are private", async () => {
+  const { default: blog } = await import("../api/blog.js");
+  const initial = (await request(admin, { action: "blog" })).data;
+  const post = {
+    title: "A draft",
+    slug: "draft",
+    body: "Private body",
+    published: false,
+    date: "2026-12-20",
+  };
+  const saved = await request(admin, { action: "saveBlog", data: [post], version: initial.version });
+  assert.equal(saved.code, 200);
+  assert.equal(
+    (await request(admin, { action: "saveBlog", data: [post], version: initial.version })).code,
+    400,
+  );
+  assert.deepEqual((await request(blog)).data, []);
+  assert.equal(
+    (await request(admin, { action: "backups", data: "articles" })).data[0].data.length,
+    initial.data.length,
+  );
+  post.published = true;
+  await request(admin, { action: "saveBlog", data: [post], version: saved.data.version });
+  assert.deepEqual((await request(blog)).data, [post]);
+  assert.ok((await request(admin)).data.history.some((r) => r.action === "Blog saved"));
+});
+test("Authenticator enrollment requires proof and logout invalidates the session", async () => {
+  const { TOTP } = await import("otpauth");
+  const begin = await request(admin, { action: "begin" });
+  const code = new TOTP({ secret: begin.data.seed }).generate();
+  const verified = await request(admin, { action: "confirm" }, null, { "x-studio-code": code });
+  assert.equal(verified.code, 200);
+  assert.ok(verified["X-Studio-Session"]);
+  assert.equal((await request(admin)).code, 400);
+  assert.equal((await request(admin, null, null, { "x-studio-code": code })).code, 400);
+  const credentials = { "x-studio-session": verified["X-Studio-Session"] };
+  assert.equal((await request(admin, null, null, credentials)).code, 200);
+  await request(admin, { action: "logout" }, null, credentials);
+  assert.equal((await request(admin, null, null, credentials)).code, 400);
 });

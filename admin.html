@@ -20,6 +20,13 @@
         <label
           >Admin key<input type="password" name="key" required autocomplete="current-password"
         /></label>
+        <label
+          >Authenticator code (if enabled)<input
+            name="otp"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+        /></label>
         <p>Use the owner key from the project’s environment settings. Reloading signs you out.</p>
         <button class="solid">Sign in</button>
       </form>

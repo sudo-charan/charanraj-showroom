@@ -1,3 +1,4 @@
+import { visit, steps } from "./visit.js";
 import { loadContent, studyPath } from "./published.js";
 import { populate } from "./profile.js";
 let renderScene;
@@ -26,6 +27,8 @@ function artwork(project) {
   const art = document.createElement("span");
   art.className = project.cover === "/assets/vibin.webp" ? "art vibin" : "art";
   const img = new Image();
+  img.onload = () => img.classList.add("loaded");
+  img.decoding = "async";
   img.src = project.cover;
   img.alt = "";
   img.draggable = false;
@@ -117,6 +120,7 @@ const frames = projects.map((project, i) => {
   tile.className = "tile";
   tile.dataset.cursor = "Open";
   tile.append(artwork(project));
+  tile.querySelector("img").loading = "lazy";
   const label = document.createElement("span");
   label.className = "row";
   const category = document.createElement("small");
@@ -285,8 +289,10 @@ layout();
 
 function initScene() {
   if (
+    navigator.onLine &&
     !reduced.matches &&
     !navigator.connection?.saveData &&
+    !["slow-2g", "2g"].includes(navigator.connection?.effectiveType) &&
     !new URLSearchParams(location.search).has("lite")
   ) {
     const meter = $("progress"),
@@ -313,7 +319,27 @@ function initScene() {
       });
   }
 }
-if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
+function startGallery() {
+  const auto = !new URLSearchParams(location.search).has("full");
+  if (
+    auto &&
+    (matchMedia("(pointer:coarse)").matches ||
+      navigator.hardwareConcurrency <= 2 ||
+      navigator.deviceMemory <= 2)
+  ) {
+    const cancel = new AbortController();
+    for (const type of ["pointerdown", "wheel", "keydown", "touchstart"])
+      stage.addEventListener(
+        type,
+        () => {
+          cancel.abort();
+          setTimeout(initScene, 160);
+        },
+        { passive: true, signal: cancel.signal },
+      );
+  } else initScene();
+}
+if (new URLSearchParams(location.search).get("view") !== "recruiter") startGallery();
 else
   document.querySelector("#recruiter").addEventListener(
     "click",
@@ -339,6 +365,7 @@ sound.onclick = () => {
     gain = audio.createGain();
     gain.gain.value = 0;
     gain.connect(audio.destination);
+    steps(audio, gain);
     for (const frequency of [110, 164.81, 220.3, 277.18]) {
       const note = audio.createOscillator();
       note.frequency.value = frequency;
@@ -380,11 +407,18 @@ stage.addEventListener(
 import { tools } from "./tools.js";
 tools(data, showDetail);
 import { features } from "./features.js";
-features(data, (i) => {
+function jump(i) {
   if (!step) {
     showDetail(i);
     return false;
   }
   window.scrollTo({ top: (i + 1) * step, behavior: "smooth" });
   return true;
-});
+}
+features(data, jump);
+visit(projects, jump);
+if (import.meta.env.PROD && "serviceWorker" in navigator && !navigator.connection?.saveData) {
+  const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (document.readyState === "complete") setTimeout(register, 1400);
+  else addEventListener("load", () => setTimeout(register, 1400), { once: true });
+}

@@ -38,3 +38,13 @@ Use Ctrl or Command + K or the search icon for commands, project pages, lighting
 Edit the five project narratives in `studies.js`. Production builds read the public portfolio record from the dashboard for the static pages, gallery fallback and sitemap. Redeploy after changing project IDs or metadata. Local builds use `content.js`. New dashboard projects without generated pages use the shared case study template. Replace the production URL in the source when moving domains.
 
 Run `python tests/features.py` against the local build for the tour, palette, comparison, journey, card download, PDF viewer and all five project pages. Like the other browser tests this uses mocked APIs.
+
+## Studio and operations
+
+The full directory opens with M. It links to /recruiter and /blog. Interview requests open the existing private contact form with a proposed time. The owner confirms manually. A lightweight public edition is cached after visiting the gallery online. The offline cache excludes API data, admin pages, uploaded media and video.
+
+Under Security in /admin, enroll an authenticator and keep a private recovery copy of the setup key before confirming. Enrollment is optional until the owner completes it. After enrollment a new sign-in needs the key and a fresh code. Sessions last 30 minutes and a new login replaces the previous session. A single authenticator is supported. The studio logs successful operations and keeps the last five pre-save copies of the portfolio and blog in the same private Blob store. Loading a backup creates a draft for review. Media and inbox data are outside this history.
+
+Under Blog, create an article with a unique lowercase slug. Add headings with ## on a new paragraph. Save articles with Published unchecked for private drafts. Only published records are sent to the public reader. The two bundled posts appear until you save a custom collection. Portfolio and blog edits are saved independently.
+
+Every build runs the tests. CI also audits dependencies, builds the site and checks generated pages. A weekly scheduled run probes production routes. Rate limits are per function instance, with additional persisted inbox caps.
