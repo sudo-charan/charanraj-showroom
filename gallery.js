@@ -1,21 +1,9 @@
-import { defaults } from "./content.js";
+import { loadContent,studyPath } from "./published.js";
 import { populate } from "./profile.js";
 let renderScene;
 import "./contact.js";
 import {navigation} from "./navigation.js";
 navigation();
-async function loadContent() {
-  try {
-    const res = await fetch("/api/content", { signal: AbortSignal.timeout(3800) });
-    if (res.ok) {
-      const published = await res.json();
-      if (published.projects?.length) return published;
-    }
-  } catch {
-    /* A static build always has a complete local edition. */
-  }
-  return defaults;
-}
 const data = await loadContent();
 const { projects } = data;
 populate(data);
@@ -80,6 +68,7 @@ function showDetail(index) {
         " · Updated " +
         new Date(repo.pushed_at).toLocaleDateString("en-GB");
   });
+  $("#caseLink").href=studyPath(project.id);
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
   $("#tech").textContent = project.tech;
