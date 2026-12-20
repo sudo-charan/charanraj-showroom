@@ -26,6 +26,15 @@ Open [/admin](https://charanraj-showroom.vercel.app/admin) on production. Only t
 
 ## Architecture
 
-Vite builds two HTML entries into `dist`. Three.js loads on demand. The static and CSS view covers reduced motion, save-data and unavailable WebGL. The model and content defaults live in `assistant.js` and `content.js`. The initial résumé is a separate PDF, so replace it after a significant career update. The GitHub integration only fetches public repository metadata, cached for one hour.
+Vite builds the gallery, dashboard and case study template into `dist`. The build then generates individual project pages, the sitemap and the QR image. Three.js loads on demand. The static and CSS view covers reduced motion, save-data and unavailable WebGL. The model and content defaults live in `assistant.js` and `content.js`. The initial résumé is a separate PDF, so replace it after a significant career update. The GitHub integration fetches public repository metadata and the public contribution calendar. Both are cached for one hour. When GitHub is unavailable, the profile link stays visible.
 
 The gallery takes inspiration from [Ryoku Showroom](https://ryoku.dev/showroom). The illustrated covers and hall were generated for this portfolio. Project screenshots are separate from the art. Grenze Gotisch and Geologica are hosted locally with their SIL Open Font Licenses.
+
+
+## Exploring the gallery
+
+Use Ctrl or Command + K or the search icon for commands, project pages, lighting and theme controls. Automatic lighting follows the visitor’s clock, with daylight from 07:00 until 18:00. A guided tour visits each project and stops on manual input. Reduced motion uses the manual project viewer. The digital card contains public profile links and a QR code for the production portfolio.
+
+Edit the five project narratives in `studies.js`. Keep `content.js` in sync with permanent dashboard changes for static metadata and regenerate the site. New dashboard projects without generated pages use the shared case study template. Replace the production URL in the source when moving domains.
+
+Run `python tests/features.py` against the local build for the tour, palette, comparison, journey, card download, PDF viewer and all five project pages. Like the other browser tests this uses mocked APIs.

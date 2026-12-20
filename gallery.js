@@ -1,8 +1,8 @@
-import { loadContent,studyPath } from "./published.js";
+import { loadContent, studyPath } from "./published.js";
 import { populate } from "./profile.js";
 let renderScene;
 import "./contact.js";
-import {navigation} from "./navigation.js";
+import { navigation } from "./navigation.js";
 navigation();
 const data = await loadContent();
 const { projects } = data;
@@ -68,7 +68,7 @@ function showDetail(index) {
         " · Updated " +
         new Date(repo.pushed_at).toLocaleDateString("en-GB");
   });
-  $("#caseLink").href=studyPath(project.id);
+  $("#caseLink").href = studyPath(project.id);
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
   $("#tech").textContent = project.tech;
@@ -114,7 +114,8 @@ const frames = projects.map((project, i) => {
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
-  tile.className = "tile";tile.dataset.cursor="Open";
+  tile.className = "tile";
+  tile.dataset.cursor = "Open";
   tile.append(artwork(project));
   const label = document.createElement("span");
   label.className = "row";
@@ -125,7 +126,8 @@ const frames = projects.map((project, i) => {
   $(".grid").append(tile);
 
   const frame = document.createElement("button");
-  frame.className = "frame";frame.dataset.cursor="Open";
+  frame.className = "frame";
+  frame.dataset.cursor = "Open";
   frame.setAttribute("aria-label", "Open " + project.name);
   frame.tabIndex = -1;
   frame.append(artwork(project));
@@ -263,7 +265,7 @@ document.addEventListener("keydown", (event) => {
     return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
-  if (document.body.classList.contains("recruiter") && !dialog.open)return;
+  if (document.body.classList.contains("recruiter") && !dialog.open) return;
   if (dialog.open) showDetail(selected + delta);
   else if (scrollY <= step * count && step) move(delta);
 });
@@ -287,12 +289,16 @@ function initScene() {
     !navigator.connection?.saveData &&
     !new URLSearchParams(location.search).has("lite")
   ) {
-    const meter = $("progress"), load=$("#loading");
-    load.hidden=false;
-    const timeout=setTimeout(()=>load.hidden=true,3500);
+    const meter = $("progress"),
+      load = $("#loading");
+    load.hidden = false;
+    const timeout = setTimeout(() => (load.hidden = true), 3500);
     import("./scene.js")
       .then(({ createScene }) =>
-        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.lastElementChild.textContent=Math.round(100*value)+"%"}),
+        createScene(stage, projects, showDetail, (value) => {
+          meter.value = value;
+          load.lastElementChild.textContent = Math.round(100 * value) + "%";
+        }),
       )
       .then((draw) => {
         if (!draw) return;
@@ -301,7 +307,10 @@ function initScene() {
         render();
       })
       .catch(() => stage.classList.remove("immersive"))
-      .finally(()=>{clearTimeout(timeout); load.hidden=true});
+      .finally(() => {
+        clearTimeout(timeout);
+        load.hidden = true;
+      });
   }
 }
 if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
@@ -370,3 +379,12 @@ stage.addEventListener(
 );
 import { tools } from "./tools.js";
 tools(data, showDetail);
+import { features } from "./features.js";
+features(data, (i) => {
+  if (!step) {
+    showDetail(i);
+    return false;
+  }
+  window.scrollTo({ top: (i + 1) * step, behavior: "smooth" });
+  return true;
+});

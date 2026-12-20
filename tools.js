@@ -1,3 +1,4 @@
+import { studyPath } from "./published.js";
 import { element as el } from "./profile.js";
 import { train } from "./assistant.js";
 export function tools(data, showDetail) {
@@ -129,6 +130,9 @@ export function tools(data, showDetail) {
     a.target = "_blank";
     a.rel = "noopener";
     line.append(a, el("p", p.description), el("small", p.tech));
+    const study = el("a", "Read case study", "line studyLink");
+    study.href = studyPath(p.id);
+    line.append(document.createElement("br"), study);
     listing.append(line);
   }
 }

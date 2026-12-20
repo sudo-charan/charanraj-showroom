@@ -40,18 +40,46 @@
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/exhibit.css" />
     <script src="/gallery.js" type="module"></script>
+    <link rel="stylesheet" href="/features.css" />
   </head>
   <body id="home">
-    <div id="pointer" aria-hidden="true"></div><a class="skip" href="#work">Skip to projects</a>
+    <div id="pointer" aria-hidden="true"></div>
+    <a class="skip" href="#work">Skip to projects</a>
     <header id="mast">
       <a class="mark" href="#home" aria-label="Charanraj M, home">CR</a>
       <nav aria-label="Main" id="primary">
-        <a href="#home" aria-current="location">Gallery</a><a href="#work">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
+        <a href="#home" aria-current="location">Gallery</a><a href="#work">Projects</a
+        ><a href="#about">About</a><a href="#contact">Contact</a>
       </nav>
       <div class="utilities">
-        <button id="askButton"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="var(--gold)"><path d="M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z"/></svg> Ask Charan</button>
+        <button id="askButton">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="var(--gold)">
+            <path d="M8 0Q8 8 16 8Q8 8 8 16Q8 8 0 8Q8 8 8 0Z" />
+          </svg>
+          Ask Charan
+        </button>
         <button id="recruiter" aria-pressed="false">Recruiter mode</button>
-        <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="Toggle navigation"><i></i><i></i></button>
+        <button
+          id="find"
+          aria-label="Search projects and commands"
+          title="Search and commands (Ctrl + K)"
+        >
+          <svg
+            width="19"
+            height="19"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+        </button>
+        <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="Toggle navigation">
+          <i></i><i></i>
+        </button>
       </div>
     </header>
     <main>
@@ -66,9 +94,18 @@
           <div class="grain"></div>
           <div class="shadow"></div>
           <div class="intro">
-            <div class="eyebrow"><i></i> Developer portfolio</div><h1>Charanraj M</h1>
+            <div class="eyebrow"><i></i> Developer portfolio</div>
+            <h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
-            <div class="heroActions"><a class="line" href="#work">View all projects <i class="arrow down"></i></a></div>
+            <div class="heroActions">
+              <a class="line" href="#work">View all projects <i class="arrow down"></i></a
+              ><button id="tour">
+                <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
+                  <path d="M2 1L12 7L2 13Z" stroke="currentColor" fill="none" />
+                </svg>
+                Guided tour
+              </button>
+            </div>
           </div>
           <div class="caption" hidden>
             <span id="counter"></span>
@@ -82,7 +119,10 @@
               </button>
             </div>
           </div>
-          <div id="loading" hidden><span class="mark">CR</span><progress max="1" value="0" aria-label="Loading gallery"></progress><small>0%</small></div>
+          <div id="loading" hidden>
+            <span class="mark">CR</span
+            ><progress max="1" value="0" aria-label="Loading gallery"></progress><small>0%</small>
+          </div>
           <button id="sound" aria-pressed="false">Sound off</button>
           <nav class="rail" aria-label="Jump to a project"></nav>
           <button class="explore" type="button">
@@ -102,8 +142,24 @@
       </section>
       <div id="work"><div id="summary" class="section"></div></div>
       <section id="collection" class="section">
-        <div class="sectionHead"><h2>Selected work</h2></div>
+        <div class="sectionHead">
+          <h2>Selected work</h2>
+          <button class="line" id="compare">Compare projects</button>
+        </div>
         <div class="grid"></div>
+        <section id="activity">
+          <div>
+            <small class="kicker">GitHub activity</small>
+            <h3>
+              <a href="https://github.com/sudo-charan">@sudo-charan <i class="arrow"></i></a>
+            </h3>
+            <p id="stats"></p>
+          </div>
+          <div>
+            <div id="calendar"></div>
+            <p id="legend">Loading public contributions…</p>
+          </div>
+        </section>
         <noscript
           ><p>
             <a class="line" href="https://github.com/sudo-charan">Browse all projects on GitHub</a>
@@ -153,6 +209,7 @@
     <footer id="contact" class="section">
       <h2>Get in touch</h2>
       <div class="links">
+        <button id="card" class="line">Digital card</button>
         <a class="line" href="https://www.linkedin.com/in/charanrajm/" target="_blank" rel="noopener"
           >LinkedIn <i class="arrow" aria-hidden="true"></i
         ></a>
@@ -178,11 +235,51 @@
         ><a href="#home">Back to top <i class="arrow up" aria-hidden="true"></i></a>
       </div>
     </footer>
+    <aside id="guide" aria-label="Guided tour" hidden>
+      <span aria-live="polite"></span><button id="pause">Pause</button
+      ><button id="stop">End tour</button>
+    </aside>
+    <dialog class="tool" id="palette" aria-labelledby="paletteTitle">
+      <button class="close" data-dismiss aria-label="Close search">×</button>
+      <h2 id="paletteTitle">Explore</h2>
+      <input
+        type="search"
+        id="query"
+        autocomplete="off"
+        aria-label="Find a project or command"
+        placeholder="Search…"
+        autofocus
+      />
+      <div id="results"></div>
+      <div id="preferences">
+        <label
+          >Theme<select id="theme">
+            <option value="gothic">Gothic</option>
+            <option value="mono">Monochrome</option>
+            <option value="modern">Modern</option>
+          </select></label
+        >
+        <label
+          >Light<select id="light">
+            <option value="auto">Local time</option>
+            <option value="day">Day</option>
+            <option value="night">Night</option>
+          </select></label
+        >
+      </div>
+    </dialog>
+    <dialog class="tool" id="feature" aria-labelledby="featureTitle">
+      <button class="close" data-dismiss aria-label="Close panel">×</button>
+      <h2 id="featureTitle"></h2>
+      <div id="featureBody"></div>
+    </dialog>
     <dialog id="documentViewer" aria-labelledby="documentHeading">
- <button class="close" data-dismiss aria-label="Close document">×</button>
- <h2 id="documentHeading"></h2><div id="paper"></div><a id="documentLink" class="line" target="_blank" rel="noopener"></a>
- </dialog>
- <dialog id="project" aria-labelledby="detailTitle">
+      <button class="close" data-dismiss aria-label="Close document">×</button>
+      <h2 id="documentHeading"></h2>
+      <div id="paper"></div>
+      <a id="documentLink" class="line" target="_blank" rel="noopener"></a>
+    </dialog>
+    <dialog id="project" aria-labelledby="detailTitle">
       <button type="button" class="close" aria-label="Close project" autofocus>×</button>
       <div id="detailArt"></div>
       <div class="details">

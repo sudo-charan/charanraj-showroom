@@ -7,11 +7,15 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(3500),
     });
     if (!result.ok) throw Error();
-    const repos = (await result.json()).map(({ name, language, pushed_at }) => ({
-      name,
-      language,
-      pushed_at,
-    }));
+    const repos = (await result.json()).map(
+      ({ name, language, pushed_at, stargazers_count, forks_count }) => ({
+        name,
+        language,
+        pushed_at,
+        stars: stargazers_count,
+        forks: forks_count,
+      }),
+    );
     res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     return res.json(repos);
   } catch {

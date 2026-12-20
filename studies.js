@@ -45,7 +45,7 @@ export function article(projects, index) {
   return `<section class="lead">
  <div><small class="kicker">Case study / ${String(index + 1).padStart(2, "0")} — ${p.category}</small>
  <h1>${p.name}</h1><p>${p.description}</p>
- <div class="studyActions">${p.demo ? `<a class="line" href="${p.demo}">Live project ↗</a>` : ""}<a class="line" href="https://github.com/sudo-charan/${p.repo}">GitHub ↗</a><button class="line" id="copyStudy">Copy link</button></div></div>
+ <div class="studyActions">${p.demo ? `<a class="line" href="${p.demo}">Live project <i class="arrow"></i></a>` : ""}<a class="line" href="https://github.com/sudo-charan/${p.repo}">GitHub <i class="arrow"></i></a><button class="line" id="copyStudy">Copy link</button></div></div>
  <img src="${p.cover}" alt="${p.name} project artwork"></section>
  <div class="studyMeta"><strong>${p.status}</strong><span>${p.tech}</span></div>
  <section class="chapter"><h2>${note ? note[0] : "The project"}</h2><div>
@@ -57,5 +57,5 @@ export function article(projects, index) {
  <section class="chapter"><h2>Design decisions</h2><div><p>${note[2]}</p><h3>What I’d test next</h3><p>${note[3]}</p></div></section>`
      : ""
  }
- ${projects.length > 1 ? `<a class="following" href="${studyPath(next.id)}"><small class="kicker">Next project</small>${escapeHTML(next.name)} →</a>` : ""}`;
+ ${projects.length > 1 ? `<a class="following" href="${studyPath(next.id)}"><small class="kicker">Next project</small>${escapeHTML(next.name)} <i class="arrow"></i></a>` : ""}`;
 }
