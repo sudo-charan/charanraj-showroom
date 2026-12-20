@@ -13,8 +13,8 @@ const edition = live ? validate((await read("portfolio", defaults)).data) : defa
 const first = edition.projects[0];
 import sharp from "sharp";
 await sharp("public/assets/hall.webp")
-  .resize(820)
-  .webp({ quality: 73 })
+  .resize(720)
+  .webp({ quality: 68 })
   .toFile("public/assets/hall-small.webp");
 await build({
   plugins: [
@@ -33,6 +33,30 @@ await build({
     },
   ],
 });
+const covers = ["vibin", "guard", "study", "studio", "search"];
+await Promise.all(
+  covers.map((id) =>
+    sharp("public/assets/" + id + ".webp")
+      .resize(492)
+      .webp({ quality: 78 })
+      .toFile("dist/assets/" + id + "-small.webp"),
+  ),
+);
+const home = await readFile("dist/index.html", "utf8");
+await writeFile(
+  "dist/index.html",
+  home.replace(
+    /<img src="(\/assets\/(?:vibin|guard|study|studio|search))\.webp" fetchpriority="high"/,
+    (_, prefix) =>
+      '<img src="' +
+      prefix +
+      '.webp" srcset="' +
+      prefix +
+      "-small.webp 492w, " +
+      prefix +
+      '.webp 828w" sizes="(max-width:720px) 60vw, 38vw" fetchpriority="high"',
+  ),
+);
 const template = await readFile("dist/case.html", "utf8");
 const base = "https://charanraj-showroom.vercel.app";
 const sitemap = [base + "/", base + "/blog", base + "/recruiter", base + "/museum"];
@@ -82,7 +106,7 @@ import { randomUUID } from "node:crypto";
 const assets = (await readdir("dist/assets")).filter(
   (f) =>
     /\.(woff2|css|webp|js|png)$/.test(f) &&
-    !/^(archive-|markdown-|browser-|reader-|museum-|scene-|hall-|three|cinema-|walk-|grain-|zip-|admin-|pdf\.)/.test(
+    !/^(archive-|markdown-|browser-|reader-|museum-|scene-|hall-(?!small)|three|cinema-|walk-|grain-|zip-|admin-|pdf\.)/.test(
       f,
     ),
 );

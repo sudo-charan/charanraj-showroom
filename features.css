@@ -636,3 +636,29 @@ body[data-theme="modern"] :is(h2, h3) {
     background-image: var(--hall-image);
   }
 }
+@media (max-width: 720px), (pointer: coarse) {
+  #mast .mark,
+  .intro h1,
+  .intro p,
+  .heroActions {
+    animation: none;
+  }
+  .tile .art,
+  .stage .room {
+    filter: none;
+  }
+  #home .tile,
+  #home .bio section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+  #home .tile {
+    contain-intrinsic-size: auto 52vw;
+  }
+  #home .tile img:not(.loaded) {
+    animation: none;
+  }
+  #home .stage .frame {
+    box-shadow: 0 3px 14px #000a;
+  }
+}

@@ -35,6 +35,13 @@ function artwork(project) {
     art.classList.add("unavailable");
     art.append(document.createTextNode(project.name));
   };
+  if (
+    import.meta.env.PROD &&
+    /^\/assets\/(vibin|guard|study|studio|search)\.webp$/.test(project.cover)
+  ) {
+    img.sizes = "(max-width:720px) 60vw, 38vw";
+    img.srcset = project.cover.replace(".webp", "-small.webp") + " 492w, " + project.cover + " 828w";
+  }
   img.src = project.cover;
   img.alt = "";
   img.draggable = false;

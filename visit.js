@@ -37,7 +37,13 @@ export function visit(projects, jump) {
   const media = matchMedia("(prefers-reduced-motion: reduce)");
   if (!media.matches) {
     try {
-      if (!sessionStorage.entered && scrollY === 0 && !location.hash && !location.search) {
+      if (
+        !matchMedia("(max-width: 720px), (pointer:coarse)").matches &&
+        !sessionStorage.entered &&
+        scrollY === 0 &&
+        !location.hash &&
+        !location.search
+      ) {
         sessionStorage.entered = 1;
         $("#doors").hidden = false;
         setTimeout(() => $("#doors").remove(), 1480);
