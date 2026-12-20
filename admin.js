@@ -28,6 +28,7 @@ const tabs = [
   "security",
 ];
 const labels = {
+  video: "Silent preview · H.264 MP4 up to 2.2 MB",
   seo: "SEO",
   id: "Project ID",
   repo: "GitHub repository name",
@@ -75,7 +76,13 @@ $("#login").onsubmit = async (event) => {
   event.target.reset();
   try {
     notify("Opening studio…");
-    ({ data, version, messages, twoFactor, history: historyRows = [] } = await api(undefined, code));
+    ({
+      data,
+      version,
+      messages,
+      twoFactor,
+      history: historyRows = [],
+    } = await api(undefined, code));
     $("#login").hidden = true;
     $("#dashboard").hidden = false;
     change(false);
@@ -122,11 +129,13 @@ function attachment(field, record) {
     input = el("input", "");
   input.type = "file";
   input.accept =
-    field === "resume"
-      ? ".pdf"
-      : field === "file"
-        ? ".pdf,.jpg,.jpeg,.webp,.png"
-        : ".jpg,.jpeg,.webp,.png";
+    field === "video"
+      ? ".mp4"
+      : field === "resume"
+        ? ".pdf"
+        : field === "file"
+          ? ".pdf,.jpg,.jpeg,.webp,.png"
+          : ".jpg,.jpeg,.webp,.png";
   labelNode.append(input);
   block.append(labelNode);
   if (record[field]) {
@@ -135,7 +144,7 @@ function attachment(field, record) {
     link.target = "_blank";
     link.rel = "noopener";
     block.append(link);
-    if (["portrait", "screenshot"].includes(field))
+    if (["portrait", "screenshot", "video"].includes(field))
       block.append(
         button("Clear", () => {
           record[field] = "";
@@ -147,6 +156,8 @@ function attachment(field, record) {
   input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
+    if (field === "video" && (file.size > 2200000 || !/\.mp4$/i.test(file.name)))
+      return notify("Choose an MP4 under 2.2 MB.");
     if (file.size > 12000000) return notify("Choose a file smaller than 12 MB.");
     pending++;
     input.disabled = true;
@@ -178,9 +189,11 @@ function attachment(field, record) {
 }
 function editor(record, index) {
   const card = el("article", "");
-  card.append(el("h3", record.name || record.company || record.group || record.title || label(tab)));
+  card.append(
+    el("h3", record.name || record.company || record.group || record.title || label(tab)),
+  );
   for (const field of Object.keys(record)) {
-    if (["portrait", "cover", "screenshot", "file", "resume"].includes(field)) {
+    if (["video", "portrait", "cover", "screenshot", "file", "resume"].includes(field)) {
       card.append(attachment(field, record));
       continue;
     }
@@ -197,6 +210,7 @@ function editor(record, index) {
     row.append(input);
     card.append(row);
   }
+  if (tab === "projects" && !("video" in record)) card.append(attachment("video", record));
   if (tab !== "profile") {
     const list = data[tab];
     const handle = card.querySelector("h3");
@@ -347,6 +361,37 @@ function draw() {
     return;
   }
   if (tab === "profile") return panel.append(editor(data.profile));
+  if (tab === "projects") {
+    const controls = el("section", "", "direction");
+    controls.append(
+      el("h3", "Gallery direction"),
+      el(
+        "p",
+        "Screenshots take priority over frame artwork. Clear a screenshot to use the cover. Open Preview to see draft changes.",
+      ),
+    );
+    for (const [key, values] of Object.entries({
+      light: ["classic", "soft", "bright"],
+      motion: ["classic", "gentle", "still"],
+    })) {
+      const row = el("label", key === "light" ? "Spotlight" : "Frame motion"),
+        select = el("select", "");
+      for (const value of values) select.add(new Option(label(value), value));
+      select.value = data.gallery?.[key] || "classic";
+      select.onchange = () => {
+        data.gallery = {
+          light: "classic",
+          motion: "classic",
+          ...data.gallery,
+          [key]: select.value,
+        };
+        change();
+      };
+      row.append(select);
+      controls.append(row);
+    }
+    panel.append(controls);
+  }
   const list = data[tab];
   const add = button(
     "Add entry",
@@ -644,7 +689,7 @@ async function library(panel) {
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener";
-    if (!item.url.endsWith(".pdf")) {
+    if (!/\.(pdf|mp4)$/.test(item.url)) {
       const img = new Image();
       img.src = item.url;
       img.loading = "lazy";
@@ -652,7 +697,10 @@ async function library(panel) {
       card.append(img);
     }
     const used = item.used || JSON.stringify(data).includes(item.url);
-    card.append(a, el("p", (used ? "In use" : "Unused") + " · " + Math.ceil(item.size / 1024) + " KB"));
+    card.append(
+      a,
+      el("p", (used ? "In use" : "Unused") + " · " + Math.ceil(item.size / 1024) + " KB"),
+    );
     if (!used && Date.now() - Date.parse(item.created) > 86400000)
       card.append(
         task("Remove unused file", async () => {

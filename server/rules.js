@@ -65,6 +65,26 @@ export function validate(data) {
     new Set(result.projects.map((p) => p.id)).size === result.projects.length,
     "Use unique project IDs",
   );
+  if (data.gallery) {
+    const { light, motion } = data.gallery;
+    check(
+      ["soft", "classic", "bright"].includes(light) &&
+        ["gentle", "classic", "still"].includes(motion),
+      "Invalid gallery settings",
+    );
+    result.gallery = { light, motion };
+  }
+  result.projects.forEach((p, i) => {
+    const video = data.projects[i].video;
+    if (video !== undefined) {
+      check(
+        typeof video === "string" &&
+          (!video || /^\/api\/media\?id=[a-f0-9-]{36}\.mp4$/.test(video)),
+        "Use an uploaded MP4",
+      );
+      p.video = video;
+    }
+  });
   if (data.seo) {
     result.seo = {};
     const valid = new Set([
@@ -96,7 +116,10 @@ export function contact(data) {
     "Complete all fields",
   );
   check(
-    name.length <= 90 && email.length <= 180 && message.length <= 2000 && message.trim().length >= 10,
+    name.length <= 90 &&
+      email.length <= 180 &&
+      message.length <= 2000 &&
+      message.trim().length >= 10,
     "Enter a message between 10 and 2000 characters",
   );
   check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "Check the email address");
@@ -109,5 +132,27 @@ export function classify(bytes) {
   if (prefix.startsWith("ffd8ff")) return "jpg";
   if (prefix.startsWith("52494646") && prefix.endsWith("57454250")) return "webp";
   if (prefix.startsWith("255044462d")) return "pdf";
-  throw new Invalid("Choose a PDF, JPG, PNG or WebP file");
+  if (bytes.toString("latin1", 4, 8) === "ftyp") {
+    const boxes = new Set();
+    for (let at = 0; at < bytes.length; ) {
+      check(bytes.length - at >= 8, "Incomplete MP4");
+      const size = bytes.readUInt32BE(at);
+      check(size >= 8 && at + size <= bytes.length, "Invalid MP4 box");
+      const type = bytes.toString("latin1", at + 4, at + 8);
+      check(["ftyp", "moov", "mdat", "free", "skip", "wide"].includes(type), "Use a standard MP4");
+      if (type === "moov") {
+        const metadata = bytes.subarray(at + 8, at + size);
+        check(
+          metadata.includes("trak") && metadata.includes("vide") && metadata.includes("avc1"),
+          "Choose H.264 MP4 video",
+        );
+      }
+      if (type === "mdat") check(size > 8, "Empty video");
+      boxes.add(type);
+      at += size;
+    }
+    check(boxes.has("moov") && boxes.has("mdat"), "Missing video data");
+    return "mp4";
+  }
+  throw new Invalid("Choose MP4, PDF, JPG, PNG or WebP");
 }

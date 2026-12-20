@@ -304,3 +304,43 @@ body.day {
     gap: 8px;
   }
 }
+#studio select {
+  display: block;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  margin-top: 8px;
+  padding: 10px;
+}
+#draft .draftFrame {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding: 12% 5%;
+  color: #fff1dd;
+  background: linear-gradient(#100b0899, #100b0866), url(/assets/hall-small.webp) center/cover;
+}
+#draft article:nth-of-type(odd) .draftFrame {
+  flex-direction: row-reverse;
+}
+#draft .draftFrame img {
+  width: 52%;
+  max-height: none;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border: 3px ridge #cbac7d;
+  transform-origin: top;
+}
+#draft .draftFrame div {
+  background: #110e0bdd;
+  padding: 4%;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#draft .draftFrame h3 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(14px, 1.5vw, 22px);
+}

@@ -9,7 +9,7 @@ const pitch = 8,
 const side = (i) => (i % 2 ? -1 : 1);
 const mix = T.MathUtils.lerp;
 const smooth = (x) => T.MathUtils.smoothstep(x, 0, 1);
-export async function createScene(stage, projects, open, ready) {
+export async function createScene(stage, projects, open, ready, settings = {}) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     alpha: true,
@@ -39,7 +39,12 @@ export async function createScene(stage, projects, open, ready) {
     group.add(mesh);
   }
 
-  const canReflect = innerWidth >= 1000 && (navigator.hardwareConcurrency || 4) >= 4;
+  const intensity = { soft: 0.72, bright: 1.28 }[settings.light] || 1;
+  const swing = { gentle: 0.48, still: 0 }[settings.motion] ?? 1;
+  const canReflect =
+    (navigator.deviceMemory || 8) >= 4 &&
+    innerWidth >= 1000 &&
+    (navigator.hardwareConcurrency || 4) >= 4;
   const length = Math.max(96, projects.length * pitch + 40),
     center = 18 - length / 2;
   architecture(scene, stone, metal, pitch, projects.length);
@@ -61,9 +66,9 @@ export async function createScene(stage, projects, open, ready) {
     new T.PlaneGeometry(24, length),
     new T.MeshStandardMaterial({
       map: marble,
-      roughness: 0.38,
+      roughness: 0.29,
       transparent: true,
-      opacity: 0.76,
+      opacity: canReflect ? 0.71 : 0.79,
       depthWrite: false,
     }),
   );
@@ -77,10 +82,19 @@ export async function createScene(stage, projects, open, ready) {
   let loaded = 0;
   await Promise.all(
     projects.map(async (p, i) => {
-      const texture = await loader.loadAsync(p.cover || "/assets/" + p.id + ".webp");
+      const texture = await loader
+        .loadAsync(p.screenshot || p.cover)
+        .catch(() => loader.loadAsync(p.cover));
+      if (texture.image.width > 1280 || (innerWidth < 721 && texture.image.width > 768)) {
+        const small = document.createElement("canvas");
+        small.width = innerWidth < 721 ? 768 : 1280;
+        small.height = Math.round((small.width * texture.image.height) / texture.image.width);
+        small.getContext("2d").drawImage(texture.image, 0, 0, small.width, small.height);
+        texture.image = small;
+      }
       texture.colorSpace = T.SRGBColorSpace;
       texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-      if (p.cover === "/assets/vibin.webp") {
+      if (!p.screenshot && p.cover === "/assets/vibin.webp") {
         const logo = document.createElement("canvas");
         logo.width = 1280;
         logo.height = 720;
@@ -113,6 +127,18 @@ export async function createScene(stage, projects, open, ready) {
         new T.PlaneGeometry(span, height),
         new T.MeshBasicMaterial({ map: texture }),
       );
+      // Bias the mip level for exhibits beyond the current focal plane.
+      const defocus = { value: 0 };
+      art.material.onBeforeCompile = (shader) => {
+        shader.uniforms.defocus = defocus;
+        shader.fragmentShader =
+          "uniform float defocus;\n" +
+          shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            "diffuseColor *= texture2D(map,vMapUv,defocus);",
+          );
+      };
+      art.userData.defocus = defocus;
       art.position.z = 0.156;
       art.castShadow = true;
       const sample = document.createElement("canvas");
@@ -127,7 +153,12 @@ export async function createScene(stage, projects, open, ready) {
       mount.add(art);
       const reflection = new T.Mesh(
         art.geometry,
-        new T.MeshBasicMaterial({ map: texture, color: 0xc2b39e, transparent: true, opacity: 0.65 }),
+        new T.MeshBasicMaterial({
+          map: texture,
+          color: 0xc2b39e,
+          transparent: true,
+          opacity: 0.65,
+        }),
       );
       reflection.scale.y = -1;
       reflection.renderOrder = 1;
@@ -147,8 +178,8 @@ export async function createScene(stage, projects, open, ready) {
       },
       camera,
     );
-    return ray.intersectObjects(faces, false).find((hit) => hit.object.parent.visible)?.object.userData
-      .index;
+    return ray.intersectObjects(faces, false).find((hit) => hit.object.parent.visible)?.object
+      .userData.index;
   }
   canvas.onclick = (e) => {
     const i = pick(e);
@@ -218,7 +249,13 @@ export async function createScene(stage, projects, open, ready) {
   });
   window.addEventListener("museum-light", schedule);
   const move = (e) => {
-    if (e.pointerType !== "mouse" || small || scrollY > stage.parentNode.offsetHeight) return;
+    if (
+      e.pointerType !== "mouse" ||
+      small ||
+      stage.exitProgress >= 1 ||
+      scrollY > stage.parentNode.offsetHeight
+    )
+      return;
     pan = (e.clientX / width - 0.5) * 0.26;
     tilt = (e.clientY / h - 0.5) * 0.15;
     schedule();
@@ -247,6 +284,7 @@ export async function createScene(stage, projects, open, ready) {
     const now = performance.now(),
       elapsed = now - previousTime;
     previousTime = now;
+    if (elapsed <= 35) slow = Math.max(0, slow - 0.25);
     if (elapsed > 35 && elapsed < 240 && (slow += elapsed > 100 ? 3 : 1) >= 8 && quality > 0.56) {
       quality = Math.max(0.55, quality - 0.22);
       slow = 0;
@@ -267,28 +305,32 @@ export async function createScene(stage, projects, open, ready) {
     const i = Math.floor(progress),
       t = progress - i;
     const focusDepth = mobile ? 4.6 : 5.8;
-    const fovWidth = mix(mobile ? 1.21 : Math.max(1.32, aspect * 0.78),
-      mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.82, aspect * 1.04), enter);
+    const fovWidth = mix(
+      mobile ? 1.21 : Math.max(1.32, aspect * 0.78),
+      mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.82, aspect * 1.04),
+      enter,
+    );
     const distance = mix(mobile ? 7.25 : 10.65, focusDepth, enter);
     const offset = mobile ? 1.43 : 2.34;
     const previous = i ? side(i - 1) * offset : 0;
     const x = mix(previous, side(i) * offset, smooth(t));
     const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.65);
-    const z = distance - path * pitch;
+    const exit = smooth(stage.exitProgress || 0);
+    const z = distance - path * pitch - exit * 6.6;
     if (progress !== last) {
       velocity = T.MathUtils.clamp(0.6 * velocity + 0.1 * (progress - last), -0.017, 0.017);
       swingStart = now;
     }
     const age = (now - swingStart) * 0.001;
-    const sway = velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
+    const sway = swing * velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
     if (age > 1.6) velocity = 0;
-    if (velocity && age < 1.6 && quality > 0.56) schedule();
+    if (swing && velocity && age < 1.6 && quality > 0.56) schedule();
     const y = mix(mobile ? 2.35 : 1.72, 2.34, enter);
     last = progress;
     small = mobile;
     currentX = mix(currentX, mobile ? 0 : pan, 0.18);
     currentY = mix(currentY, mobile ? 0 : tilt, 0.18);
-    camera.position.set(x + currentX, y + currentY, z);
+    camera.position.set(x * (1 - exit) + currentX, y + currentY, z);
     let push = 0;
     if (zoom) {
       push = smooth((now - zoom.at) / 380);
@@ -301,7 +343,7 @@ export async function createScene(stage, projects, open, ready) {
         open(zoom.index);
       }
     }
-    dust.position.y = 0.21 * Math.sin(progress * 2) + currentY;
+    dust.position.y = 0.21 * Math.sin(progress * 2) + currentY + sway * 3;
     dust.position.x = currentX * 3 + Math.sin(progress) * 0.27;
     if (!mobile && Math.abs(currentX - pan) + Math.abs(currentY - tilt) > 0.004) schedule();
 
@@ -309,7 +351,8 @@ export async function createScene(stage, projects, open, ready) {
     camera.setViewOffset(
       w,
       h,
-      -w * (mobile ? -0.056 : 0.098) * (1 - enter) - (mobile ? 0 : w * 0.17 * x / offset * (1 - push)),
+      -w * (mobile ? -0.056 : 0.098) * (1 - enter) -
+        (mobile ? 0 : ((w * 0.17 * (1 - exit) * x) / offset) * (1 - push)),
       h * (mobile ? 0.065 : 0.015) * enter,
       w,
       h,
@@ -323,7 +366,10 @@ export async function createScene(stage, projects, open, ready) {
     rim.color.copy(a).lerp(b, smooth(t));
     if (theme === "mono") rim.color.set(0xc8c8c8);
     key.color.set(daylight ? 0xffecd3 : 0xffd6a4).lerp(rim.color, 0.28);
-    key.intensity = daylight ? 156 : 105;
+    key.intensity =
+      (daylight ? 156 : 105) * intensity * (1 + 0.16 * enter * Math.cos(t * Math.PI * 2));
+    ground.material.opacity = mirror?.visible ? 0.72 - 0.045 * enter : 0.79;
+    dustGeometry.setDrawRange(0, quality > 0.75 ? 800 : 240);
     fill.intensity = daylight ? 1.6 : 1;
     rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
     rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
@@ -337,11 +383,14 @@ export async function createScene(stage, projects, open, ready) {
       reflection.visible = mount.visible = dz > 0 && dz < 44;
       if (!mount.visible) return;
       reflection.visible = !mirror?.visible;
+      art.userData.defocus.value = 1.7 * enter * smooth((dz - focusDepth - 1) / 7);
+      reflection.material.opacity = 0.62 * (1 - smooth((dz - 6) / 12));
       const angle = -side(j) * 0.235 * smooth(Math.abs(progress - j - 1));
       mount.position.set(side(j) * offset, 2.47, -j * pitch);
       mount.rotation.set(sway, angle, 0, "YXZ");
       // The chain tops are the pivot, so a swing moves the lower edge most.
       mount.position.z -= 4.2 * Math.sin(sway);
+      if (exit && j === projects.length - 1) mount.position.x += side(j) * exit * 3;
       mount.position.y += 4.2 * (1 - Math.cos(sway));
       reflection.position.copy(mount.position);
       reflection.position.y *= -1;

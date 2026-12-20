@@ -24,6 +24,10 @@ with sync_playwright() as p:
   if os.getenv('CAPTURE'):page.screenshot(path='../dash'+str(w)+'.png')
   def click(s):page.get_by_role('button',name=s,exact=True).click()
   click('Light theme');click('Projects');click('Preview')
+  page.locator('#editor select').first.select_option('bright')
+  page.locator('#editor select').last.select_option('gentle')
+  assert page.locator('#draft .draftFrame img').first.evaluate('img=>img.style.filter')=='brightness(1.18)'
+  assert page.locator('#editor input[accept=".mp4"]').count()==len(data['projects'])
   page.locator('#editor input').nth(1).fill('Private draft')
   page.locator('#draft').get_by_text('Private draft',exact=True).wait_for()
   click('Media');page.wait_for_selector('text=Media library')

@@ -35,7 +35,13 @@
     />
     <meta property="og:image" content="https://charanraj-showroom.vercel.app/assets/vibin.webp" />
     <link rel="icon" href="/mark.svg" />
-    <link rel="preload" href="/assets/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/assets/grenze-gotisch.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="preload" href="/assets/hall.webp" as="image" media="(min-width:721px)" />
     <link rel="preload" as="image" href="/assets/hall-small.webp" media="(max-width:720px)" />
     <link rel="stylesheet" href="/style.css" />
@@ -117,13 +123,23 @@
               </button>
             </div>
           </div>
-          <button id="labelCard" type="button" hidden>
+          <button id="labelCard" type="button" data-cursor="View" hidden>
             <small></small><strong></strong><span></span><em>View project ↗</em>
           </button>
           <section id="finale" hidden aria-label="End of gallery">
-            <small>CR &nbsp; / &nbsp; END OF COLLECTION</small>
+            <span class="sealEnd" aria-hidden="true">CR</span>
+            <small>END OF COLLECTION</small>
             <h2>Let’s build something.</h2>
-            <div><a href="#contact">Get in touch ↗</a><a href="#work">All projects</a><a href="#home">Replay</a></div>
+            <p id="signoff"></p>
+            <div>
+              <a href="#contact">Hire me ↗</a
+              ><a id="endResume" download="Charanraj-M.pdf">Download résumé</a>
+            </div>
+            <nav>
+              <a href="https://github.com/sudo-charan">GitHub</a
+              ><a href="https://www.linkedin.com/in/charanrajm/">LinkedIn</a
+              ><a href="#work">All projects</a><a href="#home" id="replay">Replay</a>
+            </nav>
           </section>
           <div class="caption" hidden>
             <span id="counter"></span>
@@ -142,6 +158,7 @@
             ><progress max="1" value="0" aria-label="Loading gallery"></progress><small>0%</small>
           </div>
           <button id="sound" aria-pressed="false">Sound off</button>
+          <a id="skipHall" hidden href="#work">Skip gallery ↓</a>
           <nav class="rail" aria-label="Jump to a project"></nav>
           <button class="explore" type="button">
             Scroll to explore
@@ -202,25 +219,27 @@
         <div class="bio">
           <p>Open to internships and entry-level software roles.</p>
           <p>
-            I’m Charanraj M, a full-stack developer studying Information Science and Engineering at NMAM
-            Institute of Technology in Nitte, India.
+            I’m Charanraj M, a full-stack developer studying Information Science and Engineering at
+            NMAM Institute of Technology in Nitte, India.
           </p>
           <p>
-            I build web and mobile apps with React, TypeScript and Python. I’m also interested in how
-            software handles untrusted input. That curiosity led me to build GuardGPT, a local tool that
-            checks AI prompts and responses.
+            I build web and mobile apps with React, TypeScript and Python. I’m also interested in
+            how software handles untrusted input. That curiosity led me to build GuardGPT, a local
+            tool that checks AI prompts and responses.
           </p>
           <h3>Experience</h3>
           <div class="row">
             <span>Experimind Labs Pvt. Ltd.</span><span>Software Developer Intern</span>
           </div>
           <div class="row">
-            <span>Zephyr Technologies and Solutions</span><span>Full Stack Web Development Intern</span>
+            <span>Zephyr Technologies and Solutions</span
+            ><span>Full Stack Web Development Intern</span>
           </div>
           <div class="row"><span>Elevate Labs</span><span>Java Developer Intern</span></div>
           <h3>Tools &amp; languages</h3>
           <p>
-            JavaScript, TypeScript, Python, Java, React, React Native, Firebase, Supabase, Git and Linux
+            JavaScript, TypeScript, Python, Java, React, React Native, Firebase, Supabase, Git and
+            Linux
           </p>
         </div>
       </section>
@@ -231,7 +250,11 @@
         <a class="line" href="/blog">Technical blog</a
         ><a class="line" href="/recruiter">Recruiter page</a>
         <button id="card" class="line">Digital card</button>
-        <a class="line" href="https://www.linkedin.com/in/charanrajm/" target="_blank" rel="noopener"
+        <a
+          class="line"
+          href="https://www.linkedin.com/in/charanrajm/"
+          target="_blank"
+          rel="noopener"
           >LinkedIn <i class="arrow" aria-hidden="true"></i
         ></a>
         <a class="line" href="https://github.com/sudo-charan" target="_blank" rel="noopener"
@@ -245,7 +268,13 @@
         /></label>
         <label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label
-          >Message<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea>
+          >Message<textarea
+            name="message"
+            required
+            minlength="10"
+            maxlength="2000"
+            rows="4"
+          ></textarea>
         </label>
         <small>Your details go to my private inbox so I can reply.</small>
         <button class="send">Send message <i class="arrow"></i></button>
@@ -327,6 +356,7 @@
         <a id="caseLink" class="line" href="/#work">Read case study <i class="arrow"></i></a>
         <p id="description"></p>
         <p id="tech"></p>
+        <div id="previewClip"></div>
         <h3>Challenge</h3>
         <p id="problem"></p>
         <h3>Solution</h3>
@@ -374,8 +404,8 @@
       <button class="close" data-dismiss aria-label="Close terminal">×</button>
       <h2 id="terminalTitle">Terminal</h2>
       <p id="commands">
-        about · projects · experience · skills · education · resume · contact · github · vault · clear ·
-        exit
+        about · projects · experience · skills · education · resume · contact · github · vault ·
+        clear · exit
       </p>
       <div id="output" role="log"></div>
       <form>
@@ -396,7 +426,9 @@
       <a href="https://github.com/sudo-charan/flipkart_clone_html-css" class="line"
         >Storefront in HTML and CSS</a
       >
-      <a href="https://github.com/sudo-charan/nextjs-auth-app" class="line">Next.js authentication</a>
+      <a href="https://github.com/sudo-charan/nextjs-auth-app" class="line"
+        >Next.js authentication</a
+      >
       <a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line"
         >Recipe finder in PHP</a
       >

@@ -17,9 +17,11 @@ export async function update(name, initial, edit) {
 }
 // Only opaque, short-lived counters are stored. Versions protect concurrent writers.
 export async function allow(req, scope, max, period = 60000) {
-  const source = (req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] || "local").split(
-    ",",
-  )[0];
+  const source = (
+    req.headers["x-vercel-forwarded-for"] ||
+    req.headers["x-real-ip"] ||
+    "local"
+  ).split(",")[0];
   const now = Date.now(),
     slot = Math.floor(now / period);
   const key = createHmac("sha256", process.env.SHOWROOM_ADMIN_KEY || "local")
@@ -37,6 +39,7 @@ export async function allow(req, scope, max, period = 60000) {
 }
 export async function cleanUpload(file) {
   const ext = classify(file);
+  if (ext === "mp4") return [file, ext];
   if (ext === "pdf") {
     const text = file.toString("latin1");
     check(
@@ -72,7 +75,7 @@ export async function mediaList() {
     const page = await list({ prefix, cursor, limit: 500 });
     for (const blob of page.blobs) {
       const id = blob.pathname.slice(prefix.length);
-      if (!/^[a-f0-9-]{36}\.(?:webp|jpg|png|pdf)$/.test(id)) continue;
+      if (!/^[a-f0-9-]{36}\.(?:webp|jpg|png|pdf|mp4)$/.test(id)) continue;
       results.push({
         url: "/api/media?id=" + id,
         size: blob.size,

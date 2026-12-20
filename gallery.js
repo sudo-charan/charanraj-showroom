@@ -19,6 +19,12 @@ const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
 );
 const count = projects.length;
+$("#endResume").href = data.profile.resume;
+$("#signoff").textContent = data.profile.name + " · " + data.profile.availability;
+$("#replay").onclick = () => {
+  if (!reduced.matches) stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 950 });
+};
+dialog.addEventListener("close", () => $("#previewClip").replaceChildren());
 const number = (value) => String(value).padStart(2, "0");
 const clamp = (value) => Math.max(0, Math.min(value, 1));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -40,7 +46,8 @@ function artwork(project) {
     /^\/assets\/(vibin|guard|study|studio|search)\.webp$/.test(project.cover)
   ) {
     img.sizes = "(max-width:720px) 60vw, 38vw";
-    img.srcset = project.cover.replace(".webp", "-small.webp") + " 492w, " + project.cover + " 828w";
+    img.srcset =
+      project.cover.replace(".webp", "-small.webp") + " 492w, " + project.cover + " 828w";
   }
   img.src = project.cover;
   img.alt = "";
@@ -88,7 +95,42 @@ function showDetail(index) {
   $("#caseLink").href = studyPath(project.id);
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
-  $("#tech").textContent = project.tech;
+  $("#tech").replaceChildren(
+    ...project.tech.split("·").map((name) => {
+      const chip = document.createElement("span");
+      chip.textContent = name.trim();
+      chip.dataset.mark =
+        {
+          React: "⚛",
+          JavaScript: "JS",
+          TypeScript: "TS",
+          Python: "Py",
+          HTML: "<>",
+          CSS: "#",
+          Firebase: "F",
+          Vite: "V",
+        }[chip.textContent] || chip.textContent.slice(0, 2);
+      return chip;
+    }),
+  );
+  const clips = $("#previewClip");
+  clips.replaceChildren();
+  const url =
+    project.video ||
+    (project.id === "studio" && project.screenshot === "/assets/studio-screen.webp"
+      ? "/assets/studio.mp4"
+      : "");
+  if (url) {
+    const clip = document.createElement("video");
+    clip.muted = true;
+    clip.playsInline = true;
+    clip.controls = true;
+    clip.preload = "none";
+    clip.poster = project.screenshot || project.cover;
+    clip.src = url;
+    clip.setAttribute("aria-label", project.name + " demo");
+    clips.append(clip);
+  }
   $("#source").href = "https://github.com/sudo-charan/" + project.repo;
   if (!dialog.open) dialog.showModal();
   if (!reduced.matches)
@@ -123,6 +165,8 @@ const frames = projects.map((project, i) => {
   stop.style.position = "absolute";
   hall.prepend(stop);
   const tick = document.createElement("a");
+  tick.style.setProperty("--thumb", 'url("' + (project.screenshot || project.cover) + '")');
+  tick.dataset.number = number(i + 1);
   tick.href = "#" + stop.id;
   tick.setAttribute("aria-label", project.name);
   const name = document.createElement("span");
@@ -161,8 +205,9 @@ const frames = projects.map((project, i) => {
   frame.dataset.cursor = "Open";
   frame.setAttribute("aria-label", "Open " + project.name);
   frame.tabIndex = -1;
-  frame.append(artwork(project));
-  const reflection = artwork(project);
+  const exhibit = project.screenshot ? { ...project, cover: project.screenshot } : project;
+  frame.append(artwork(exhibit));
+  const reflection = artwork(exhibit);
   reflection.classList.add("reflection");
   $(".frames").append(reflection, frame);
   tile.onclick = frame.onclick = () => showDetail(i);
@@ -213,9 +258,13 @@ function render() {
   $(".room").style.opacity = 1 - 0.3 * focus;
   const ending = step ? clamp(scrollY / step - count) : 0;
   const finale = $("#finale");
+  stage.exitProgress = ending;
+  $("#skipHall").hidden = progress < 0.65 || ending > 0.45;
+  $(".rail").inert = ending >= 0.5;
   finale.hidden = !ending;
   finale.inert = ending < 0.5;
   finale.style.opacity = ease(ending);
+  finale.style.setProperty("--rise", (1 - ease(ending)) * 48 + "px");
   const card = $("#labelCard");
   const current = Math.round(progress) - 1;
   card.hidden = caption.hidden = current < 0 || ending >= 0.5;
@@ -240,7 +289,7 @@ function render() {
     }
   }
   if (renderScene && stage.classList.contains("immersive") && !reduced.matches) {
-    renderScene(progress, mobile);
+    if (ending < 1 && !document.hidden) renderScene(progress, mobile);
     return;
   }
   frames.forEach(({ frame, reflection }, i) => {
@@ -259,9 +308,16 @@ function render() {
       focus,
     );
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
-    const x = width * mix(start[0], 0.5 + side * ((mobile ? 0 : 0.17 * scale) + shift * 0.89 + retreat * 1.25), focus);
+    const x =
+      width *
+      mix(
+        start[0],
+        0.5 + side * ((mobile ? 0 : 0.17 * scale) + shift * 0.89 + retreat * 1.25),
+        focus,
+      );
     const y =
-      roomHeight * mix(start[1], (mobile ? 0.47 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
+      roomHeight *
+      mix(start[1], (mobile ? 0.47 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
     const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
     const light = mix(i === 0 ? 1 : i === 1 ? 0.68 : 0.45, 1 - 0.64 * clamp(depth), focus);
     const opacity = clamp((3.6 - distance) * 2) * clamp(1 - retreat * 1.4);
@@ -275,7 +331,14 @@ function render() {
       transform,
       opacity,
       zIndex: 10 - i,
-      filter: "brightness(" + light + ") grayscale(" + clamp(depth - 1 + focus) + ")",
+      filter:
+        "blur(" +
+        (depth > 0 ? Math.min(depth, 1) * focus * 1.6 : 0) +
+        "px) brightness(" +
+        light * ({ soft: 0.75, bright: 1.2 }[data.gallery?.light] || 1) +
+        ") grayscale(" +
+        clamp(depth - 1 + focus) +
+        ")",
       pointerEvents: opacity > 0.6 ? "auto" : "none",
     });
     frame.style.setProperty("--lines", i === 0 && progress < 1 ? 0.08 : clamp(depth));
@@ -309,6 +372,18 @@ document.addEventListener("keydown", (event) => {
   )
     return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  if (
+    !dialog.open &&
+    step &&
+    scrollY <= step * (count + 1) &&
+    ["PageDown", "PageUp"].includes(event.key) &&
+    !document.querySelector("dialog[open]") &&
+    !document.body.classList.contains("recruiter")
+  ) {
+    event.preventDefault();
+    move(event.key === "PageDown" ? 1 : -1);
+    return;
+  }
   if (!delta) return;
   if (document.body.classList.contains("recruiter") && !dialog.open) return;
   if (dialog.open) showDetail(selected + delta);
@@ -324,6 +399,48 @@ window.addEventListener(
   },
   { passive: true },
 );
+// Only settle after user scrolling. Anchor navigation and the guided tour stay independent.
+let settle,
+  origin = 0,
+  manual = false;
+function arm() {
+  if (!manual) origin = scrollY;
+  manual = true;
+  clearTimeout(settle);
+}
+addEventListener("wheel", arm, { passive: true });
+addEventListener("touchmove", arm, { passive: true });
+for (const type of ["keydown", "pointerdown", "hashchange"])
+  addEventListener(type, () => {
+    manual = false;
+    clearTimeout(settle);
+  });
+addEventListener(
+  "scroll",
+  () => {
+    if (!manual) return;
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      manual = false;
+      if (
+        !step ||
+        document.querySelector("dialog[open]") ||
+        document.body.classList.contains("recruiter") ||
+        scrollY > step * (count + 1)
+      )
+        return;
+      const distance = scrollY - origin;
+      if (Math.abs(distance) < 12) return;
+      const nearest = Math.round(scrollY / step);
+      const from = Math.round(origin / step);
+      const next = nearest === from ? nearest + Math.sign(distance) : nearest;
+      const target = Math.max(0, Math.min(count + 1, next)) * step;
+      if (Math.abs(target - scrollY) > 2)
+        scrollTo({ top: target, behavior: "smooth" });
+    }, 180);
+  },
+  { passive: true },
+);
 window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
@@ -332,6 +449,7 @@ function initScene() {
   if (
     navigator.onLine &&
     !reduced.matches &&
+    (navigator.deviceMemory || 8) > 2 &&
     !navigator.connection?.saveData &&
     !["slow-2g", "2g"].includes(navigator.connection?.effectiveType) &&
     !new URLSearchParams(location.search).has("lite")
@@ -342,10 +460,16 @@ function initScene() {
     const timeout = setTimeout(() => (load.hidden = true), 3500);
     import("./scene.js")
       .then(({ createScene }) =>
-        createScene(stage, projects, showDetail, (value) => {
-          meter.value = value;
-          load.lastElementChild.textContent = Math.round(100 * value) + "%";
-        }),
+        createScene(
+          stage,
+          projects,
+          showDetail,
+          (value) => {
+            meter.value = value;
+            load.lastElementChild.textContent = Math.round(100 * value) + "%";
+          },
+          data.gallery,
+        ),
       )
       .then((draw) => {
         if (!draw) return;

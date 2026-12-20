@@ -88,6 +88,17 @@ test("Contact messages appear only in the inbox and can be removed", async () =>
     0,
   );
 });
+test("Preview videos support seeking and reject unsatisfiable ranges", async () => {
+  const bytes = await (await import("node:fs/promises")).readFile("public/assets/studio.mp4");
+  const result = await request(admin, { action: "upload", data: bytes.toString("base64") });
+  assert.equal(result.code, 200);
+  const query = { id: result.data.file.split("=")[1] };
+  const file = await request(media, null, query, { range: "bytes=10-99" });
+  assert.equal(file.code, 206);
+  assert.equal(file["Content-Type"], "video/mp4");
+  assert.deepEqual(file.data, bytes.subarray(10, 100));
+  assert.equal((await request(media, null, query, { range: "bytes=9999999-" })).code, 416);
+});
 test("Upload and retrieve a résumé", async () => {
   const bytes = Buffer.from("%PDF-1.6\nSample file\n%%EOF");
   const result = await request(admin, { action: "upload", data: bytes.toString("base64") });

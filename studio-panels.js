@@ -29,7 +29,9 @@ export function insights(panel, stats, data, messages) {
     el("p", days.length ? "Oldest to newest · UTC" : "No visitor activity recorded yet."),
     el("h3", "Project opens"),
   );
-  for (const p of [...data.projects].sort((a, b) => tot("project-" + b.id) - tot("project-" + a.id))) {
+  for (const p of [...data.projects].sort(
+    (a, b) => tot("project-" + b.id) - tot("project-" + a.id),
+  )) {
     const row = el("div", "", "report");
     row.append(el("strong", p.name), el("span", tot("project-" + p.id)));
     panel.append(row);
@@ -89,8 +91,37 @@ export function preview(container, data) {
     const card = el("article", "");
     const image = new Image();
     image.alt = p.name;
-    if (/^\/(assets\/|api\/media\?)/.test(p.cover)) image.src = p.cover;
-    card.append(image, el("h3", p.name), el("p", p.description), el("small", p.tech));
+    const source = p.screenshot || p.cover;
+    if (/^\/(assets\/|api\/media\?)/.test(source)) image.src = source;
+    image.loading = "lazy";
+    image.style.filter =
+      "brightness(" + ({ soft: 0.8, bright: 1.18 }[data.gallery?.light] || 1) + ")";
+    if (data.gallery?.motion !== "still" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      image.animate(
+        [
+          { transform: "rotateX(0)" },
+          {
+            transform:
+              "perspective(600px) rotateX(" + (data.gallery?.motion === "gentle" ? 2 : 5) + "deg)",
+          },
+          { transform: "rotateX(0)" },
+        ],
+        { duration: 1500 },
+      );
+    if (p.video && /^\/api\/media\?id=[a-f0-9-]{36}\.mp4$/.test(p.video)) {
+      const clip = el("video", "");
+      clip.src = p.video;
+      clip.controls = true;
+      clip.preload = "none";
+      clip.style.width = "100%";
+      card.append(clip);
+    }
+    const view = el("div", "", "draftFrame");
+    const note = el("div", "");
+    note.append(el("small", p.category), el("h3", p.name));
+    view.append(image, note);
+    card.prepend(view);
+    card.append(el("p", p.description), el("small", p.tech));
     container.append(card);
   }
   for (const item of [...data.experience, ...data.skills, ...data.certificates])
