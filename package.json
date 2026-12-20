@@ -12,6 +12,7 @@
   "dependencies": {
     "@vercel/blob": "3.0.0",
     "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4",
     "simple-icons": "16.41.0",
     "three": "0.187.0"
   },

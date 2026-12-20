@@ -33,3 +33,6 @@ await writeFile(
     sitemap.map((url) => "<url><loc>" + url + "</loc></url>").join("") +
     "</urlset>",
 );
+
+import QRCode from "qrcode";
+await QRCode.toFile("dist/assets/contact-qr.png", base + "/", { width: 360, errorCorrectionLevel: "M" });

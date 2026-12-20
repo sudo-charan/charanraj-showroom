@@ -4,6 +4,7 @@ form.onsubmit = async (e) => {
   const result = form.querySelector("output"),
     button = form.querySelector("button");
   button.disabled = true;
+  result.classList.remove("delivered");
   result.textContent = "Sending…";
   try {
     const res = await fetch("/api/contact", {
@@ -17,6 +18,7 @@ form.onsubmit = async (e) => {
       return;
     }
     form.reset();
+    result.classList.add("delivered");
     result.textContent = "Your message was delivered to my inbox.";
   } catch {
     result.textContent = "Unable to send. Please try again or use LinkedIn.";
