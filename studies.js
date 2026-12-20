@@ -37,7 +37,7 @@ export function escapeHTML(value) {
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
 }
-export function article(projects, index) {
+export function article(projects, index, built) {
   const original = projects[index];
   const p = Object.fromEntries(Object.entries(original).map(([k, v]) => [k, escapeHTML(v)]));
   const next = projects[(index + 1) % projects.length];
@@ -57,5 +57,5 @@ export function article(projects, index) {
  <section class="chapter"><h2>Design decisions</h2><div><p>${note[2]}</p><h3>What I’d test next</h3><p>${note[3]}</p></div></section>`
      : ""
  }
- ${projects.length > 1 ? `<a class="following" href="${studyPath(next.id)}"><small class="kicker">Next project</small>${escapeHTML(next.name)} <i class="arrow"></i></a>` : ""}`;
+ ${projects.length > 1 ? `<a class="following" href="${studyPath(next.id, built)}"><small class="kicker">Next project</small>${escapeHTML(next.name)} <i class="arrow"></i></a>` : ""}`;
 }

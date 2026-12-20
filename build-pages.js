@@ -2,11 +2,37 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { defaults } from "./content.js";
 import { article, escapeHTML } from "./studies.js";
 import { studyPath } from "./published.js";
+import { build } from "vite";
+import { read } from "./server/storage.js";
+import { validate } from "./server/rules.js";
+import { resolve } from "node:path";
+
+// The dashboard publishes only the portfolio record. Never read inbox data here.
+const live = process.env.VERCEL_ENV === "production" && process.env.BLOB_READ_WRITE_TOKEN;
+const edition = live ? validate((await read("portfolio", defaults)).data) : defaults;
+const first = edition.projects[0];
+await build({
+  plugins: [
+    {
+      name: "published-gallery",
+      enforce: "pre",
+      load(id) {
+        if (id === resolve("content.js")) return "export const defaults=" + JSON.stringify(edition);
+      },
+      transformIndexHtml(html) {
+        if (first.cover === "/assets/vibin.webp") return html;
+        return html
+          .replaceAll("/assets/vibin.webp", first.cover)
+          .replace('class="art vibin"', 'class="art"');
+      },
+    },
+  ],
+});
 const template = await readFile("dist/case.html", "utf8");
 const base = "https://charanraj-showroom.vercel.app";
 const sitemap = [base + "/"];
-for (const [index, p] of defaults.projects.entries()) {
-  const path = studyPath(p.id),
+for (const [index, p] of edition.projects.entries()) {
+  const path = studyPath(p.id, edition.projects),
     url = base + path;
   const title = escapeHTML(p.name) + " · Case study by Charanraj M";
   const meta = `<title>${title}</title>
@@ -20,7 +46,7 @@ for (const [index, p] of defaults.projects.entries()) {
     .replace(/<title>.*?<\/title>/, () => meta)
     .replace(
       /<main id="article">.*?<\/main>/s,
-      () => '<main id="article">' + article(defaults.projects, index) + "</main>",
+      () => '<main id="article">' + article(edition.projects, index, edition.projects) + "</main>",
     );
   if (!html.includes('id="copyStudy"')) throw Error("Invalid study template");
   await mkdir("dist" + path, { recursive: true });

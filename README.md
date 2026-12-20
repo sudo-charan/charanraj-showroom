@@ -35,6 +35,6 @@ The gallery takes inspiration from [Ryoku Showroom](https://ryoku.dev/showroom).
 
 Use Ctrl or Command + K or the search icon for commands, project pages, lighting and theme controls. Automatic lighting follows the visitor’s clock, with daylight from 07:00 until 18:00. A guided tour visits each project and stops on manual input. Reduced motion uses the manual project viewer. The digital card contains public profile links and a QR code for the production portfolio.
 
-Edit the five project narratives in `studies.js`. Keep `content.js` in sync with permanent dashboard changes for static metadata and regenerate the site. New dashboard projects without generated pages use the shared case study template. Replace the production URL in the source when moving domains.
+Edit the five project narratives in `studies.js`. Production builds read the public portfolio record from the dashboard for the static pages, gallery fallback and sitemap. Redeploy after changing project IDs or metadata. Local builds use `content.js`. New dashboard projects without generated pages use the shared case study template. Replace the production URL in the source when moving domains.
 
 Run `python tests/features.py` against the local build for the tour, palette, comparison, journey, card download, PDF viewer and all five project pages. Like the other browser tests this uses mocked APIs.

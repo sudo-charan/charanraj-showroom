@@ -12,7 +12,5 @@ export async function loadContent() {
   return defaults;
 }
 
-export const studyPath = (id) =>
-  defaults.projects.some((p) => p.id === id)
-    ? "/projects/" + id + "/"
-    : "/case.html?id=" + encodeURIComponent(id);
+export const studyPath = (id, built = defaults.projects) =>
+  built.some((p) => p.id === id) ? "/projects/" + id + "/" : "/case.html?id=" + encodeURIComponent(id);
