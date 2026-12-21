@@ -4,7 +4,7 @@ import * as T from "three";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
 const pitch = 8,
-  span = 4.5,
+  span = 4.25,
   height = (span * 9) / 16;
 const side = (i) => (i % 2 ? -1 : 1);
 const mix = T.MathUtils.lerp;
@@ -24,7 +24,12 @@ export async function createScene(
     powerPreference: "low-power",
   });
   if (!context) return;
-  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context,
+    alpha: true,
+    antialias: true,
+  });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(50, 1, 0.1, 58);
   scene.fog = new T.FogExp2(0x100b08, 0.027);
@@ -34,9 +39,19 @@ export async function createScene(
   const fill = new T.DirectionalLight(0xffeee6, 1.2);
   fill.position.set(-2, 5, 4);
   scene.add(fill);
-  const metal = new T.MeshStandardMaterial({ color: 0xc5a36a, metalness: 0.52, roughness: 0.36 });
-  const ebony = new T.MeshStandardMaterial({ color: 0x282526, roughness: 0.66 });
-  const stone = new T.MeshStandardMaterial({ color: 0x42291d, roughness: 0.86 });
+  const metal = new T.MeshStandardMaterial({
+    color: 0xc5a36a,
+    metalness: 0.52,
+    roughness: 0.36,
+  });
+  const ebony = new T.MeshStandardMaterial({
+    color: 0x282526,
+    roughness: 0.66,
+  });
+  const stone = new T.MeshStandardMaterial({
+    color: 0x42291d,
+    roughness: 0.86,
+  });
   const box = new T.BoxGeometry(),
     loader = new T.TextureLoader();
   function block(group, mat, x, y, z, w, h, d) {
@@ -267,6 +282,7 @@ export async function createScene(
     schedule();
   });
   window.addEventListener("museum-light", schedule);
+  document.addEventListener("visibilitychange", schedule);
   const move = (e) => {
     if (
       e.pointerType !== "mouse" ||
@@ -301,22 +317,38 @@ export async function createScene(
     const w = stage.clientWidth,
       viewHeight = Math.round(stage.clientHeight * (mobile ? 0.7 : 1));
     if (!w || !viewHeight) return;
+    const eco = document.body.classList.contains("saving");
+    if (eco !== draw.eco) {
+      draw.eco = eco;
+      width = 0;
+      if (mirror) mirror.visible = !eco && quality > 0.56;
+      renderer.shadowMap.enabled = canReflect && !eco && quality > 0.56;
+    }
     const now = performance.now(),
       elapsed = now - previousTime;
     previousTime = now;
     if (elapsed <= 35) slow = Math.max(0, slow - 0.25);
-    if (elapsed > 35 && elapsed < 240 && (slow += elapsed > 100 ? 3 : 1) >= 8 && quality > 0.56) {
+    if (
+      !eco &&
+      elapsed > 35 &&
+      elapsed < 240 &&
+      !draw.ambient &&
+      (slow += elapsed > 100 ? 3 : 1) >= 8 &&
+      quality > 0.56
+    ) {
       quality = Math.max(0.55, quality - 0.22);
       slow = 0;
       width = 0;
       if (mirror) mirror.visible = false;
       renderer.shadowMap.enabled = false;
     }
+    draw.ambient = false;
     if (width !== w || h !== viewHeight) {
       width = w;
       h = viewHeight;
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, mobile ? 1.3 : 1.6, Math.sqrt(2100000 / (w * h))) * quality,
+        Math.min(devicePixelRatio, mobile ? 1.3 : 1.6, Math.sqrt(2100000 / (w * h))) *
+          (eco ? 0.52 : quality),
       );
       renderer.setSize(w, h);
     }
@@ -324,7 +356,7 @@ export async function createScene(
       enter = smooth(progress);
     const i = Math.floor(progress),
       t = progress - i;
-    const focusDepth = mobile ? 4.6 : 5.8;
+    const focusDepth = mobile ? 4.7 : 6.15;
     const fovWidth = mix(
       mobile ? 1.21 : Math.max(1.55, aspect * 0.79),
       mobile ? Math.max(1.36, aspect * 1.38) : Math.max(1.84, aspect * 1.07),
@@ -334,7 +366,7 @@ export async function createScene(
     const offset = mobile ? 1.43 : 2.53;
     const previous = i ? side(i - 1) * offset : 0;
     const x = mix(previous, side(i) * offset, smooth(t));
-    const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.65);
+    const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.87);
     const exit = smooth(stage.exitProgress || 0);
     const z = distance - path * pitch - exit * 6.6;
     if (progress !== last) {
@@ -344,7 +376,7 @@ export async function createScene(
     const age = (now - swingStart) * 0.001;
     const sway = swing * velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
     if (age > 1.6) velocity = 0;
-    if (swing && velocity && age < 1.6 && quality > 0.56) schedule();
+    if (!eco && swing && velocity && age < 1.6 && quality > 0.56) schedule();
     const y = mix(mobile ? 2.35 : 1.46, 2.34, enter);
     last = progress;
     small = mobile;
@@ -382,25 +414,32 @@ export async function createScene(
       w,
       h,
     );
+    camera.rotation.y = mobile ? 0 : -0.035 * Math.sin(t * Math.PI) * side(i) * (1 - push);
     camera.zoom = 1 + push * 0.1;
     camera.updateProjectionMatrix();
     const a = mounts[Math.max(0, i - 1)].color,
       b = mounts[Math.min(i, mounts.length - 1)].color;
-    const daylight = document.body.dataset.light === "day";
+    const mood = document.body.dataset.season,
+      moon = mood === "zen",
+      dawn = mood === "dawn";
+    const daylight = dawn || document.body.dataset.light === "day";
+    scene.fog.color.set(moon ? 0x192943 : dawn ? 0xc58e86 : 0x100b08);
+    fill.color.set(moon ? 0x8ebdff : dawn ? 0xffd5de : 0xffeee6);
+    decor.light(mood, now, swing && !eco);
     const theme = document.body.dataset.theme;
     rim.color.copy(a).lerp(b, smooth(t));
     if (theme === "mono") rim.color.set(0xc8c8c8);
-    key.color.set(daylight ? 0xffecd3 : 0xffd6a4).lerp(rim.color, 0.28);
+    key.color.set(moon ? 0xb9dfff : daylight ? 0xffecd3 : 0xffd6a4).lerp(rim.color, 0.28);
     key.intensity =
       (daylight ? 156 : 105) * intensity * (1 + 0.16 * enter * Math.cos(t * Math.PI * 2));
     ground.material.opacity = mirror?.visible ? 0.72 - 0.045 * enter : 0.79;
-    dustGeometry.setDrawRange(0, quality > 0.75 ? 800 : 240);
+    dustGeometry.setDrawRange(0, eco ? 0 : quality > 0.75 ? 800 : 240);
     fill.intensity = daylight ? 1.6 : 1;
     rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
     rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
     rays.rotation.z = -0.24 + 0.09 * Math.sin(progress * 2);
     rays.material.uniforms.tint.value.copy(key.color);
-    rays.visible = quality > 0.56;
+    rays.visible = !eco && quality > 0.56;
     key.position.set(x, 5.8, z - 1.35);
     key.target.position.set(x, 1.7, z - focusDepth);
     mounts.forEach(({ mount, art, reflection }, j) => {
@@ -424,7 +463,21 @@ export async function createScene(
       const brightness = 1 - 0.74 * muted;
       art.material.color.setScalar(brightness);
     });
-    decor.sway(now, swing);
+    decor.sway(now, eco ? 0 : swing);
+    clearTimeout(draw.idle);
+    if (
+      !eco &&
+      swing &&
+      quality > 0.75 &&
+      !document.hidden &&
+      !stage.exitProgress &&
+      scrollY < stage.parentNode.offsetHeight - stage.clientHeight
+    )
+      draw.idle = setTimeout(() => {
+        draw.ambient = true;
+        schedule();
+      }, 100);
+
     renderer.render(scene, camera);
     // Project the outer frame, including its bevel, after the camera matrices update.
     const target = mounts[Math.max(0, Math.round(progress) - 1)].mount;
@@ -461,6 +514,7 @@ export async function createScene(
   };
   addEventListener("pagehide", (e) => {
     if (e.persisted) return;
+    clearTimeout(draw.idle);
     cancelAnimationFrame(raf);
     scene.traverse((o) => {
       o.geometry?.dispose();

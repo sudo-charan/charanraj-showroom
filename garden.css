@@ -1,0 +1,283 @@
+#home #loading {
+  background: none;
+  z-index: 8;
+  overflow: hidden;
+  opacity: 1;
+}
+#home #loading.ready {
+  visibility: hidden;
+  transition: visibility 0s 0.9s;
+}
+#home .door {
+  position: absolute;
+  inset: 0 50% 0 0;
+  border: 10px solid #321e17;
+  box-shadow: inset 0 0 55px #160603;
+  background:
+    repeating-linear-gradient(90deg, #241612 0 5px, transparent 5px 9vw),
+    repeating-linear-gradient(#241612 0 5px, transparent 5px 13vh), url(/assets/paper.svg),
+    radial-gradient(ellipse at right, #b77a4f, #392119 85%);
+  transition: transform 0.85s cubic-bezier(0.68, 0, 0.16, 1);
+}
+#home .rightDoor {
+  inset: 0 0 0 50%;
+  scale: -1 1;
+}
+#home .ready .door {
+  transform: translateX(-101%);
+}
+#home #loading .arrival {
+  top: 50%;
+  left: 50%;
+  padding: 42px;
+  background: radial-gradient(ellipse, #120a07 42%, transparent 72%);
+  transition: opacity 0.25s;
+}
+#home .ready .arrival {
+  opacity: 0;
+}
+#home .stage .rail {
+  padding: 0 6px;
+  gap: 4px;
+  align-items: center;
+}
+#home .stage .rail a {
+  width: clamp(26px, 3.8vw, 58px);
+}
+#home .rail img {
+  width: 100%;
+  height: 27px;
+  object-fit: cover;
+  opacity: 0.64;
+  transition: opacity 0.25s;
+}
+#home .stage .rail a:after {
+  position: absolute;
+  bottom: 3px;
+  width: 100%;
+  height: 2px;
+  opacity: 0;
+}
+#home .rail a:is(:hover, :focus-visible, [aria-current]) img,
+#home .stage .rail a[aria-current]:after {
+  opacity: 1;
+}
+#home .rail #mood {
+  padding: 0 6px;
+  height: 44px;
+  color: #eed7b2;
+  display: grid;
+  place-items: center;
+}
+#home #ambience {
+  width: min(380px, 92vw);
+  padding: 38px 25px;
+  background: #17110e;
+  color: #f6ebde;
+  border: 1px solid #70543f;
+}
+#ambience label,
+#ambience #cinema:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid #ffffff25;
+  font-size: 14px;
+}
+#ambience select {
+  margin-left: auto;
+  color: #f4d2a7;
+  background: #291d17;
+  padding: 8px;
+  border: 1px solid #70543f;
+}
+#ambience #cinema {
+  width: 100%;
+  color: var(--gold);
+}
+#ambience h2 {
+  margin-bottom: 22px;
+}
+#home #placard {
+  display: none;
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  #home #placard:not([hidden]) {
+    display: block;
+    position: absolute;
+    right: 7%;
+    top: 49%;
+    transform: translateY(-50%);
+    width: 32%;
+    z-index: 3;
+    background: linear-gradient(115deg, #100b08f7, #130e0ce6);
+    border-left: 2px solid #b44831;
+    padding: clamp(20px, 2.4vw, 46px);
+    box-shadow: 0 12px 64px #0004;
+    color: #fff5e4;
+    text-align: left;
+  }
+  #home #placard.west {
+    left: 7%;
+    right: auto;
+  }
+  #placard h2 {
+    font: inherit;
+    font-size: clamp(29px, 3.2vw, 65px);
+    line-height: 1.1;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+  }
+  #placard small,
+  #placard div {
+    font: 12px/1.5 monospace;
+    color: #e5be91;
+    letter-spacing: 0.05em;
+  }
+  #placard p {
+    font-size: clamp(14px, 1.1vw, 20px);
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #placard button {
+    margin-top: 15px;
+    padding: 9px 0;
+    border-bottom: 1px solid #d09365;
+    font-size: 14px;
+  }
+  #placard button:hover {
+    color: #ffb179;
+  }
+  #home .viewing #labelCard > * {
+    opacity: 0;
+  }
+}
+#home #finale h2 {
+  font-size: clamp(32px, min(4.7vw, 8vh), 100px);
+  max-width: 90vw;
+  width: 10em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+#home #pond {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 59vw;
+  height: auto;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 32%, black 49%);
+  transform: none;
+}
+#home[data-season="zen"] .stage :is(.room, .webgl, #pond) {
+  filter: brightness(1.08) hue-rotate(5deg);
+}
+#home[data-season="zen"] #finale:before,
+#home[data-season="dawn"] #finale:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #588aca;
+  mix-blend-mode: color;
+  pointer-events: none;
+}
+#home[data-season="dawn"] #finale:before {
+  background: #ff9d97;
+  opacity: 0.45;
+}
+#home[data-season="dawn"] .stage .room {
+  filter: brightness(1.5) sepia(0.3);
+}
+#home[data-season="zen"] .stage .room {
+  filter: sepia(0.7) hue-rotate(165deg);
+}
+#home.saving :is(.petals, .wash) {
+  display: none;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #home #pond {
+    width: 100%;
+    bottom: 52%;
+  }
+  #home #finale h2 {
+    font-size: clamp(24px, 4vh, 40px);
+    width: 12em;
+  }
+  #home #finale .sealEnd {
+    display: none;
+  }
+  #home .stage .rail {
+    max-width: 55vw;
+    gap: 2px;
+  }
+}
+@media (max-height: 560px) {
+  #home #finale h2 {
+    font-size: 6.6vh;
+  }
+  #home #finale .sealEnd {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home #loading.ready {
+    transition: none;
+  }
+  #home .door {
+    transition: none;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) and (min-height: 680px) {
+  #home #placard:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 61%;
+    left: 9%;
+    right: 9%;
+    align-items: start;
+    gap: 5px;
+    z-index: 3;
+  }
+  #placard :is(small, h2, p) {
+    display: none;
+  }
+  #placard div {
+    font: 11px/1.45 monospace;
+    color: #e6caa2;
+    overflow: hidden;
+    max-height: 3em;
+  }
+  #placard button {
+    font-size: 13px;
+    padding: 8px 0;
+    color: #fff5e2;
+    border-bottom: 1px solid #bd6e51;
+  }
+}
+#home #loading .arrival:before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #180b06e6 23%, transparent 68%);
+  animation: inkBloom 1s ease-out both;
+}
+@keyframes inkBloom {
+  from {
+    scale: 0.15;
+  }
+  to {
+    scale: 1.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home #loading .arrival:before {
+    animation: none;
+  }
+}

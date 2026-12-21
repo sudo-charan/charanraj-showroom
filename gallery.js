@@ -2,6 +2,7 @@ import { record } from "./metrics.js";
 import { visit } from "./visit.js";
 import { loadContent, studyPath } from "./published.js";
 import { populate } from "./profile.js";
+import { garden } from "./garden.js";
 let renderScene;
 import "./contact.js";
 import { navigation } from "./navigation.js";
@@ -35,6 +36,9 @@ const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
 );
 const count = projects.length;
+garden(stage, move);
+const card = $("#placard");
+card.querySelector("button").onclick = () => showDetail(plateIndex);
 $("#endResume").href = data.profile.resume;
 $("#signoff").textContent = "Let’s build something together.";
 $("#replay").onclick = () => {
@@ -190,7 +194,12 @@ function describe(index) {
   plateIndex = index;
   const project = projects[index];
   plate.querySelector("strong").textContent = project.name;
+  card.classList.toggle("west", index % 2 === 0);
+  card.querySelector("small").textContent = "EXHIBIT  /  " + number(index + 1);
+  card.querySelector("h2").textContent = project.name;
+  card.querySelector("div").textContent = project.tech;
   const summary = project.description.split(/(?<=[.!?])\s+/)[0];
+  card.querySelector("p").textContent = summary;
   plate.querySelector("span").textContent =
     summary.length > 88 && !portrait.matches ? project.category + " / " + project.tech : summary;
   plate.setAttribute("aria-label", "Open " + project.name);
@@ -207,7 +216,11 @@ const frames = projects.map((project, i) => {
   tick.setAttribute("aria-label", project.name);
   const name = document.createElement("span");
   name.textContent = project.name;
-  tick.append(name);
+  const thumb = new Image();
+  thumb.alt = "";
+  thumb.src = project.screenshot || project.cover;
+  thumb.decoding = "async";
+  tick.append(thumb, name);
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
@@ -309,6 +322,9 @@ function render() {
   plate.classList.toggle("opening", introFrame);
   const opacity = 1 - ease(clamp(2 * Math.abs(progress - Math.round(progress))));
   plate.style.opacity = opacity;
+  card.hidden = introFrame || ending >= 0.5 || reduced.matches;
+  card.style.opacity = opacity * (1 - ease(clamp(ending * 2)));
+  card.inert = opacity < 0.5 || ending > 0.2;
   plate.inert = opacity < 0.35 || !!ending;
   stage.classList.toggle("viewing", !introFrame && ending < 0.5);
   if (current !== active || !step) {
@@ -487,9 +503,10 @@ function reveal() {
   if (curtain.inert) return;
   curtain.inert = true;
   curtain.classList.add("ready");
-  setTimeout(() => curtain.remove(), 500);
+  setTimeout(() => curtain.remove(), 940);
 }
 async function initScene() {
+  const percentage = curtain.querySelector("#loaded");
   const meter = curtain.querySelector("progress");
   if (!supportsScene()) {
     reveal();
@@ -498,7 +515,11 @@ async function initScene() {
   const deadline = setTimeout(reveal, 4200);
   // Let visitors navigate immediately while the scene finishes in the background.
   const skip = new AbortController();
-  window.addEventListener("scroll", reveal, { once: true, passive: true, signal: skip.signal });
+  window.addEventListener("scroll", reveal, {
+    once: true,
+    passive: true,
+    signal: skip.signal,
+  });
   try {
     const renderer = await (preloadScene || fetchScene());
     if (!renderer) return;
@@ -508,6 +529,7 @@ async function initScene() {
       showDetail,
       (value) => {
         meter.value = value;
+        percentage.textContent = Math.round(value * 100) + "%";
       },
       data.gallery,
       positionPlate,

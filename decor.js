@@ -64,7 +64,44 @@ export function fittings(world, render) {
   function paint(art) {
     ctx.fillStyle = "#c5a36a";
     ctx.fillRect(0, 0, 1024, 512);
-    if (art) ctx.drawImage(art, 0, 0, 1024, 512);
+    if (art) {
+      ctx.drawImage(art, 0, 0, 1024, 512);
+      ctx.save();
+      ctx.lineCap = "round";
+      let seed = 23;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      function branch(x, y, l, a, n) {
+        const X = x + l * Math.cos(a),
+          Y = y + l * Math.sin(a);
+        ctx.strokeStyle = "#241513";
+        ctx.lineWidth = n * n * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo((x + X) / 2, y - 10, X, Y);
+        ctx.stroke();
+        if (n > 1)
+          for (const sign of [-1, 1])
+            branch(X, Y, l * (0.56 + random() * 0.26), a + sign * random() * 0.84, n - 1);
+        else
+          for (let i = 0; i < 13; i++) {
+            ctx.fillStyle = ["#e89991", "#ffdacc", "#b9545e", "#f4c2ba"][i % 4];
+            ctx.beginPath();
+            ctx.ellipse(
+              X + random() * 44 - 22,
+              Y + random() * 30 - 15,
+              2 + random() * 4,
+              3,
+              random() * 3,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          }
+      }
+      branch(-20, 215, 152, -0.36, 6);
+      branch(1040, 176, 100, 3.6, 5);
+      ctx.restore();
+    }
     ctx.fillStyle = "#26130e";
     for (let x = 0; x <= 1024; x += 64) ctx.fillRect(x - 2, 0, x % 256 ? 4 : 10, 512);
     for (let y = 0; y <= 512; y += 64) ctx.fillRect(0, y - 2, 1024, y % 256 ? 3 : 7);
@@ -77,7 +114,11 @@ export function fittings(world, render) {
     render();
   };
   painting.src = "/assets/torii.webp";
-  const panel = new T.MeshBasicMaterial({ map, color: 0x907c68, side: T.DoubleSide });
+  const panel = new T.MeshBasicMaterial({
+    map,
+    color: 0x907c68,
+    side: T.DoubleSide,
+  });
   const sheet = new T.PlaneGeometry();
   function screen(parent, x, y, z, w, h, angle = 0) {
     const o = new T.Mesh(sheet, panel);
@@ -93,5 +134,11 @@ export function fittings(world, render) {
         (lamp.rotation.z = still.matches ? 0 : amount * 0.045 * Math.sin(time * 0.0019 + i * 1.7)),
     );
   }
-  return { lantern, screen, sway };
+  function light(mood, time, motion) {
+    panel.color.set(mood === "zen" ? 0x92baff : mood === "dawn" ? 0xffe1dd : 0x907c68);
+    lampMat.color.setScalar(
+      motion ? 0.95 + 0.04 * Math.sin(time * 0.003) + 0.01 * Math.sin(time * 0.015) : 1,
+    );
+  }
+  return { lantern, screen, sway, light };
 }

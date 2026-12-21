@@ -1,28 +1,18 @@
+// Staggered walnut boards with grain that runs along the gallery.
 export function pixels() {
   const data = new Uint8ClampedArray(512 * 512 * 4);
-  for (let y = 0; y < 512; y++)
-    for (let x = 0; x < 512; x++) {
-      const u = (x / 512) * Math.PI * 2,
-        v = (y / 512) * Math.PI * 2;
-      const waves = Math.sin(
-        4 * u +
-          2 * v +
-          1.6 * Math.sin(3 * v + u) +
-          0.32 * Math.cos(11 * u + v) +
-          0.13 * Math.sin(35 * v + 20 * u) +
-          0.045 * Math.sin(89 * u + 58 * v),
-      );
-      const light = x < 256 === y < 256;
-      const base = light ? 64 : 39;
-      const lum =
-        x % 256 < 2 || y % 256 < 2
-          ? 24
-          : base +
-            (light ? -1 : 1) * 24 * Math.exp(-Math.abs(waves) * 14) +
-            6 * waves +
-            Math.random() * 6;
-      const i = 4 * (x + y * 512);
-      data.set([lum, lum * 0.95, lum * 0.91, 255], i);
+  for (let x = 0; x < 512; x++) {
+    const board = x >> 6;
+    for (let y = 0; y < 512; y++) {
+      const v = (y * Math.PI) / 256,
+        u = x + 0.94 * Math.sin(v * 2 + board) + 0.38 * Math.sin(5 * v + x * 0.08);
+      const grain = Math.sin(u * 1.7 + Math.sin(u * 0.35) * 3) + 0.45 * Math.sin(4 * u + v);
+      const edge = x % 64 === 0 || (y + board * 173) % 512 === 0;
+      const lum = edge
+        ? 23
+        : 73 + 9 * Math.sin(board * 9) + 6 * grain + 4 * Math.sin(u * 0.2) + Math.random() * 6;
+      data.set([lum, lum * 0.685, lum * 0.48, 255], 4 * (x + 512 * y));
     }
+  }
   return data;
 }

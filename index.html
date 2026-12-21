@@ -48,6 +48,7 @@
     <script src="/gallery.js" type="module"></script>
     <link rel="stylesheet" href="/features.css" />
     <link rel="stylesheet" href="/ink.css" />
+    <link rel="stylesheet" href="/garden.css" />
   </head>
   <body id="home">
     <div id="pointer" aria-hidden="true"></div>
@@ -105,9 +106,11 @@
           <div class="grain"></div>
           <div class="shadow"></div>
           <div id="loading" role="status">
+            <div class="door"></div>
+            <div class="door rightDoor"></div>
             <div class="arrival">
               <span class="mark" aria-hidden="true">CR</span>
-              <span>Preparing gallery</span>
+              <span>Preparing gallery · <b id="loaded">0%</b></span>
               <progress max="1" aria-label="Gallery loading"></progress>
             </div>
           </div>
@@ -127,10 +130,30 @@
           <button id="labelCard" type="button" data-cursor="Open" hidden>
             <strong></strong><span></span>
           </button>
+          <article id="placard" hidden>
+            <small></small>
+            <h2></h2>
+            <p></p>
+            <div></div>
+            <button type="button">
+              View case study
+              <svg
+                aria-hidden="true"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path d="M1 11 11 1M2 1h9v9" />
+              </svg>
+            </button>
+          </article>
           <section id="finale" hidden aria-label="End of gallery">
-            <span class="sealEnd" aria-hidden="true">CR</span>
+            <canvas id="pond" width="720" height="210" aria-hidden="true"></canvas
+            ><span class="sealEnd" aria-hidden="true">CR</span>
             <small>END OF COLLECTION</small>
-            <h2>Thank you for visiting.</h2>
+            <h2>Every great project starts with a conversation.</h2>
             <p id="signoff"></p>
             <div>
               <a href="#contact">Get in touch</a
@@ -156,7 +179,27 @@
           </div>
           <button id="sound" aria-pressed="false">Sound off</button>
           <a id="skipHall" hidden href="#work">All projects ↓</a>
-          <nav class="rail" aria-label="Jump to a project"></nav>
+          <nav class="rail" aria-label="Jump to a project">
+            <button
+              id="mood"
+              aria-haspopup="dialog"
+              aria-label="Gallery settings"
+              title="Gallery settings"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path d="M2 7h6m4 0h10M2 17h11m4 0h5" />
+                <circle cx="10" cy="7" r="2" />
+                <circle cx="15" cy="17" r="2" />
+              </svg>
+            </button>
+          </nav>
           <button class="explore" type="button">
             Scroll to explore
             <svg
@@ -429,6 +472,21 @@
       <a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line"
         >Recipe finder in PHP</a
       >
+    </dialog>
+    <dialog id="ambience" class="tool" aria-labelledby="moodTitle">
+      <form method="dialog">
+        <button class="close" aria-label="Close settings">×</button>
+      </form>
+      <h2 id="moodTitle">Gallery settings</h2>
+      <label
+        >Atmosphere<select id="season">
+          <option value="night">Imperial Night</option>
+          <option value="dawn">Sakura Dawn</option>
+          <option value="zen">Moonlit Zen</option>
+        </select></label
+      >
+      <label><input type="checkbox" id="eco" /> Battery saver</label>
+      <button id="cinema">Enter fullscreen</button>
     </dialog>
   </body>
 </html>
