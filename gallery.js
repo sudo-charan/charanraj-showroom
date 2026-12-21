@@ -1,5 +1,5 @@
 import { record } from "./metrics.js";
-import { visit, steps } from "./visit.js";
+import { visit } from "./visit.js";
 import { loadContent, studyPath } from "./published.js";
 import { populate } from "./profile.js";
 let renderScene;
@@ -36,7 +36,7 @@ const portrait = matchMedia(
 );
 const count = projects.length;
 $("#endResume").href = data.profile.resume;
-$("#signoff").textContent = data.profile.name + " · " + data.profile.availability;
+$("#signoff").textContent = "Let’s build something together.";
 $("#replay").onclick = () => {
   if (!reduced.matches) stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 950 });
 };
@@ -78,6 +78,7 @@ function showDetail(index) {
   selected = (index + count) % count;
   const project = projects[selected];
   record("project-" + project.id);
+  window.dispatchEvent(new Event("paper-open"));
   $("#detailArt").replaceChildren(artwork(project));
   $("#projectState").textContent = project.category + " / " + project.status;
   $("#problem").textContent = project.problem;
@@ -542,37 +543,7 @@ else {
     { once: true },
   );
 }
-// Opt-in ambient chord. Pause it whenever the page is in the background.
-let audio, gain;
-const sound = $("#sound");
-if (!window.AudioContext) sound.hidden = true;
-function volume() {
-  if (!gain) return;
-  const audible = sound.getAttribute("aria-pressed") === "true" && !document.hidden;
-  gain.gain.setTargetAtTime(audible ? 0.019 : 0, audio.currentTime, 0.22);
-}
-sound.onclick = () => {
-  if (!audio) {
-    audio = new AudioContext();
-    gain = audio.createGain();
-    gain.gain.value = 0;
-    gain.connect(audio.destination);
-    steps(audio, gain);
-    for (const frequency of [110, 164.81, 220.3, 277.18]) {
-      const note = audio.createOscillator();
-      note.frequency.value = frequency;
-      note.connect(gain);
-      note.start();
-    }
-  }
-  audio.resume();
-  const on = sound.getAttribute("aria-pressed") !== "true";
-  sound.setAttribute("aria-pressed", String(on));
-  sound.textContent = on ? "Sound on" : "Sound off";
-  volume();
-};
-document.addEventListener("visibilitychange", volume);
-
+import "./atmosphere.js";
 // Vertical touch movement stays native. Horizontal swipes move one gallery stop.
 let startTouch;
 stage.addEventListener(

@@ -107,6 +107,7 @@ const assets = (await readdir("dist/assets")).filter(
 const files = [
   "/",
   "/recruiter/",
+  "/mark.svg", "/assets/paper.svg", "/assets/waves.svg",
   ...edition.projects.map((p) => "/projects/" + p.id + "/"),
   ...assets.map((f) => "/assets/" + f),
 ];

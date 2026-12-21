@@ -1,3 +1,4 @@
+import "./atmosphere.js";
 import "./metrics.js";
 import { loadContent, studyPath } from "./published.js";
 const $ = (s) => document.querySelector(s);

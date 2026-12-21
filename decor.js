@@ -1,46 +1,97 @@
 import * as T from "three";
-function batch(parent, shape, material, items) {
-  const group = new T.InstancedMesh(shape, material, items.length),
-    o = new T.Object3D();
-  items.forEach(([x, y, z, w, h, d, a = 0, b = 0, c = 0], i) => {
-    o.position.set(x, y, z);
-    o.scale.set(w, h, d);
-    o.rotation.set(a, b, c);
-    o.updateMatrix();
-    group.setMatrixAt(i, o.matrix);
-  });
-  parent.add(group);
-}
-export function fixtures(scene, brass, stone, count) {
-  const rings = [],
-    crystals = [],
-    posts = [],
-    sculptures = [];
-  for (let i = 0; i < count; i++) {
-    const z = 3 - i * 8;
-    for (let j = 0; j < 2; j++) {
-      const radius = 0.84 - j * 0.34,
-        height = 4.55 + j * 0.4;
-      rings.push([0, height, z, radius, radius, radius, Math.PI / 2]);
-      for (let k = 0; k < 12; k++) {
-        const a = (k * Math.PI) / 6,
-          x = radius * Math.cos(a),
-          d = z + radius * Math.sin(a);
-        posts.push([x, height + 0.12, d, 0.036, 0.25, 0.036]);
-        crystals.push(
-          [x, height + 0.31, d, 0.048, 0.105, 0.048],
-          [x, height - 0.13, d, 0.035, 0.125, 0.035],
-        );
-      }
-    }
-    posts.push([0, 5.75, z, 0.04, 2.7, 0.04]);
-    for (const x of [-4.65, 4.65]) {
-      posts.push([x, 0.65, z, 0.48, 1.3, 0.48], [x, 1.34, z, 0.6, 0.12, 0.6]);
-      sculptures.push([x, 2, z, 0.44, 0.56, 0.44, 0.25, i * 0.4, 0.4]);
-    }
+
+// A common paper screen and turned lantern design for both museum spaces.
+export function fittings(world, render) {
+  const silk = document.createElement("canvas");
+  silk.width = 128;
+  silk.height = 256;
+  const c = silk.getContext("2d");
+  const g = c.createLinearGradient(0, 0, 0, 256);
+  for (const [n, col] of [
+    [0, "#56120b"],
+    [0.13, "#d4431e"],
+    [0.47, "#ffbf64"],
+    [0.8, "#ec5826"],
+    [1, "#66160b"],
+  ])
+    g.addColorStop(n, col);
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 256);
+  c.fillStyle = "#3d120b99";
+  for (let y = 0; y < 256; y += 11) c.fillRect(0, y, 128, 2);
+  for (let x = 0; x < 128; x += 32) c.fillRect(x, 0, 1, 256);
+  const tex = new T.CanvasTexture(silk);
+  tex.colorSpace = T.SRGBColorSpace;
+  const lampMat = new T.MeshBasicMaterial({ map: tex });
+  const shade = new T.LatheGeometry(
+    [
+      [0.15, 0],
+      [0.24, 0.07],
+      [0.28, 0.18],
+      [0.29, 0.37],
+      [0.28, 0.56],
+      [0.24, 0.67],
+      [0.15, 0.74],
+    ].map((a) => new T.Vector2(...a)),
+    16,
+  );
+  const trim = new T.MeshStandardMaterial({ color: 0x24140d, metalness: 0.35 });
+  const cap = new T.CylinderGeometry(0.17, 0.17, 0.08, 16),
+    cord = new T.CylinderGeometry(0.012, 0.012, 1, 5);
+  const lamps = [];
+  function lantern(x, y, z, drop = 1.2) {
+    const pivot = new T.Group();
+    pivot.position.set(x, y + drop, z);
+    world.add(pivot);
+    const part = (geo, m, h) => {
+      const o = new T.Mesh(geo, m);
+      o.position.y = h;
+      pivot.add(o);
+      return o;
+    };
+    part(shade, lampMat, -drop - 0.37);
+    part(cap, trim, -drop - 0.37);
+    part(cap, trim, -drop + 0.37);
+    part(cord, trim, -drop / 2).scale.y = drop;
+    lamps.push(pivot);
   }
-  batch(scene, new T.TorusGeometry(1, 0.037, 6, 36), brass, rings);
-  batch(scene, new T.OctahedronGeometry(), new T.MeshBasicMaterial({ color: 0xffdea6 }), crystals);
-  batch(scene, new T.CylinderGeometry(1, 1, 1, 10), stone, posts);
-  batch(scene, new T.TorusKnotGeometry(0.72, 0.15, 56, 6), brass, sculptures);
+  const paper = document.createElement("canvas");
+  paper.width = 1024;
+  paper.height = 512;
+  const ctx = paper.getContext("2d");
+  const map = new T.CanvasTexture(paper);
+  map.colorSpace = T.SRGBColorSpace;
+  function paint(art) {
+    ctx.fillStyle = "#c5a36a";
+    ctx.fillRect(0, 0, 1024, 512);
+    if (art) ctx.drawImage(art, 0, 0, 1024, 512);
+    ctx.fillStyle = "#26130e";
+    for (let x = 0; x <= 1024; x += 64) ctx.fillRect(x - 2, 0, x % 256 ? 4 : 10, 512);
+    for (let y = 0; y <= 512; y += 64) ctx.fillRect(0, y - 2, 1024, y % 256 ? 3 : 7);
+    map.needsUpdate = true;
+  }
+  paint();
+  const painting = new Image();
+  painting.onload = () => {
+    paint(painting);
+    render();
+  };
+  painting.src = "/assets/torii.webp";
+  const panel = new T.MeshBasicMaterial({ map, color: 0x907c68, side: T.DoubleSide });
+  const sheet = new T.PlaneGeometry();
+  function screen(parent, x, y, z, w, h, angle = 0) {
+    const o = new T.Mesh(sheet, panel);
+    o.position.set(x, y, z);
+    o.scale.set(w, h, 1);
+    o.rotation.y = angle;
+    parent.add(o);
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  function sway(time, amount = 1) {
+    lamps.forEach(
+      (lamp, i) =>
+        (lamp.rotation.z = still.matches ? 0 : amount * 0.045 * Math.sin(time * 0.0019 + i * 1.7)),
+    );
+  }
+  return { lantern, screen, sway };
 }

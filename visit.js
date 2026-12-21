@@ -61,36 +61,3 @@ export function visit(projects, jump) {
       open();
   });
 }
-export function steps(audio, gain) {
-  let last = scrollY,
-    t = 0,
-    side = 1;
-  const buf = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.15), audio.sampleRate);
-  const wave = buf.getChannelData(0);
-  for (let i = 0; i < wave.length; i++)
-    wave[i] = (Math.random() - 0.5) * Math.exp((-6 * i) / wave.length);
-  addEventListener(
-    "scroll",
-    () => {
-      if (
-        document.hidden ||
-        $("#sound").getAttribute("aria-pressed") !== "true" ||
-        scrollY > $(".hall").offsetHeight - innerHeight ||
-        Math.abs(scrollY - last) < 120 ||
-        audio.currentTime - t < 0.31
-      )
-        return;
-      last = scrollY;
-      t = audio.currentTime;
-      const click = audio.createBufferSource(),
-        filter = audio.createBiquadFilter(),
-        pan = audio.createStereoPanner();
-      click.buffer = buf;
-      filter.frequency.value = 310;
-      pan.pan.value = (side *= -1) * 0.42;
-      click.connect(filter).connect(pan).connect(gain);
-      click.start();
-    },
-    { passive: true },
-  );
-}

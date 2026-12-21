@@ -13,7 +13,7 @@ export function pixels() {
           0.045 * Math.sin(89 * u + 58 * v),
       );
       const light = x < 256 === y < 256;
-      const base = light ? 129 : 32;
+      const base = light ? 64 : 39;
       const lum =
         x % 256 < 2 || y % 256 < 2
           ? 24

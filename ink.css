@@ -1,0 +1,427 @@
+#home,
+#walk {
+  --paper: #e8e0d0;
+  --gold: #c5a36a;
+  --red: #bc3024;
+  --wood: #281b16;
+  --pink: #d6a3ad;
+  background-color: #080808;
+  color: var(--paper);
+}
+#home #mast .mark,
+#walk #back .mark,
+#loading .mark,
+#home #finale .sealEnd {
+  display: inline-block;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  background: url(/mark.svg) center/contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  rotate: -4deg;
+  animation: none;
+}
+#walk #back .mark {
+  width: 36px;
+  height: 36px;
+}
+#loading .mark,
+#home #finale .sealEnd {
+  width: 66px;
+  height: 66px;
+}
+#home .intro {
+  isolation: isolate;
+}
+#home .intro:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -21%;
+  left: -5%;
+  width: clamp(100px, 13vw, 265px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(at 70% 12%, #d34330, #a12218 56%, #541610);
+  mask-image: linear-gradient(#000 15%, #000b 60%, transparent 99%);
+}
+#home .intro h1 {
+  text-shadow: 0 3px 12px #0d050599;
+}
+#home .heroActions .line,
+#primary a,
+#finale nav a,
+#home .section .line {
+  position: relative;
+  isolation: isolate;
+}
+#home :is(.heroActions .line, #primary a, #finale nav a, .section .line):after {
+  content: "";
+  position: absolute;
+  inset: 52% -6px auto;
+  height: 0.66em;
+  background: #bc3024cc;
+  z-index: -1;
+  clip-path: polygon(
+    0 27%,
+    3% 12%,
+    68% 0,
+    100% 19%,
+    92% 34%,
+    100% 45%,
+    97% 75%,
+    77% 82%,
+    95% 88%,
+    10% 100%,
+    0 82%,
+    6% 56%
+  );
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.34s;
+}
+#home
+  :is(.heroActions .line, #primary a, #finale nav a, .section .line):is(
+    :hover,
+    :focus-visible
+  ):after {
+  transform: scaleX(1);
+}
+#home #pointer {
+  width: 15px;
+  height: 15px;
+  font-size: 0;
+  background: #da4434;
+  box-shadow:
+    0 0 0 4px #bc302438,
+    0 0 17px #e94132;
+}
+#home #labelCard strong {
+  color: var(--paper);
+  background: var(--wood);
+  border-left: 4px solid var(--red);
+}
+#home #labelCard:is(:hover, :focus-visible) strong {
+  background: var(--red);
+  color: white;
+}
+#home #labelCard:before,
+#home #labelCard:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: clamp(3px, 0.36vw, 7px);
+  left: 0;
+  top: 0;
+  background: url(/assets/waves.svg) left bottom/24px 12px;
+  opacity: 0.87;
+  pointer-events: none;
+}
+#home #labelCard:after {
+  top: auto;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+#home .sectionHead {
+  border-bottom: 1px solid #c5a36a80;
+  padding-bottom: 26px;
+}
+#home #about,
+#home #contact {
+  border-top: 1px solid #c5a36a59;
+}
+#home #collection .tile .art {
+  border: 3px solid var(--wood);
+  outline: 1px solid #aa8a5599;
+  outline-offset: -3px;
+}
+#home .rail [aria-current]:after,
+#walk #stops button[aria-current]:after {
+  background: #e85b45;
+}
+#home #loading,
+#walk #loading {
+  background: radial-gradient(ellipse at 74% 43%, #301916, #080808 55%);
+}
+#home #loading .mark,
+#walk #loading .mark {
+  animation: seal 1.05s ease-out both;
+}
+@keyframes seal {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0);
+  }
+  44% {
+    clip-path: polygon(0 0, 100% 0, 100% 25%, 45% 39%, 0 54%);
+  }
+  70% {
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 45% 62%, 0 84%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 100%, 0 100%);
+  }
+}
+#home .stage .room .print {
+  inset: 0;
+  background:
+    linear-gradient(#08060480, #080604a8),
+    url(/assets/torii.webp) 65% center/cover;
+}
+#home .stage .room .print:before,
+#home .stage .room .print:after {
+  display: none;
+}
+#home .stage.immersive .room .print {
+  background: #090706;
+}
+#home #finale:not([hidden]) {
+  background:
+    linear-gradient(90deg, #080808fa 2%, #080808eb 24%, #100907c9 43%, #0000 69%),
+    linear-gradient(0deg, #08080870, transparent 55%),
+    url(/assets/torii.webp) 74% center/cover;
+  justify-items: start;
+  justify-content: start;
+  text-align: left;
+  padding: 5vh 0 0 6vw;
+}
+#home #finale h2 {
+  font-size: clamp(44px, 5.7vw, 120px);
+  width: 8.7em;
+  line-height: 0.99;
+}
+#home #finale p {
+  max-width: 39vw;
+  color: #f7eee1;
+}
+#home #finale div a:first-child {
+  background: #ac291e;
+  color: white;
+  border-radius: 3px;
+}
+#home #finale nav {
+  border-top: 1px solid #c5a36a99;
+}
+#home #finale nav a:hover {
+  color: white;
+}
+#home #finale div a:first-child:hover {
+  background: #cf412f;
+}
+#home .stage:before,
+#walk:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: url(/assets/paper.svg);
+  opacity: 0.048;
+  mix-blend-mode: screen;
+}
+#home .stage:before {
+  position: absolute;
+}
+.petals,
+.wash {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wash {
+  background: radial-gradient(ellipse at 14% 78%, #080808 38%, #251511 75%, #0000);
+  opacity: 0;
+}
+.petals i {
+  position: absolute;
+  top: -4%;
+  width: 8px;
+  height: 13px;
+  background: linear-gradient(115deg, #fff4df, var(--pink) 65%, #ae4e58);
+  border-radius: 93% 8% 76% 28%;
+  opacity: 0.62;
+  animation: drift linear infinite;
+}
+.petals i:nth-child(3n) {
+  width: 5px;
+  height: 8px;
+  opacity: 0.45;
+}
+.petals i:nth-child(4n) {
+  filter: blur(1px);
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) rotate(32deg);
+  }
+  28% {
+    transform: translate(4vw, 30vh) rotate(123deg) rotateY(134deg);
+  }
+  60% {
+    transform: translate(-3vw, 66vh) rotate(230deg) rotateY(291deg);
+  }
+  100% {
+    transform: translate(var(--drift), 110vh) rotate(480deg) rotateY(495deg);
+  }
+}
+#walk #sound {
+  position: static;
+  inset: auto;
+  transform: none;
+  border: 0;
+  padding: 0 5px;
+  font-size: 12px;
+  min-height: 40px;
+}
+#walk #rooms [aria-pressed="true"] {
+  background: #91251ce0;
+  color: #fff1de;
+}
+#walk #inspectWork {
+  background: #b73123;
+  color: white;
+}
+#walk #inspectWork:hover {
+  background: #d34030;
+}
+#walk #info {
+  padding-left: 16px;
+  border-left: 2px solid var(--red);
+}
+#walk #space {
+  background:
+    linear-gradient(#08060480, #080604c8),
+    url(/assets/torii.webp) 74% center/cover;
+}
+#home #loading .mark,
+#walk #loading .mark {
+  filter: drop-shadow(0 0 21px #bc302444);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home .intro:before {
+    animation: sunrise 1.4s ease-out both;
+  }
+  @keyframes sunrise {
+    from {
+      transform: translateY(28%);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 0.9;
+    }
+  }
+  #home #project[open] {
+    animation: inkOpen 0.53s ease-out;
+  }
+  @keyframes inkOpen {
+    from {
+      clip-path: circle(2% at 45% 42%);
+    }
+    to {
+      clip-path: circle(95% at 45% 42%);
+    }
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-new(root) {
+    animation: inkOpen 0.58s ease-out;
+  }
+}
+@media (max-width: 850px) {
+  #home #mast .mark {
+    width: 32px;
+    height: 32px;
+  }
+  #walk .tools {
+    gap: 7px;
+  }
+  #walk #fx {
+    padding: 0 10px;
+  }
+  #home #finale:not([hidden]) {
+    background:
+      linear-gradient(transparent, #08070618 20%, #080706e8 48%, #080706 74%),
+      url(/assets/torii.webp) 77% top/auto 50% no-repeat,
+      #080706;
+    align-content: end;
+    justify-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 0 5vw 7vh;
+  }
+  #home #finale h2 {
+    font-size: clamp(36px, 9.3vw, 54px);
+  }
+  #home #finale p {
+    max-width: 90vw;
+    margin-bottom: 1em;
+  }
+  #home #finale nav {
+    margin-top: 1em;
+  }
+  #home #finale .sealEnd {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 9px;
+  }
+  #home .intro:before {
+    top: -12%;
+    width: 28vw;
+  }
+}
+@media (max-width: 385px) {
+  #walk #back span + span {
+    display: none;
+  }
+  #walk #info {
+    padding-left: 9px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #walk .tools {
+    gap: 4px;
+  }
+  #walk #sound {
+    font-size: 10px;
+  }
+  #home #finale:not([hidden]) {
+    padding: 50px 4vw 0;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    background:
+      linear-gradient(#080808a6, #080808db),
+      url(/assets/torii.webp) 74% center/cover;
+  }
+  #home #finale h2 {
+    width: auto;
+    font-size: 32px;
+  }
+  #home #finale p {
+    max-width: 84vw;
+    margin-bottom: 4px;
+  }
+  #home #finale nav {
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petals,
+  .wash {
+    display: none;
+  }
+  #home #loading .mark,
+  #walk #loading .mark {
+    animation: none;
+  }
+  #home * {
+    transition: none !important;
+  }
+}

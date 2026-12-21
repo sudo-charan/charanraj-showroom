@@ -1,5 +1,5 @@
 import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { fittings } from "./decor.js";
 import { surface, mirrorFloor } from "./museum.js";
 const $ = (s) => document.querySelector(s);
 export async function create(groups, select) {
@@ -55,7 +55,10 @@ export async function create(groups, select) {
   const ground = mesh(world, new T.PlaneGeometry(18, 18), floor, 0, 0, 0);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
-  const wall = block(world, stone, 0, 8, 0, 17, 0.3, 17);
+  const decor = fittings(world, () => {
+    if (initialized) render();
+  });
+  block(world, stone, 0, 8, 0, 17, 0.3, 17);
   for (let n = 0; n < 4; n++) {
     const side = new T.Group();
     world.add(side);
@@ -68,8 +71,10 @@ export async function create(groups, select) {
       block(side, wood, i, 3.2, -7.68, 0.14, 6.4, 0.25).castShadow = true;
       block(side, brass, i, 3.2, -7.54, 0.032, 6.4, 0.025);
     }
-    for (const x of [-6, -2, 2, 6])
-      mesh(side, new T.TorusGeometry(1.94, 0.075, 6, 28, Math.PI), brass, x, 5.5, -7.56);
+    for (const x of [-5, 5]) decor.screen(side, x, 3.29, -7.49, 5.7, 3.83);
+    for (const sign of [-1, 1]) decor.lantern(sign * 3.55, 3.94, -6.15, 3.96);
+    block(side, wood, 0, 5.65, -7.46, 16, 0.46, 0.45);
+    for (let i = -7; i <= 7; i += 2) block(side, wood, i, 7.57, -4, 0.26, 0.34, 8);
   }
   const glow = new T.HemisphereLight(0xffedcd, 0xcfa186, 1.1);
   world.add(glow);
@@ -127,6 +132,7 @@ export async function create(groups, select) {
   }
   function render() {
     if (disposed || document.hidden) return;
+    decor.sway(performance.now());
     eye.rotation.set(pitch, yaw, 0, "YXZ");
     eye.updateMatrixWorld();
     if (composer) composer.render();
@@ -157,7 +163,7 @@ export async function create(groups, select) {
     const animate = active >= 0 && !reduced.matches;
     if (active !== r) {
       active = r;
-      panel.color.set([0x451c19, 0x143336, 0x362848][r]);
+      panel.color.set([0x381612, 0x192926, 0x352415][r]);
       exhibits.children.forEach((a) => a.children[2].geometry.dispose());
       exhibits.clear();
       const list = groups[r][1],
@@ -221,21 +227,6 @@ export async function create(groups, select) {
       b.children[1].material = j === i ? brass : stone;
     render();
   }
-  new GLTFLoader().load(
-    "/assets/rose.glb",
-    (g) => {
-      if (disposed) return;
-      for (let n = 0; n < 4; n++) {
-        const obj = g.scene.clone();
-        obj.rotation.y = (n * Math.PI) / 2;
-        obj.position.set(-Math.sin(obj.rotation.y) * 7.42, 5.74, -Math.cos(obj.rotation.y) * 7.42);
-        world.add(obj);
-      }
-      render();
-    },
-    undefined,
-    () => {},
-  );
   function tick(now) {
     raf = 0;
     if (disposed || document.hidden) return;
@@ -265,6 +256,7 @@ export async function create(groups, select) {
       .normalize()
       .applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
     eye.position.addScaledVector(dir, dt * 3.1).clampLength(0, 20);
+    if (dir.lengthSq()) window.dispatchEvent(new Event("museum-step"));
     const l = Math.hypot(eye.position.x, eye.position.z);
     if (l > 4.5) {
       eye.position.x *= 4.5 / l;

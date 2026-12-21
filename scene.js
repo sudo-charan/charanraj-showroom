@@ -1,4 +1,4 @@
-import { fixtures } from "./decor.js";
+import { fittings } from "./decor.js";
 import { architecture, surface, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
@@ -27,16 +27,16 @@ export async function createScene(
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(50, 1, 0.1, 58);
-  scene.fog = new T.FogExp2(0x060509, 0.027);
+  scene.fog = new T.FogExp2(0x100b08, 0.027);
   scene.add(new T.HemisphereLight(0xffeddb, 0x74665b, 1.15));
   const key = new T.SpotLight(0xffdfb1, 98, 21, 0.68, 0.8);
   scene.add(key, key.target);
   const fill = new T.DirectionalLight(0xffeee6, 1.2);
   fill.position.set(-2, 5, 4);
   scene.add(fill);
-  const metal = new T.MeshStandardMaterial({ color: 0xab9d88, metalness: 0.52, roughness: 0.36 });
+  const metal = new T.MeshStandardMaterial({ color: 0xc5a36a, metalness: 0.52, roughness: 0.36 });
   const ebony = new T.MeshStandardMaterial({ color: 0x282526, roughness: 0.66 });
-  const stone = new T.MeshStandardMaterial({ color: 0x3d3834, roughness: 0.86 });
+  const stone = new T.MeshStandardMaterial({ color: 0x42291d, roughness: 0.86 });
   const box = new T.BoxGeometry(),
     loader = new T.TextureLoader();
   function block(group, mat, x, y, z, w, h, d) {
@@ -46,6 +46,7 @@ export async function createScene(
     group.add(mesh);
   }
 
+  let raf;
   const intensity = { soft: 0.72, bright: 1.28 }[settings.light] || 1;
   const swing = { gentle: 0.48, still: 0 }[settings.motion] ?? 1;
   const canReflect =
@@ -54,8 +55,10 @@ export async function createScene(
     (navigator.hardwareConcurrency || 4) >= 4;
   const length = Math.max(96, projects.length * pitch + 40),
     center = 18 - length / 2;
-  architecture(scene, stone, metal, pitch, projects.length);
-  if (canReflect) fixtures(scene, metal, stone, projects.length);
+  const decor = fittings(scene, () => {
+    if (stage.classList.contains("immersive")) schedule();
+  });
+  architecture(scene, stone, metal, pitch, projects.length, decor);
   const marble = await surface(renderer, length);
   const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
   const rays = beam(scene);
@@ -242,8 +245,7 @@ export async function createScene(
     currentX = 0,
     currentY = 0,
     last = 0,
-    small = false,
-    raf;
+    small = false;
   let zoom,
     slow = 0,
     quality = canReflect ? 1 : 0.78,
@@ -422,6 +424,7 @@ export async function createScene(
       const brightness = 1 - 0.74 * muted;
       art.material.color.setScalar(brightness);
     });
+    decor.sway(now, swing);
     renderer.render(scene, camera);
     // Project the outer frame, including its bevel, after the camera matrices update.
     const target = mounts[Math.max(0, Math.round(progress) - 1)].mount;
