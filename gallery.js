@@ -328,8 +328,8 @@ function render() {
   plate.style.opacity = opacity;
   card.hidden = introFrame || ending >= 0.5 || reduced.matches;
   card.style.opacity = opacity * (1 - ease(clamp(ending * 2)));
-  card.inert = opacity < 0.5 || ending > 0.2;
-  plate.inert = opacity < 0.35 || !!ending;
+  card.inert = !!travelling || opacity < 0.5 || ending > 0.2;
+  plate.inert = !!travelling || opacity < 0.35 || !!ending;
   stage.classList.toggle("viewing", !introFrame && ending < 0.5);
   if (current !== active || !step) {
     active = current;
@@ -435,6 +435,7 @@ function travel(target) {
     const t = clamp((now - began) / duration);
     scrollTo({ top: Math.round(start + distance * ease(t)), behavior: "instant" });
     travelling = t < 1 ? requestAnimationFrame(advance) : 0;
+    if (!travelling) render();
     if (!travelling && queuedStep) {
       const next = queuedStep;
       queuedStep = 0;
@@ -442,6 +443,7 @@ function travel(target) {
     }
   }
   travelling = requestAnimationFrame(advance);
+  plate.inert = card.inert = true;
 }
 function move(delta) {
   if (!step || travelling) return;
