@@ -19,20 +19,26 @@ function settings() {
   function apply() {
     const hour = new Date().getHours();
     const light = $("#light").value;
-    document.body.dataset.light = light === "auto" ? (hour >= 7 && hour < 18 ? "day" : "night") : light;
+    document.body.dataset.light =
+      light === "auto" ? (hour >= 7 && hour < 18 ? "day" : "night") : light;
     document.body.dataset.theme = $("#theme").value;
     window.dispatchEvent(new Event("museum-light"));
   }
   for (const key of ["theme", "light"]) {
     const select = $("#" + key);
     try {
-      const value = localStorage.getItem("gallery-" + key);
+      const value = localStorage.getItem(
+        (document.body.id === "portfolio" ? "portfolio-" : "gallery-") + key,
+      );
       if ([...select.options].some((o) => o.value === value)) select.value = value;
     } catch {}
     select.onchange = () => {
       apply();
       try {
-        localStorage.setItem("gallery-" + key, select.value);
+        localStorage.setItem(
+          (document.body.id === "portfolio" ? "portfolio-" : "gallery-") + key,
+          select.value,
+        );
       } catch {}
     };
   }
@@ -146,7 +152,9 @@ function compare(projects) {
       );
       return technologies;
     });
-    const shared = stacks[0].filter((t) => stacks[1].some((v) => v.toLowerCase() === t.toLowerCase()));
+    const shared = stacks[0].filter((t) =>
+      stacks[1].some((v) => v.toLowerCase() === t.toLowerCase()),
+    );
     caption.textContent = shared.length
       ? "Shared tools · " + shared.join(" · ")
       : "No shared technologies listed.";
@@ -272,7 +280,8 @@ export function features(data, jump) {
     search = $("#query"),
     results = $("#results");
   const actions = [
-    ["Gallery map and display options", () => $("#directory").click()],
+    ["Portfolio directory and display options", () => $("#directory").click()],
+    ["3D gallery", () => location.assign("/showroom")],
     ["Walk the museum", () => location.assign("/museum")],
     ["Technical blog", () => location.assign("/blog")],
     ["Recruiter page", () => location.assign("/recruiter")],
@@ -288,7 +297,11 @@ export function features(data, jump) {
         $("#activity").scrollIntoView();
       },
     ],
-    ...projects.map((p) => [p.name + " · Case study", () => location.assign(studyPath(p.id)), p.tech]),
+    ...projects.map((p) => [
+      p.name + " · Case study",
+      () => location.assign(studyPath(p.id)),
+      p.tech,
+    ]),
     ["About me", () => $("#about").scrollIntoView()],
     ["Contact", () => $("#contact").scrollIntoView()],
     ["Ask Charan", () => $("#askButton").click()],

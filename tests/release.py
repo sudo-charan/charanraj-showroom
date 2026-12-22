@@ -8,7 +8,7 @@ with sync_playwright() as p:
   page.set_default_timeout(12000)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(base+'?lite=1')
+  page.goto(base+'showroom/?lite=1')
   page.wait_for_selector('.tile')
   page.click('#directory')
   assert page.locator('#floorplan button').count()>=4

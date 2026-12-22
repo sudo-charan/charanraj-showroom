@@ -12,7 +12,7 @@ with sync_playwright() as p:
         errors, pending = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/api/content", lambda r: pending.append(r))
-        page.goto(base + mode, wait_until="commit")
+        page.goto(base + "showroom/" + mode, wait_until="commit")
         page.wait_for_selector(".arrival")
         page.evaluate("document.fonts.ready")
         def positions():

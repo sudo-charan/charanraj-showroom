@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f3f3ed" />
     <link rel="canonical" href="https://charanraj-showroom.vercel.app/" />
     <meta property="og:url" content="https://charanraj-showroom.vercel.app/" />
     <meta property="og:type" content="website" />
@@ -28,35 +28,30 @@
       name="description"
       content="Explore Charanraj M’s project gallery, including web applications and AI security tools."
     />
-    <meta property="og:title" content="Charanraj M — The Project Gallery" />
+    <meta property="og:title" content="Charanraj M — Software Developer" />
     <meta
       property="og:description"
       content="Full-stack developer based in India. Explore my work in web, mobile and AI security."
     />
     <meta property="og:image" content="https://charanraj-showroom.vercel.app/assets/vibin.webp" />
-    <link rel="icon" href="/mark.svg" />
-    <link
-      rel="preload"
-      href="/assets/grenze-gotisch.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="icon" href="/portfolio-mark.svg" />
     <link rel="preload" href="/assets/geologica.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/exhibit.css" />
-    <script src="/gallery.js" type="module"></script>
+    <script src="/portfolio.js" type="module"></script>
     <link rel="stylesheet" href="/features.css" />
-    <link rel="stylesheet" href="/ink.css" />
-    <link rel="stylesheet" href="/garden.css" />
+    <link rel="stylesheet" href="/portfolio.css" />
   </head>
-  <body id="home">
+  <body id="portfolio" data-theme="paper">
     <div id="pointer" aria-hidden="true"></div>
     <a class="skip" href="#work">Skip to projects</a>
     <header id="mast">
-      <a class="mark" href="#home" aria-label="Charanraj M, home">CR</a>
+      <a class="brand" href="#home" aria-label="Charanraj M, home"
+        ><span class="brand-mark">CR<span>.</span></span
+        ><span class="brand-name">Charanraj M</span></a
+      >
       <nav aria-label="Main" id="primary">
-        <a href="#home" aria-current="location">Gallery</a><a href="#work">Projects</a
+        <a href="#home" aria-current="location">Home</a><a href="#work">Work</a
         ><a href="#about">About</a><a href="#contact">Contact</a>
       </nav>
       <div class="utilities">
@@ -67,6 +62,24 @@
           Ask Charan
         </button>
         <button id="recruiter" aria-pressed="false">Recruiter mode</button>
+        <button
+          id="themeSwitch"
+          type="button"
+          aria-label="Switch to dark theme"
+          title="Switch theme"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M20.5 15.6A9 9 0 0 1 8.4 3.5 9 9 0 1 0 20.5 15.6Z" />
+          </svg>
+        </button>
         <button
           id="find"
           aria-label="Search projects and commands"
@@ -85,10 +98,13 @@
             <path d="m15 15 6 6" />
           </svg>
         </button>
-        <button id="directory" aria-label="Open directory and gallery map" title="Directory · M">
+        <button
+          id="directory"
+          aria-label="Open directory and gallery map"
+          title="Explore portfolio"
+        >
           <i></i><i></i></button
         ><button
-          hidden
           id="menu"
           aria-expanded="false"
           aria-controls="primary"
@@ -99,150 +115,112 @@
       </div>
     </header>
     <main>
-      <section class="hall" aria-label="Project gallery">
-        <div class="stage">
-          <div class="room" aria-hidden="true"><div class="print"></div></div>
-          <div class="frames"></div>
-          <div class="grain"></div>
-          <div class="shadow"></div>
-          <div id="loading" role="status">
-            <div class="door"></div>
-            <div class="door rightDoor"></div>
-            <div class="arrival">
-              <span class="mark" aria-hidden="true">CR</span>
-              <span>Preparing gallery · <b id="loaded">0%</b></span>
-              <progress max="1" aria-label="Gallery loading"></progress>
-            </div>
-          </div>
+      <section id="home" class="hero">
+        <div class="hero-inner">
           <div class="intro">
+            <span class="available"
+              ><i></i><span id="heroAvailability">Open to opportunities</span></span
+            >
             <h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
-            <div class="heroActions">
-              <a class="line" href="#work">See all projects</a
-              ><button id="tour">
-                <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
-                  <path d="M2 1L12 7L2 13Z" stroke="currentColor" fill="none" />
-                </svg>
-                Guided tour
-              </button>
+            <div class="hero-focus">
+              Building web and mobile applications, exploring AI security, and solving practical
+              problems.
             </div>
-          </div>
-          <button id="labelCard" type="button" data-cursor="Open" hidden>
-            <strong></strong><span></span>
-          </button>
-          <article id="placard" hidden>
-            <p></p>
-            <div></div>
-            <button type="button">
-              View case study
-              <svg
-                aria-hidden="true"
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                stroke="currentColor"
+            <div class="hero-actions">
+              <a class="primary-action" href="#work"
+                >Explore my work</a
               >
-                <path d="M1 11 11 1M2 1h9v9" />
-              </svg>
-            </button>
-          </article>
-          <section id="finale" hidden aria-label="End of gallery">
-            <canvas id="pond" width="720" height="210" aria-hidden="true"></canvas
-            ><span class="sealEnd" aria-hidden="true">CR</span>
-            <small>END OF COLLECTION</small>
-            <h2>Every great project starts with a conversation.</h2>
-            <p id="signoff"></p>
-            <div>
-              <a href="#contact">Get in touch</a
-              ><a id="endResume" download="Charanraj-M.pdf">Download résumé</a>
+              <a
+                class="secondary-action resume"
+                href="/assets/charanraj-m.pdf"
+                download="Charanraj-M.pdf"
+                >Résumé <span aria-hidden="true">↓</span></a
+              >
             </div>
-            <nav>
+            <div class="hero-social">
               <a href="https://github.com/sudo-charan">GitHub</a
               ><a href="https://www.linkedin.com/in/charanrajm/">LinkedIn</a
-              ><a href="#work">All projects</a><a href="#home" id="replay">Replay</a>
-            </nav>
-          </section>
-          <div class="caption" hidden>
-            <span id="counter"></span>
-            <button id="inspect" type="button"></button>
-            <div class="arrows">
-              <button type="button" data-step="-1" aria-label="Previous frame">
-                <i class="arrow left"></i>
-              </button>
-              <button type="button" data-step="1" aria-label="Next frame">
-                <i class="arrow right"></i>
-              </button>
+              ><button id="tour">Guided tour</button>
             </div>
           </div>
-          <button id="sound" aria-pressed="false">Sound off</button>
-          <a id="skipHall" hidden href="#work">All projects ↓</a>
-          <nav class="rail" aria-label="Jump to a project">
-            <button
-              id="mood"
-              aria-haspopup="dialog"
-              aria-label="Gallery settings"
-              title="Gallery settings"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              >
-                <path d="M2 7h6m4 0h10M2 17h11m4 0h5" />
-                <circle cx="10" cy="7" r="2" />
-                <circle cx="15" cy="17" r="2" />
-              </svg>
-            </button>
-          </nav>
-          <button class="explore" type="button">
-            Scroll to explore
-            <svg
-              width="15"
-              height="22"
-              viewBox="0 0 15 22"
-              fill="none"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M7.5 1v19m-6-6 6 6 6-6" />
-            </svg>
-          </button>
+          <figure class="hero-visual">
+            <img
+              src="/assets/editorial-hero.webp"
+              alt="Sculptural graphite and glass form in a daylight studio"
+              fetchpriority="high"
+            />
+          </figure>
+        </div>
+        <div class="hero-bottom">
+          <div><strong id="projectCount">—</strong><span>Selected projects</span></div>
+          <div><strong id="experienceCount">—</strong><span>Internships</span></div>
+          <div><strong id="skillCount">—</strong><span>Technical skills</span></div>
+          <a href="#work" class="scroll-link"
+            >Scroll to explore <span aria-hidden="true">↓</span></a
+          >
         </div>
       </section>
-      <div id="work"><div id="summary" class="section"></div></div>
-      <section id="collection" class="section">
-        <div class="sectionHead">
-          <a class="line walkLink" href="/museum">Enter museum <i class="arrow"></i></a>
-          <h2>Selected work</h2>
-          <button class="line" id="compare">Compare projects</button>
-        </div>
-        <div class="grid"></div>
-        <section id="activity">
-          <div>
-            <small class="kicker">GitHub activity</small>
-            <h3>
-              <a href="https://github.com/sudo-charan">@sudo-charan <i class="arrow"></i></a>
-            </h3>
-            <p id="stats"></p>
+      <div id="work">
+        <div id="summary" class="section"></div>
+        <section id="collection" class="section">
+          <div class="sectionHead">
+            <div>
+              <span class="eyebrow">Projects</span>
+              <h2>Selected work<span class="accent-dot">.</span></h2>
+            </div>
+            <button class="secondary-action" id="compare">
+              Compare projects
+            </button>
           </div>
-          <div>
-            <div id="calendar"></div>
-            <p id="legend">Loading public contributions…</p>
-          </div>
+          <div class="filter-bar" aria-label="Filter projects"></div>
+          <p class="sr-only" id="projectAnnouncements" role="status"></p>
+          <div class="grid"><p class="empty-state" role="status">Loading projects…</p></div>
+          <section id="activity">
+            <div>
+              <small class="kicker">GitHub activity</small>
+              <h3>
+                <a href="https://github.com/sudo-charan">@sudo-charan <i class="arrow"></i></a>
+              </h3>
+              <p id="stats"></p>
+            </div>
+            <div>
+              <div id="calendar"></div>
+              <p id="legend">Loading public contributions…</p>
+            </div>
+          </section>
+          <noscript
+            ><p>
+              <a class="line" href="https://github.com/sudo-charan"
+                >Browse all projects on GitHub</a
+              >
+            </p></noscript
+          >
         </section>
-        <noscript
-          ><p>
-            <a class="line" href="https://github.com/sudo-charan">Browse all projects on GitHub</a>
-          </p></noscript
-        >
+      </div>
+      <section class="experience-banner" aria-label="Interactive 3D experience">
+        <div class="banner-copy">
+          <small>Interactive portfolio</small>
+          <h2>Experience the showroom.</h2>
+          <p>
+            Explore the collection in an immersive environment with art, ambient sound and a
+            walkable museum.
+          </p>
+          <div>
+            <a class="primary-action" href="/showroom">Enter 3D gallery</a
+            ><a class="secondary-action" href="/museum">Walk the museum</a>
+          </div>
+        </div>
+        <img
+          src="/assets/torii.webp"
+          alt="Ink landscape with a red sun and torii gate"
+          loading="lazy"
+        />
       </section>
       <section id="about" class="section">
         <div class="identity">
-          <h2>About me</h2>
+          <span class="eyebrow">The person behind the work</span>
+          <h2>About me<span class="accent-dot">.</span></h2>
           <img id="portrait" alt="Charanraj M" hidden /><a
             class="line resume"
             href="/assets/charanraj-m.pdf"
@@ -283,7 +261,11 @@
       </section>
     </main>
     <footer id="contact" class="section">
-      <h2>Get in touch</h2>
+      <div class="contact-intro">
+        <span class="eyebrow">Contact</span>
+        <h2>Let’s build something<span class="accent-dot">.</span></h2>
+        <p>Have a role, project or collaboration in mind? I’d like to hear from you.</p>
+      </div>
       <div class="links">
         <a class="line" href="/blog">Technical blog</a
         ><a class="line" href="/recruiter">Recruiter page</a>
@@ -330,18 +312,17 @@
     <dialog id="visit" aria-labelledby="visitTitle">
       <button class="close" data-dismiss aria-label="Close directory">×</button>
       <div>
-        <small class="kicker">Charanraj M / Directory</small>
         <h2 id="visitTitle">Explore</h2>
         <nav>
-          <a href="#home">Gallery</a><a href="#work">Projects</a><a href="#about">About</a>
+          <a href="#home">Home</a><a href="#work">Work</a><a href="#about">About</a>
           <a href="/museum">Walk the museum</a>
           <a href="/blog">Technical blog</a><a href="/recruiter">For recruiters</a
           ><a href="#contact">Contact</a>
         </nav>
-        <button id="power" class="line"></button>
+        <button id="power" class="line" hidden></button>
       </div>
       <div>
-        <small class="kicker">Gallery map</small>
+        <small class="kicker">Jump to project</small>
         <div id="floorplan"></div>
       </div>
     </dialog>
@@ -360,12 +341,11 @@
       <div id="preferences">
         <label
           >Theme<select id="theme">
-            <option value="gothic">Gothic</option>
-            <option value="mono">Monochrome</option>
-            <option value="modern">Modern</option>
+            <option value="paper">Paper</option>
+            <option value="midnight">Midnight</option>
           </select></label
         >
-        <label
+        <label hidden
           >Light<select id="light">
             <option value="auto">Local time</option>
             <option value="day">Day</option>
@@ -470,21 +450,6 @@
       <a href="https://github.com/sudo-charan/Food_recipe_finder-PHP" class="line"
         >Recipe finder in PHP</a
       >
-    </dialog>
-    <dialog id="ambience" class="tool" aria-labelledby="moodTitle">
-      <form method="dialog">
-        <button class="close" aria-label="Close settings">×</button>
-      </form>
-      <h2 id="moodTitle">Gallery settings</h2>
-      <label
-        >Atmosphere<select id="season">
-          <option value="night">Imperial Night</option>
-          <option value="dawn">Sakura Dawn</option>
-          <option value="zen">Moonlit Zen</option>
-        </select></label
-      >
-      <label><input type="checkbox" id="eco" /> Battery saver</label>
-      <button id="cinema">Enter fullscreen</button>
     </dialog>
   </body>
 </html>

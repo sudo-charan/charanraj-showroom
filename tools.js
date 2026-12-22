@@ -104,7 +104,11 @@ export function tools(data, showDetail) {
   function mode(on) {
     document.body.classList.toggle("recruiter", on);
     recruiter.setAttribute("aria-pressed", String(on));
-    recruiter.textContent = on ? "Gallery mode" : "Recruiter mode";
+    recruiter.textContent = on
+      ? document.body.id === "portfolio"
+        ? "Portfolio mode"
+        : "Gallery mode"
+      : "Recruiter mode";
   }
   recruiter.onclick = () => {
     const on = !document.body.classList.contains("recruiter");

@@ -18,7 +18,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_default_timeout(8000)
         page.route('**/api/*',mock)
-        page.goto(url+'?lite=1')
+        page.goto(url+'showroom/?lite=1')
         page.add_style_tag(content=':root{scroll-behavior:auto}')
         page.wait_for_selector('.tile')
         page.evaluate("document.fonts.ready")

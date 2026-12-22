@@ -18,7 +18,7 @@ self.addEventListener("fetch", (event) => {
     u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== self.location.origin) return;
   let path = u.pathname;
-  if (path === "/showroom") path = "/";
+  if (path === "/showroom") path = "/showroom/";
   if (path === "/recruiter" || /^\/projects\/[a-z0-9-]+$/.test(path)) path += "/";
   if (!files.has(path)) return;
   event.respondWith(fetch(req).catch(async () => (await caches.open(cacheKey)).match(path)));
