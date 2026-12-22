@@ -195,8 +195,6 @@ function describe(index) {
   const project = projects[index];
   plate.querySelector("strong").textContent = project.name;
   card.classList.toggle("west", index % 2 === 0);
-  card.querySelector("small").textContent = "EXHIBIT  /  " + number(index + 1);
-  card.querySelector("h2").textContent = project.name;
   card.querySelector("div").textContent = project.tech;
   const summary = project.description.split(/(?<=[.!?])\s+/)[0];
   card.querySelector("p").textContent = summary;
@@ -221,6 +219,11 @@ const frames = projects.map((project, i) => {
   thumb.src = project.screenshot || project.cover;
   thumb.decoding = "async";
   tick.append(thumb, name);
+  tick.addEventListener("click", (event) => {
+    if (!step || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    travel((i + 1) * step);
+  });
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
@@ -272,9 +275,10 @@ const intro = $(".intro"),
   caption = $(".caption"),
   explore = $(".explore");
 function layout() {
+  cancelTravel();
   width = stage.clientWidth;
   height = stage.clientHeight;
-  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.68 : 0.8));
+  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.95 : 1.15));
   hall.style.height = height + step * (count + 1) + "px";
   frames.forEach(({ stop }, i) => (stop.style.top = step * (i + 1) + "px"));
   render();
@@ -400,11 +404,50 @@ function render() {
     });
   });
 }
+// A fixed travel time keeps a fast wheel or repeated key from racing past the art.
+let travelling = 0,
+  queuedStep = 0;
+function cancelTravel() {
+  cancelAnimationFrame(travelling);
+  travelling = 0;
+  queuedStep = 0;
+}
+function inGallery() {
+  return (
+    step &&
+    !document.body.classList.contains("recruiter") &&
+    !document.querySelector("dialog[open]") &&
+    scrollY <= step * (count + 1) + 2
+  );
+}
+function travel(target) {
+  cancelTravel();
+  if (!step || reduced.matches) {
+    scrollTo({ top: target, behavior: "instant" });
+    return;
+  }
+  const start = scrollY,
+    distance = target - start;
+  if (Math.abs(distance) < 1) return;
+  const duration = Math.max(850, (1500 * Math.abs(distance)) / step);
+  const began = performance.now();
+  function advance(now) {
+    const t = clamp((now - began) / duration);
+    scrollTo({ top: Math.round(start + distance * ease(t)), behavior: "instant" });
+    travelling = t < 1 ? requestAnimationFrame(advance) : 0;
+    if (!travelling && queuedStep) {
+      const next = queuedStep;
+      queuedStep = 0;
+      if (inGallery()) move(next);
+    }
+  }
+  travelling = requestAnimationFrame(advance);
+}
 function move(delta) {
-  if (!step) return;
+  if (!step || travelling) return;
   const next = Math.round(scrollY / step) + delta;
   if (next > count + 1) $("#work").scrollIntoView();
-  else window.scrollTo(0, Math.max(0, next) * step);
+  else travel(Math.max(0, next) * step);
 }
 explore.onclick = () => move(1);
 plate.onclick = () => {
@@ -414,7 +457,11 @@ plate.onclick = () => {
 };
 $("#inspect").onclick = () => showDetail(active);
 document.querySelectorAll("[data-step]").forEach((button) => {
-  button.onclick = () => move(Number(button.dataset.step));
+  button.onclick = () => {
+    const delta = Number(button.dataset.step);
+    if (travelling) queuedStep = delta;
+    else move(delta);
+  };
 });
 document.addEventListener("keydown", (event) => {
   if (
@@ -435,13 +482,16 @@ document.addEventListener("keydown", (event) => {
     !document.body.classList.contains("recruiter")
   ) {
     event.preventDefault();
-    move(event.key === "PageDown" ? 1 : -1);
+    if (!event.repeat) move(event.key === "PageDown" ? 1 : -1);
     return;
   }
   if (!delta) return;
   if (document.body.classList.contains("recruiter") && !dialog.open) return;
   if (dialog.open) showDetail(selected + delta);
-  else if (scrollY <= step * (count + 1) && step) move(delta);
+  else if (inGallery()) {
+    event.preventDefault();
+    if (!event.repeat) move(delta);
+  }
 });
 window.addEventListener(
   "scroll",
@@ -453,47 +503,53 @@ window.addEventListener(
   },
   { passive: true },
 );
-// Only settle after user scrolling. Anchor navigation and the guided tour stay independent.
-let settle,
-  origin = 0,
-  manual = false;
-function arm() {
-  if (!manual) origin = scrollY;
-  manual = true;
-  clearTimeout(settle);
-}
-addEventListener("wheel", arm, { passive: true });
-addEventListener("touchmove", arm, { passive: true });
-for (const type of ["keydown", "pointerdown", "hashchange"])
-  addEventListener(type, () => {
-    manual = false;
-    clearTimeout(settle);
-  });
-addEventListener(
-  "scroll",
-  () => {
-    if (!manual) return;
-    clearTimeout(settle);
-    settle = setTimeout(() => {
-      manual = false;
-      if (
-        !step ||
-        document.querySelector("dialog[open]") ||
-        document.body.classList.contains("recruiter") ||
-        scrollY > step * (count + 1)
-      )
-        return;
-      const distance = scrollY - origin;
-      if (Math.abs(distance) < 12) return;
-      const nearest = Math.round(scrollY / step);
-      const from = Math.round(origin / step);
-      const next = nearest === from ? nearest + Math.sign(distance) : nearest;
-      const target = Math.max(0, Math.min(count + 1, next)) * step;
-      if (Math.abs(target - scrollY) > 2) scrollTo({ top: target, behavior: "smooth" });
-    }, 180);
+// Treat a stream of wheel/trackpad momentum as one deliberate gesture.
+let lastWheel = -Infinity,
+  wheelConsumed = false,
+  wheelAmount = 0;
+window.addEventListener(
+  "wheel",
+  (event) => {
+    if (event.ctrlKey || event.target.closest("dialog") || !inGallery()) return;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const now = performance.now();
+    if (now - lastWheel > 210) {
+      wheelConsumed = false;
+      wheelAmount = 0;
+    }
+    lastWheel = now;
+    const down = event.deltaY > 0;
+    if (
+      !travelling &&
+      !wheelConsumed &&
+      ((down && scrollY >= step * (count + 1) - 2) || (!down && scrollY <= 0))
+    )
+      return;
+    event.preventDefault();
+    if (wheelConsumed || travelling) {
+      wheelConsumed = true;
+      return;
+    }
+    wheelAmount += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+    if (Math.abs(wheelAmount) >= 25) {
+      wheelConsumed = true;
+      move(Math.sign(wheelAmount));
+    }
   },
-  { passive: true },
+  { passive: false },
 );
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = event.target.closest("a");
+    if (link && !link.closest(".rail")) cancelTravel();
+  },
+  true,
+);
+window.addEventListener("hashchange", cancelTravel);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelTravel();
+});
 window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
@@ -566,29 +622,53 @@ else {
   );
 }
 import "./atmosphere.js";
-// Vertical touch movement stays native. Horizontal swipes move one gallery stop.
-let startTouch;
+// Swipes also advance one stop, including quick vertical flicks.
+let startTouch,
+  swipeConsumed = false;
 stage.addEventListener(
   "touchstart",
   (event) => {
     const t = event.touches[0];
     startTouch =
-      event.touches.length === 1 && !event.target.closest("nav") ? [t.clientX, t.clientY] : null;
+      event.touches.length === 1 &&
+      inGallery() &&
+      !event.target.closest("nav, #finale a, button:not(#labelCard)")
+        ? [t.clientX, t.clientY]
+        : null;
+    swipeConsumed = false;
   },
   { passive: true },
 );
 stage.addEventListener(
-  "touchend",
+  "touchmove",
   (event) => {
-    if (!startTouch) return;
-    const t = event.changedTouches[0],
+    if (!startTouch || event.touches.length !== 1) return;
+    const t = event.touches[0],
       dx = t.clientX - startTouch[0],
       dy = t.clientY - startTouch[1];
-    startTouch = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
+    if (
+      !swipeConsumed &&
+      !travelling &&
+      ((dy < 0 && scrollY >= step * (count + 1) - 2) || (dy > 0 && scrollY <= 0)) &&
+      Math.abs(dy) > Math.abs(dx)
+    )
+      return;
+    if (event.cancelable) event.preventDefault();
+    if (!swipeConsumed && Math.max(Math.abs(dx), Math.abs(dy)) > 35) {
+      swipeConsumed = true;
+      move(Math.sign(Math.abs(dx) > Math.abs(dy) ? -dx : -dy));
+    }
   },
-  { passive: true },
+  { passive: false },
 );
+for (const type of ["touchend", "touchcancel"])
+  stage.addEventListener(
+    type,
+    () => {
+      startTouch = null;
+    },
+    { passive: true },
+  );
 import { tools } from "./tools.js";
 tools(data, showDetail);
 import { features } from "./features.js";
@@ -597,7 +677,7 @@ function jump(i) {
     showDetail(i);
     return false;
   }
-  window.scrollTo({ top: (i + 1) * step, behavior: "smooth" });
+  travel((i + 1) * step);
   return true;
 }
 features(data, jump);
