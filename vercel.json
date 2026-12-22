@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    {"source": "/portfolio", "destination": "/portfolio.html"},
     {
       "source": "/showroom",
       "destination": "/gallery.html"

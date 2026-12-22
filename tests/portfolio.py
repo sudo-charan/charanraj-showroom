@@ -11,7 +11,7 @@ with sync_playwright() as p:
   page.route("**/api/content",lambda r:r.fulfill(status=503,json={}))
   page.route("**/api/repos",lambda r:r.fulfill(json=[]))
   page.route("**/api/contributions",lambda r:r.fulfill(status=503,json={}))
-  page.goto(base)
+  page.goto(base+"portfolio/")
   page.wait_for_selector(".work-card")
   assert page.locator("h1").inner_text()=="Charanraj M"
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (w,page.evaluate("document.documentElement.scrollWidth"))

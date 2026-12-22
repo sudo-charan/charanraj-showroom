@@ -1,0 +1,48 @@
+/* The exhibition uses a restrained charcoal, ivory and antique-brass palette. */
+#home { --paper:#f0e9dc; --gold:#c7ab7e; --red:#a44132; --wood:#24201b; }
+#home #mast { background:#12110eeb; border-bottom:1px solid #bda68130; }
+#home #primary { background:transparent; border-color:#bda68130; }
+#home .intro:before { display:none; }
+#home .intro h1 { font-family: Georgia, "Times New Roman", serif; font-size:clamp(52px,7vw,130px); font-weight:400; letter-spacing:-.065em; line-height:.99; text-wrap:balance; }
+#home .intro p { color:#ded6c9; }
+#home .heroActions { gap:20px; flex-wrap:wrap; }
+#home #enterShowroom { color:#f2e9d8; border-bottom-color:#c7ab7e; }
+#home .stage:not(.immersive) .room .print {
+  background: linear-gradient(90deg,#0c0b0980,transparent 60%), url(/assets/ink-hall.webp) center/cover;
+}
+#home .stage.immersive .room .print { background:#16130f; }
+#home .door { border-color:#29241e; background:repeating-linear-gradient(90deg,#25221c 0 4px,transparent 4px 9vw),repeating-linear-gradient(#25221c 0 4px,transparent 4px 13vh),url(/assets/paper.svg),radial-gradient(ellipse at right,#8a7258,#27241e 85%); }
+#home #loading .arrival, #home #loading .arrival:before { background:radial-gradient(ellipse,#15130fea 24%,transparent 70%); }
+#home .stage .rail { gap:0; padding:0; background:transparent; }
+#home .stage .rail a { width:24px; display:grid; place-items:center; }
+#home .rail img { display:none; }
+#home .stage .rail a:after { position:static; height:10px; width:1px; opacity:.65; background:#e8dcc6; }
+#home .stage .rail a[aria-current]:after { height:24px;width:2px;background:#d4b079;opacity:1; }
+#home .stage .rail a:is(:hover,:focus-visible):after { height:22px;opacity:1; }
+#home #labelCard:before,#home #labelCard:after { display:none; }
+#home #labelCard strong { display:none; }
+#home #labelCard span { display:none; }
+#home #labelCard:is(:hover,:focus-visible) { outline:1px solid #e8d3aa; outline-offset:3px; }
+#home #placard:not([hidden]) { background:linear-gradient(90deg,#100e0bdf,#100e0b20); border-left:1px solid #bda281; }
+#home #placard div { color:#d1bc98; font-size:11px; }
+#home #placard button { border-color:#c7ab7e; font-size:12px; }
+#home #finale h2 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(28px,5vw,86px); letter-spacing:-.05em; }
+#home #finale div a:first-child { color:#18140f; background:#d8c2a0; }
+#home #finale div a:first-child:hover { background:#f0e1c5; }
+@media(min-width:900px) and (min-height:560px) {
+  #home #placard:not([hidden]) { width:min(26%,320px); padding:15px 18px; }
+  #home #placard p { font-size:clamp(12px,1.03vw,15px);line-height:1.65; }
+}
+@media(max-width:720px) and (orientation:portrait) {
+ #home .intro h1 {font-size:clamp(44px,11vw,70px);}
+ #home .heroActions {gap:12px;}
+ #home #placard:not([hidden]) {background:none;border:0;}
+ #home #finale h2 {font-size:clamp(26px,6.4vw,42px);}
+}
+@media(max-height:560px) and (orientation:landscape) {
+ #home .intro h1 {font-size:clamp(36px,6.5vw,66px);}
+ #home #finale h2 {font-size:clamp(24px,6.4vh,40px);}
+}
+#home .stage .grain {background:linear-gradient(transparent 72%,#0005);opacity:.4;}
+#home .petals {opacity:.55;}
+#home .stage.immersive:before {opacity:.022;}

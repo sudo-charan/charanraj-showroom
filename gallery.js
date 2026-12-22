@@ -429,7 +429,7 @@ function travel(target) {
   const start = scrollY,
     distance = target - start;
   if (Math.abs(distance) < 1) return;
-  const duration = Math.max(850, (1500 * Math.abs(distance)) / step);
+  const duration = Math.max(1050, (1500 * Math.abs(distance)) / step);
   const began = performance.now();
   function advance(now) {
     const t = clamp((now - began) / duration);
@@ -452,6 +452,9 @@ function move(delta) {
   else travel(Math.max(0, next) * step);
 }
 explore.onclick = () => move(1);
+$("#enterShowroom").onclick = (event) => {
+  if (step) { event.preventDefault(); move(1); }
+};
 plate.onclick = () => {
   if (renderScene && stage.classList.contains("immersive") && !reduced.matches)
     renderScene.inspect(plateIndex);

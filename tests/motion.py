@@ -8,7 +8,7 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.route("**/api/*",lambda r:r.fulfill(status=503,json={}))
-    page.goto(os.getenv("LOCAL_TEST_URL","http://127.0.0.1:4173/")+"showroom/?lite=1")
+    page.goto(os.getenv("LOCAL_TEST_URL","http://127.0.0.1:4173/")+"?lite=1")
     page.wait_for_selector("#loading",state="hidden")
     page.mouse.move(600,400)
     for _ in range(8):

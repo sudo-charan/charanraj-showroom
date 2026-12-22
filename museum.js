@@ -2,7 +2,7 @@ import { pixels as bake } from "./marble.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 
-export function architecture(scene, wood, metal, pitch, count, decor) {
+export function architecture(scene, wood, metal, pitch, count, decor, exhibition = false) {
   const box = new T.BoxGeometry(),
     parts = new Map(),
     axis = new T.Object3D();
@@ -15,13 +15,15 @@ export function architecture(scene, wood, metal, pitch, count, decor) {
     parts.get(mat).push(axis.matrix.clone());
   }
   const red = new T.MeshStandardMaterial({ color: 0xbc3024, roughness: 0.48 });
-  const dark = new T.MeshStandardMaterial({ color: 0x180f0b });
+  const dark = new T.MeshStandardMaterial({ color: exhibition ? 0x1b1a18 : 0x180f0b });
+  const slat = new T.MeshStandardMaterial({ color: 0x322e28, roughness: 0.74 });
   for (let bay = -1; bay < count; bay++) {
     const z = -bay * pitch;
     bar(wood, 0, 6.05, z, 14.8, 0.42, 0.48);
     bar(metal, 0, 5.82, z, 14.8, 0.035, 0.51);
     bar(dark, 0, 6.88, z - 4, 15, 0.24, 8);
     for (let k = -7; k <= 7; k++) bar(wood, k, 6.6, z - 4, 0.14, 0.34, 8);
+    if (exhibition) for (let j=1;j<8;j++) bar(slat,0,6.48,z-j,14.1,0.065,0.09);
     for (const side of [-1, 1]) {
       const x = side * 6.8;
       bar(wood, x, 3.3, z, 0.42, 6.6, 0.42);
@@ -30,7 +32,11 @@ export function architecture(scene, wood, metal, pitch, count, decor) {
       bar(wood, x, 5.98, z - 4, 0.34, 1.6, 8);
       bar(wood, x, 3.2, z - 4, 0.34, 4.1, 0.18);
       for (const y of [1.2, 5.2]) bar(metal, x, y, z - 4, 0.44, 0.045, 8);
-      decor.screen(scene, x, 3.22, z - 4, 8, 4, (-side * Math.PI) / 2);
+      decor.screen(scene, x, 3.22, z - 4, 8, 4, (-side * Math.PI) / 2, !exhibition || bay % 3 === 1);
+      if (exhibition) {
+        for (let k=1;k<16;k++) bar(slat,x-side*0.045,3.23,z-k*0.5,0.09,4.04,0.045);
+        for (const y of [1.58,4.88]) bar(slat,x-side*0.08,y,z-4,0.12,0.06,8);
+      }
       bar(wood, x - side * 0.79, 5.38, z, 0.22, 1.94, 0.22, -side * 0.85);
       decor.lantern(side * 5.63, 4.42, z, 1.4);
     }
@@ -68,9 +74,9 @@ export function floorMap(length) {
   map.anisotropy = 4;
   return map;
 }
-export function mirrorFloor(scene, length, center) {
+export function mirrorFloor(scene, length, center, exhibition = false) {
   const mirror = new Reflector(new T.PlaneGeometry(24, length), {
-    color: 0xb49579,
+    color: exhibition ? 0x8d8274 : 0xb49579,
     textureWidth: 576,
     textureHeight: 336,
     clipBias: 0.002,
@@ -123,4 +129,27 @@ export async function surface(renderer, length) {
     } catch {}
   }
   return floorMap(length);
+}
+
+// Subtly varied charcoal limestone. A separate material preserves the walkable museum.
+export function exhibitionFloor(length) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const pixels = ctx.createImageData(512,512);
+  for(let y=0;y<512;y++) for(let x=0;x<512;x++) {
+    const tile = (x>>8) + (y>>8)*2;
+    const seam = x%256<2 || y%256<2;
+    const vein = Math.sin(x*.04+y*.012+2*Math.sin(y*.017));
+    const grain = ((x*73 ^ y*37) & 15)/15;
+    const lum = seam ? 24 : 75+tile*4+6*vein+4*grain;
+    pixels.data.set([lum,lum*.94,lum*.85,255],4*(x+y*512));
+  }
+  ctx.putImageData(pixels,0,0);
+  const map = new T.CanvasTexture(canvas);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.repeat.set(8,length/3);
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;
+  return map;
 }

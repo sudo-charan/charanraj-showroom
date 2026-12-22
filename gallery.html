@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <link rel="canonical" href="https://charanraj-showroom.vercel.app/showroom" />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="canonical" href="https://charanraj-showroom.vercel.app/" />
     <meta property="og:url" content="https://charanraj-showroom.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -49,6 +49,7 @@
     <link rel="stylesheet" href="/features.css" />
     <link rel="stylesheet" href="/ink.css" />
     <link rel="stylesheet" href="/garden.css" />
+    <link rel="stylesheet" href="/showroom.css" />
   </head>
   <body id="home">
     <div id="pointer" aria-hidden="true"></div>
@@ -110,7 +111,7 @@
             <div class="door rightDoor"></div>
             <div class="arrival">
               <span class="mark" aria-hidden="true">CR</span>
-              <span>Preparing gallery · <b id="loaded">0%</b></span>
+              <span>Opening the exhibition · <b id="loaded">0%</b></span>
               <progress max="1" aria-label="Gallery loading"></progress>
             </div>
           </div>
@@ -118,7 +119,7 @@
             <h1>Charanraj M</h1>
             <p>Full-stack developer based in India.</p>
             <div class="heroActions">
-              <a class="line" href="#work">See all projects</a
+              <a class="line" href="#work" id="enterShowroom">Enter showroom</a
               ><button id="tour">
                 <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
                   <path d="M2 1L12 7L2 13Z" stroke="currentColor" fill="none" />
@@ -150,8 +151,8 @@
           <section id="finale" hidden aria-label="End of gallery">
             <canvas id="pond" width="720" height="210" aria-hidden="true"></canvas
             ><span class="sealEnd" aria-hidden="true">CR</span>
-            <small>END OF COLLECTION</small>
-            <h2>Every great project starts with a conversation.</h2>
+            <small>THE EXHIBITION CONCLUDES</small>
+            <h2>The next work begins with a conversation.</h2>
             <p id="signoff"></p>
             <div>
               <a href="#contact">Get in touch</a
@@ -336,6 +337,7 @@
           <a href="/">Portfolio</a><a href="#home">Gallery</a><a href="#work">Projects</a
           ><a href="#about">About</a>
           <a href="/museum">Walk the museum</a>
+          <a href="/portfolio">Portfolio overview</a>
           <a href="/blog">Technical blog</a><a href="/recruiter">For recruiters</a
           ><a href="#contact">Contact</a>
         </nav>

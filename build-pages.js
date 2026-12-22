@@ -50,6 +50,8 @@ await Promise.all(
 );
 await mkdir("dist/showroom", { recursive: true });
 await writeFile("dist/showroom/index.html", await readFile("dist/gallery.html", "utf8"));
+await mkdir("dist/portfolio", { recursive: true });
+await writeFile("dist/portfolio/index.html", await readFile("dist/portfolio.html", "utf8"));
 const template = await readFile("dist/case.html", "utf8");
 const base = "https://charanraj-showroom.vercel.app";
 const sitemap = [
@@ -57,7 +59,7 @@ const sitemap = [
   base + "/blog",
   base + "/recruiter",
   base + "/museum",
-  base + "/showroom",
+  base + "/portfolio",
 ];
 for (const [index, p] of edition.projects.entries()) {
   const path = studyPath(p.id, edition.projects),
@@ -116,6 +118,7 @@ const files = [
   "/",
   "/recruiter/",
   "/showroom/",
+  "/portfolio/",
   "/portfolio-mark.svg",
   "/mark.svg",
   "/assets/paper.svg",

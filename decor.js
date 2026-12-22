@@ -120,8 +120,17 @@ export function fittings(world, render) {
     side: T.DoubleSide,
   });
   const sheet = new T.PlaneGeometry();
-  function screen(parent, x, y, z, w, h, angle = 0) {
-    const o = new T.Mesh(sheet, panel);
+  const wash = document.createElement("canvas");
+  wash.width=512; wash.height=256;
+  const wc=wash.getContext("2d");
+  const pg=wc.createLinearGradient(0,0,512,256);
+  pg.addColorStop(0,"#423e34"); pg.addColorStop(.5,"#736855"); pg.addColorStop(1,"#37352e");
+  wc.fillStyle=pg; wc.fillRect(0,0,512,256);
+  for(let y=0;y<256;y+=2) {wc.fillStyle=y%4===0?"#b1a1881a":"#0f100f25";wc.fillRect(0,y,512,1);}
+  const paperMap=new T.CanvasTexture(wash);paperMap.colorSpace=T.SRGBColorSpace;
+  const plain = new T.MeshStandardMaterial({map:paperMap,side:T.DoubleSide,roughness:.88});
+  function screen(parent, x, y, z, w, h, angle = 0, landscape = true) {
+    const o = new T.Mesh(sheet, landscape ? panel : plain);
     o.position.set(x, y, z);
     o.scale.set(w, h, 1);
     o.rotation.y = angle;

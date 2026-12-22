@@ -1,10 +1,10 @@
 import { fittings } from "./decor.js";
-import { architecture, surface, mirrorFloor, beam } from "./museum.js";
+import { architecture, exhibitionFloor, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
 const pitch = 8,
-  span = 4.25,
+  span = 3.95,
   height = (span * 9) / 16;
 const side = (i) => (i % 2 ? -1 : 1);
 const mix = T.MathUtils.lerp;
@@ -32,7 +32,7 @@ export async function createScene(
   });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(50, 1, 0.1, 58);
-  scene.fog = new T.FogExp2(0x100b08, 0.027);
+  scene.fog = new T.FogExp2(0x201d18, 0.027);
   scene.add(new T.HemisphereLight(0xffeddb, 0x74665b, 1.15));
   const key = new T.SpotLight(0xffdfb1, 98, 21, 0.68, 0.8);
   scene.add(key, key.target);
@@ -49,7 +49,7 @@ export async function createScene(
     roughness: 0.66,
   });
   const stone = new T.MeshStandardMaterial({
-    color: 0x42291d,
+    color: 0x302b25,
     roughness: 0.86,
   });
   const box = new T.BoxGeometry(),
@@ -73,11 +73,11 @@ export async function createScene(
   const decor = fittings(scene, () => {
     if (stage.classList.contains("immersive")) schedule();
   });
-  architecture(scene, stone, metal, pitch, projects.length, decor);
-  const marble = await surface(renderer, length);
-  const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
+  architecture(scene, stone, metal, pitch, projects.length, decor, true);
+  const marble = exhibitionFloor(length);
+  const mirror = canReflect ? mirrorFloor(scene, length, center, true) : null;
   const rays = beam(scene);
-  const rim = new T.PointLight(0xc87841, 64, 12);
+  const rim = new T.PointLight(0xc89462, 42, 12);
   scene.add(rim);
   if (canReflect) {
     renderer.shadowMap.enabled = true;
@@ -162,7 +162,7 @@ export async function createScene(
             "#include <map_fragment>",
             `vec4 printColor = texture2D(map,vMapUv,defocus);
              float ink = dot(printColor.rgb,vec3(.2126,.7152,.0722));
-             vec3 paper = vec3(1.0,.91,.79) * ink * (.68+.23*cos(gl_FragCoord.y*2.09));
+             vec3 paper = vec3(1.0,.92,.82) * ink * .85;
              diffuseColor *= vec4(mix(printColor.rgb,paper,defocus),printColor.a);`,
           );
       };
@@ -423,7 +423,7 @@ export async function createScene(
       moon = mood === "zen",
       dawn = mood === "dawn";
     const daylight = dawn || document.body.dataset.light === "day";
-    scene.fog.color.set(moon ? 0x192943 : dawn ? 0xc58e86 : 0x100b08);
+    scene.fog.color.set(moon ? 0x192943 : dawn ? 0xc58e86 : 0x201d18);
     fill.color.set(moon ? 0x8ebdff : dawn ? 0xffd5de : 0xffeee6);
     decor.light(mood, now, swing && !eco);
     const theme = document.body.dataset.theme;
@@ -434,7 +434,7 @@ export async function createScene(
       (daylight ? 156 : 105) * intensity * (1 + 0.16 * enter * Math.cos(t * Math.PI * 2));
     ground.material.opacity = mirror?.visible ? 0.72 - 0.045 * enter : 0.79;
     dustGeometry.setDrawRange(0, eco ? 0 : quality > 0.75 ? 800 : 240);
-    fill.intensity = daylight ? 1.6 : 1;
+    fill.intensity = daylight ? 1.6 : 1.25;
     rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
     rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
     rays.rotation.z = -0.24 + 0.09 * Math.sin(progress * 2);
@@ -460,7 +460,7 @@ export async function createScene(
       reflection.position.copy(mount.position);
       reflection.position.y *= -1;
       reflection.rotation.set(-sway, angle, 0);
-      const brightness = 1 - 0.74 * muted;
+      const brightness = 1 - 0.56 * muted;
       art.material.color.setScalar(brightness);
     });
     decor.sway(now, eco ? 0 : swing);
