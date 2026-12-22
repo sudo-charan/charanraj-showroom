@@ -6,16 +6,13 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/exhibit.css" />
     <link rel="stylesheet" href="/admin.css" />
     <script src="/admin.js" type="module"></script>
-    <link rel="icon" href="/portfolio-mark.svg" />
-    <link rel="stylesheet" href="/portfolio.css" />
   </head>
   <body>
     <main id="studio">
       <div class="row">
-        <button id="themeToggle" type="button">Light theme</button><a class="mark" href="/">CR</a
+        <a class="mark" href="/">CR</a
         ><a href="/" class="line" target="_blank" rel="noopener">View portfolio</a>
       </div>
       <h1>Gallery studio</h1>
@@ -23,27 +20,16 @@
         <label
           >Admin key<input type="password" name="key" required autocomplete="current-password"
         /></label>
-        <label
-          >Authenticator or recovery code<input
-            name="otp"
-            inputmode="text"
-            autocomplete="one-time-code"
-            maxlength="24"
-        /></label>
         <p>Use the owner key from the project’s environment settings. Reloading signs you out.</p>
         <button class="solid">Sign in</button>
       </form>
       <div id="dashboard" hidden>
         <div class="row actions">
-          <button id="peek">Preview</button><span id="changes"></span
-          ><button id="logout">Sign out</button
+          <span id="changes"></span><button id="logout">Sign out</button
           ><button id="save" class="solid">Publish changes</button>
         </div>
         <nav id="tabs" aria-label="Dashboard"></nav>
-        <div id="panels">
-          <section id="editor"></section>
-          <aside id="draft" hidden></aside>
-        </div>
+        <section id="editor"></section>
       </div>
       <p id="notice" role="status"></p>
     </main>

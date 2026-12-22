@@ -2,27 +2,11 @@
   "rewrites": [
     {
       "source": "/showroom",
-      "destination": "/gallery.html"
+      "destination": "/index.html"
     },
     {
       "source": "/admin",
       "destination": "/admin.html"
-    },
-    {
-      "source": "/blog",
-      "destination": "/pages.html"
-    },
-    {
-      "source": "/blog/:slug",
-      "destination": "/pages.html"
-    },
-    {
-      "source": "/recruiter",
-      "destination": "/pages.html"
-    },
-    {
-      "source": "/museum",
-      "destination": "/museum.html"
     }
   ],
   "headers": [

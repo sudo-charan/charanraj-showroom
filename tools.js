@@ -1,4 +1,3 @@
-import { studyPath } from "./published.js";
 import { element as el } from "./profile.js";
 import { train } from "./assistant.js";
 export function tools(data, showDetail) {
@@ -104,11 +103,7 @@ export function tools(data, showDetail) {
   function mode(on) {
     document.body.classList.toggle("recruiter", on);
     recruiter.setAttribute("aria-pressed", String(on));
-    recruiter.textContent = on
-      ? document.body.id === "portfolio"
-        ? "Portfolio mode"
-        : "Gallery mode"
-      : "Recruiter mode";
+    recruiter.textContent = on ? "Gallery mode" : "Recruiter mode";
   }
   recruiter.onclick = () => {
     const on = !document.body.classList.contains("recruiter");
@@ -134,9 +129,6 @@ export function tools(data, showDetail) {
     a.target = "_blank";
     a.rel = "noopener";
     line.append(a, el("p", p.description), el("small", p.tech));
-    const study = el("a", "Read case study", "line studyLink");
-    study.href = studyPath(p.id);
-    line.append(document.createElement("br"), study);
     listing.append(line);
   }
 }

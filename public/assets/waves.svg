@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 36 18">
-<defs><g id="wave" stroke="#c5a36a" stroke-width=".85" fill="#18120d"><path d="M-18 0a18 18 0 0 1 36 0M-14 0a14 14 0 0 1 28 0M-10 0a10 10 0 0 1 20 0M-6 0a6 6 0 0 1 12 0M-2 0a2 2 0 0 1 4 0"/></g></defs>
-<use href="#wave" x="0" y="9"/><use href="#wave" x="36" y="9"/><use href="#wave" x="18" y="18"/><use href="#wave" x="0" y="27"/><use href="#wave" x="36" y="27"/>
-</svg>

@@ -163,6 +163,29 @@ body {
   margin-left: 8px;
   color: var(--gold);
 }
+#loading {
+  position: absolute;
+  z-index: 4;
+  top: 68%;
+  right: 12%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #100e0be6;
+}
+#loading .mark {
+  font-size: 24px;
+  animation: shimmer 1s infinite alternate;
+}
+#loading progress {
+  position: static;
+  width: 100px;
+  accent-color: var(--gold);
+}
+#loading small {
+  font: 11px monospace;
+}
 #pointer {
   pointer-events: none;
   position: fixed;
@@ -297,6 +320,17 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .intro h1,
+  .intro p,
+  .heroActions {
+    animation: typeset 0.78s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+  }
+  .intro p {
+    animation-delay: 0.14s;
+  }
+  .heroActions {
+    animation-delay: 0.24s;
+  }
   @supports (animation-timeline: view()) {
     .tile,
     .bio > section,
@@ -391,6 +425,10 @@ body {
     font-size: 12px;
     padding-left: 10px;
   }
+  #loading {
+    top: 44%;
+    right: 9%;
+  }
   .caption {
     bottom: 20%;
     padding: 2px 6px;
@@ -437,278 +475,5 @@ body {
   *::before,
   *::after {
     animation: none !important;
-  }
-}
-#about {
-  grid-template-columns: 32% 1fr;
-  gap: 9vw;
-  align-items: start;
-}
-#about .identity {
-  position: sticky;
-  top: 116px;
-  align-self: start;
-}
-#about .availability {
-  margin-top: 20px;
-  font-size: 15px;
-  color: var(--dim);
-  max-width: 35ch;
-}
-.insignia {
-  width: min(240px, 86%);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  margin-top: 32px;
-  background:
-    radial-gradient(ellipse at center, #3b1709a1, #090807cf),
-    var(--hall-image, url(/assets/hall.webp)) center/cover;
-  border: 1px solid var(--rule);
-  outline: 1px solid #b693625e;
-  outline-offset: -9px;
-}
-.seal {
-  display: inline-grid;
-  place-items: center;
-  position: relative;
-  color: var(--gold);
-  height: 124px;
-  aspect-ratio: 1;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font: 62px/1 var(--display);
-  letter-spacing: -0.08em;
-  padding: 0 0.12em 0.12em 0;
-  box-shadow:
-    0 0 0 6px #120f0d,
-    0 0 0 7px #be9d6359;
-}
-.seal:after {
-  content: "";
-  position: absolute;
-  inset: -14px;
-  border: 1px dashed #ba8349;
-  border-radius: inherit;
-}
-#about .bio {
-  max-width: 850px;
-}
-.bio .story {
-  font-size: clamp(20px, 1.95vw, 31px);
-  line-height: 1.56;
-  color: var(--paper);
-  letter-spacing: -0.018em;
-}
-.bio section {
-  scroll-margin-top: 90px;
-}
-.bio section h3 {
-  font-size: clamp(38px, 4vw, 68px);
-  margin: 65px 0 28px;
-}
-.position {
-  margin-left: 23px;
-  padding: 0 0 30px 38px;
-  border-left: 1px solid var(--rule);
-}
-.position:last-child {
-  border-color: transparent;
-  padding-bottom: 0;
-}
-.position summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  margin-left: -62px;
-  font-size: clamp(15px, 1.25vw, 21px);
-}
-.position summary::-webkit-details-marker {
-  display: none;
-}
-.position summary:after {
-  content: "+";
-  margin-left: auto;
-  font-size: 25px;
-  font-weight: 300;
-  color: var(--gold);
-}
-.position[open] summary:after {
-  content: "−";
-}
-.position strong,
-.honors strong {
-  font-weight: 400;
-  display: block;
-}
-.position strong + span,
-.honors small,
-#about .position p {
-  display: block;
-  color: var(--dim);
-  font-size: 14px;
-}
-#about .position p {
-  color: var(--gold);
-  margin-top: 7px;
-}
-.monogram {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 47px;
-  height: 47px;
-  border: 1px solid #816447;
-  color: var(--gold);
-  background: #171412;
-  font: 23px/1 var(--display);
-}
-#education p {
-  border-left: 2px solid var(--wine);
-  padding-left: 18px;
-  color: var(--paper);
-}
-.gold {
-  display: block;
-  color: var(--gold);
-  margin: 8px 0 0 20px;
-}
-.stack {
-  border-top: 1px solid var(--rule);
-  padding: 20px 0;
-}
-.stack h4 {
-  font-weight: 400;
-  color: var(--gold);
-  margin-bottom: 13px;
-}
-.technologies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  padding: 0;
-  list-style: none;
-}
-.technologies li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 14px;
-}
-.technologies svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  color: #bfb5a8;
-}
-.honors {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-}
-.honors button {
-  background: linear-gradient(150deg, #211a15, #100d0c);
-  border: 1px solid var(--rule);
-  padding: 35px 12px 22px;
-  overflow-wrap: anywhere;
-}
-.honors button:hover {
-  border-color: var(--gold);
-}
-.honors .seal {
-  height: 45px;
-  font-size: 25px;
-  margin-bottom: 25px;
-}
-#documentViewer {
-  width: min(780px, 95vw);
-  padding: 24px;
-}
-#documentViewer h2 {
-  font-size: 34px;
-  margin-right: 52px;
-}
-#paper {
-  margin-top: 20px;
-  text-align: center;
-  overflow: auto;
-  max-height: 65svh;
-}
-#paper img,
-#paper canvas {
-  width: 100%;
-  display: block;
-}
-#paper .seal {
-  margin-top: 30px;
-}
-#paper p {
-  margin-bottom: 32px;
-  color: var(--gold);
-}
-.pager:not(:empty) {
-  position: sticky;
-  top: 0;
-  background: #191716;
-  padding: 10px;
-}
-.pager button {
-  padding: 8px 16px;
-  color: var(--gold);
-}
-#documentLink {
-  margin-top: 10px;
-}
-@media (max-width: 900px), (max-height: 610px) {
-  #about .identity {
-    position: static;
-  }
-  .insignia {
-    width: 170px;
-  }
-  .insignia .seal {
-    height: 84px;
-    font-size: 40px;
-  }
-}
-@media (max-width: 720px) {
-  .bio section h3 {
-    margin: 40px 0 20px;
-  }
-  .technologies {
-    gap: 12px;
-  }
-  .technologies li {
-    font-size: 13px;
-  }
-  .honors {
-    gap: 8px;
-  }
-  .honors button {
-    font-size: 14px;
-  }
-  .honors small {
-    font-size: 12px;
-  }
-  .resume {
-    margin-right: 14px;
-    font-size: 14px;
-  }
-  .position summary {
-    gap: 12px;
-  }
-  .insignia {
-    margin: 22px 0 0;
-  }
-  .bio .story {
-    font-size: 18px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .position[open] p,
-  .honors button:hover .seal {
-    animation: typeset 0.4s ease both;
   }
 }

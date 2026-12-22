@@ -4,4 +4,3 @@ dist/
 .vercel/
 coverage/
 *.log
-public/assets/hall-small.webp

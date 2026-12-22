@@ -1,32 +1,25 @@
-import { record } from "./metrics.js";
-import { visit } from "./visit.js";
-import { loadContent, studyPath } from "./published.js";
+import { defaults } from "./content.js";
 import { populate } from "./profile.js";
-import { garden } from "./garden.js";
 let renderScene;
 import "./contact.js";
-import { navigation } from "./navigation.js";
+import {navigation} from "./navigation.js";
 navigation();
-const params = new URLSearchParams(location.search);
-const recruiterStart = params.get("view") === "recruiter";
-function supportsScene() {
-  return (
-    navigator.onLine &&
-    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !navigator.connection?.saveData &&
-    !["slow-2g", "2g"].includes(navigator.connection?.effectiveType) &&
-    !params.has("lite") &&
-    (params.has("full") ||
-      ((navigator.deviceMemory || 8) > 2 && (navigator.hardwareConcurrency || 4) > 2))
-  );
+async function loadContent() {
+  try {
+    const res = await fetch("/api/content", { signal: AbortSignal.timeout(3800) });
+    if (res.ok) {
+      const published = await res.json();
+      if (published.projects?.length) return published;
+    }
+  } catch {
+    /* A static build always has a complete local edition. */
+  }
+  return defaults;
 }
-// Start fetching the renderer alongside the published content.
-const fetchScene = () => import("./scene.js").catch(() => null);
-const preloadScene = !recruiterStart && supportsScene() ? fetchScene() : null;
 const data = await loadContent();
 const { projects } = data;
 populate(data);
-
+document.querySelector("#first").remove();
 const $ = (selector) => document.querySelector(selector);
 const hall = $(".hall"),
   stage = $(".stage"),
@@ -36,15 +29,6 @@ const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
 );
 const count = projects.length;
-garden(stage, move);
-const card = $("#placard");
-card.querySelector("button").onclick = () => showDetail(plateIndex);
-$("#endResume").href = data.profile.resume;
-$("#signoff").textContent = "Let’s build something together.";
-$("#replay").onclick = () => {
-  if (!reduced.matches) stage.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 950 });
-};
-dialog.addEventListener("close", () => $("#previewClip").replaceChildren());
 const number = (value) => String(value).padStart(2, "0");
 const clamp = (value) => Math.max(0, Math.min(value, 1));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -54,21 +38,6 @@ function artwork(project) {
   const art = document.createElement("span");
   art.className = project.cover === "/assets/vibin.webp" ? "art vibin" : "art";
   const img = new Image();
-  img.onload = () => img.classList.add("loaded");
-  img.decoding = "async";
-  img.onerror = () => {
-    img.hidden = true;
-    art.classList.add("unavailable");
-    art.append(document.createTextNode(project.name));
-  };
-  if (
-    import.meta.env.PROD &&
-    /^\/assets\/(vibin|guard|study|studio|search)\.webp$/.test(project.cover)
-  ) {
-    img.sizes = "(max-width:720px) 60vw, 38vw";
-    img.srcset =
-      project.cover.replace(".webp", "-small.webp") + " 492w, " + project.cover + " 828w";
-  }
   img.src = project.cover;
   img.alt = "";
   img.draggable = false;
@@ -81,8 +50,6 @@ let selected = 0;
 function showDetail(index) {
   selected = (index + count) % count;
   const project = projects[selected];
-  record("project-" + project.id);
-  window.dispatchEvent(new Event("paper-open"));
   $("#detailArt").replaceChildren(artwork(project));
   $("#projectState").textContent = project.category + " / " + project.status;
   $("#problem").textContent = project.problem;
@@ -113,45 +80,9 @@ function showDetail(index) {
         " · Updated " +
         new Date(repo.pushed_at).toLocaleDateString("en-GB");
   });
-  $("#caseLink").href = studyPath(project.id);
   $("#detailTitle").textContent = project.name;
   $("#description").textContent = project.description;
-  $("#tech").replaceChildren(
-    ...project.tech.split("·").map((name) => {
-      const chip = document.createElement("span");
-      chip.textContent = name.trim();
-      chip.dataset.mark =
-        {
-          React: "⚛",
-          JavaScript: "JS",
-          TypeScript: "TS",
-          Python: "Py",
-          HTML: "<>",
-          CSS: "#",
-          Firebase: "F",
-          Vite: "V",
-        }[chip.textContent] || chip.textContent.slice(0, 2);
-      return chip;
-    }),
-  );
-  const clips = $("#previewClip");
-  clips.replaceChildren();
-  const url =
-    project.video ||
-    (project.id === "studio" && project.screenshot === "/assets/studio-screen.webp"
-      ? "/assets/studio.mp4"
-      : "");
-  if (url) {
-    const clip = document.createElement("video");
-    clip.muted = true;
-    clip.playsInline = true;
-    clip.controls = true;
-    clip.preload = "none";
-    clip.poster = project.screenshot || project.cover;
-    clip.src = url;
-    clip.setAttribute("aria-label", project.name + " demo");
-    clips.append(clip);
-  }
+  $("#tech").textContent = project.tech;
   $("#source").href = "https://github.com/sudo-charan/" + project.repo;
   if (!dialog.open) dialog.showModal();
   if (!reduced.matches)
@@ -180,86 +111,36 @@ document.querySelectorAll("[data-move]").forEach((button) => {
   button.onclick = () => showDetail(selected + Number(button.dataset.move));
 });
 
-// The title and caption follow the projected edges in both renderers.
-const plate = $("#labelCard");
-function positionPlate(left, top, right, bottom) {
-  plate.style.transform = "translate3d(" + left + "px," + top + "px,0)";
-  plate.style.width = Math.max(0, right - left) + "px";
-  plate.style.height = Math.max(0, bottom - top) + "px";
-}
-let plateIndex = -1;
-function describe(index) {
-  if (index === plateIndex && plate.dataset.layout === String(portrait.matches)) return;
-  plate.dataset.layout = String(portrait.matches);
-  plateIndex = index;
-  const project = projects[index];
-  plate.querySelector("strong").textContent = project.name;
-  card.classList.toggle("west", index % 2 === 0);
-  card.querySelector("div").textContent = project.tech;
-  const summary = project.description.split(/(?<=[.!?])\s+/)[0];
-  card.querySelector("p").textContent = summary;
-  plate.querySelector("span").textContent =
-    summary.length > 88 && !portrait.matches ? project.category + " / " + project.tech : summary;
-  plate.setAttribute("aria-label", "Open " + project.name);
-}
 const frames = projects.map((project, i) => {
   const stop = document.createElement("div");
   stop.id = "frame-" + project.id;
   stop.style.position = "absolute";
   hall.prepend(stop);
   const tick = document.createElement("a");
-
-  tick.title = project.name;
   tick.href = "#" + stop.id;
   tick.setAttribute("aria-label", project.name);
   const name = document.createElement("span");
   name.textContent = project.name;
-  const thumb = new Image();
-  thumb.alt = "";
-  thumb.src = project.screenshot || project.cover;
-  thumb.decoding = "async";
-  tick.append(thumb, name);
-  tick.addEventListener("click", (event) => {
-    if (!step || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    travel((i + 1) * step);
-  });
+  tick.append(name);
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
-  tile.className = "tile";
-  tile.dataset.cursor = "Open";
+  tile.className = "tile";tile.dataset.cursor="Open";
   tile.append(artwork(project));
-  tile.querySelector("img").loading = "lazy";
   const label = document.createElement("span");
   label.className = "row";
   const category = document.createElement("small");
   category.textContent = project.category;
   label.append(name.cloneNode(true), category);
-  const info = document.createElement("span");
-  info.className = "peek";
-  info.textContent = project.tech;
-  tile.querySelector(".art").append(info);
-  if (project.screenshot) {
-    const preview = new Image();
-    preview.alt = "";
-    preview.className = "projectShot";
-    preview.loading = "lazy";
-    preview.src = project.screenshot;
-    preview.onerror = () => preview.remove();
-    tile.querySelector(".art").append(preview);
-  }
   tile.append(label);
   $(".grid").append(tile);
 
   const frame = document.createElement("button");
-  frame.className = "frame";
-  frame.dataset.cursor = "Open";
+  frame.className = "frame";frame.dataset.cursor="Open";
   frame.setAttribute("aria-label", "Open " + project.name);
   frame.tabIndex = -1;
-  const exhibit = project.screenshot ? { ...project, cover: project.screenshot } : project;
-  frame.append(artwork(exhibit));
-  const reflection = artwork(exhibit);
+  frame.append(artwork(project));
+  const reflection = artwork(project);
   reflection.classList.add("reflection");
   $(".frames").append(reflection, frame);
   tile.onclick = frame.onclick = () => showDetail(i);
@@ -275,11 +156,10 @@ const intro = $(".intro"),
   caption = $(".caption"),
   explore = $(".explore");
 function layout() {
-  cancelTravel();
   width = stage.clientWidth;
   height = stage.clientHeight;
-  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.95 : 1.15));
-  hall.style.height = height + step * (count + 1) + "px";
+  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.68 : 0.8));
+  hall.style.height = height + step * count + "px";
   frames.forEach(({ stop }, i) => (stop.style.top = step * (i + 1) + "px"));
   render();
 }
@@ -291,7 +171,7 @@ function render() {
   const progress = step ? Math.min(count, Math.max(0, scrollY / step)) : 0;
   const focus = ease(clamp(progress));
   const roomHeight = height * (mobile ? 0.7 : 1);
-  const maxWidth = Math.min(width * (mobile ? 0.78 : 0.45), height * (mobile ? 0.54 : 0.79));
+  const maxWidth = Math.min(width * (mobile ? 0.87 : 0.58), height * (mobile ? 0.83 : 1.04));
   const opening = mobile
     ? [
         [0.625, 0.49, 0.66],
@@ -299,9 +179,9 @@ function render() {
         [0.4, 0.59, 0.18],
       ]
     : [
-        [0.794, 0.34, 0.288],
-        [0.51, 0.39, 0.166],
-        [0.638, 0.425, 0.12],
+        [0.775, 0.403, 0.337],
+        [0.501, 0.45, 0.171],
+        [0.617, 0.493, 0.124],
       ];
   const fade = clamp(1 - progress * 1.75);
   intro.style.opacity = fade;
@@ -309,31 +189,10 @@ function render() {
   $(".shadow").style.opacity = mobile ? 1 : fade;
   $(".print").style.transform = "scale(" + (1 + progress * 0.095) + ")";
   $(".room").style.opacity = 1 - 0.3 * focus;
-  const ending = step ? clamp(scrollY / step - count) : 0;
-  const finale = $("#finale");
-  stage.exitProgress = ending;
-  $("#skipHall").hidden = progress < 0.65 || ending > 0.45;
-  $(".rail").inert = ending >= 0.5;
-  finale.hidden = !ending;
-  finale.inert = ending < 0.5;
-  finale.style.opacity = ease(ending);
-  finale.style.setProperty("--rise", (1 - ease(ending)) * 48 + "px");
   const current = Math.round(progress) - 1;
-  const introFrame = current < 0;
-  describe(Math.max(0, current));
-  caption.hidden = introFrame || ending >= 0.5;
-  plate.hidden = ending >= 0.5 || (introFrame && (mobile || width < 850 || height < 520));
-  plate.classList.toggle("opening", introFrame);
-  const opacity = 1 - ease(clamp(2 * Math.abs(progress - Math.round(progress))));
-  plate.style.opacity = opacity;
-  card.hidden = introFrame || ending >= 0.5 || reduced.matches;
-  card.style.opacity = opacity * (1 - ease(clamp(ending * 2)));
-  card.inert = !!travelling || opacity < 0.5 || ending > 0.2;
-  plate.inert = !!travelling || opacity < 0.35 || !!ending;
-  stage.classList.toggle("viewing", !introFrame && ending < 0.5);
   if (current !== active || !step) {
     active = current;
-
+    caption.hidden = active < 0;
     explore.hidden = active >= 0;
     frames.forEach(({ tick }, i) => {
       if (i === active) tick.setAttribute("aria-current", "true");
@@ -345,7 +204,7 @@ function render() {
     }
   }
   if (renderScene && stage.classList.contains("immersive") && !reduced.matches) {
-    if (ending < 1 && !document.hidden) renderScene(progress, mobile);
+    renderScene(progress, mobile);
     return;
   }
   frames.forEach(({ frame, reflection }, i) => {
@@ -364,14 +223,10 @@ function render() {
       focus,
     );
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
-    const x =
-      width *
-      mix(start[0], 0.5 + side * ((mobile ? shift * 0.89 : 0.22 * scale) + retreat * 1.25), focus);
+    const x = width * mix(start[0], 0.5 + side * (shift * 0.89 + retreat * 1.25), focus);
     const y =
-      roomHeight *
-      mix(start[1], (mobile ? 0.53 : 0.45) + 0.04 * depth * scale - 0.07 * retreat, focus);
-    if (i === plateIndex) positionPlate(x - w / 2, y - w * 0.28125, x + w / 2, y + w * 0.28125);
-    const angle = mix(-side * 8, -side * 18 * clamp(depth + retreat), focus);
+      roomHeight * mix(start[1], (mobile ? 0.58 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
+    const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
     const light = mix(i === 0 ? 1 : i === 1 ? 0.68 : 0.45, 1 - 0.64 * clamp(depth), focus);
     const opacity = clamp((3.6 - distance) * 2) * clamp(1 - retreat * 1.4);
     const transform =
@@ -384,14 +239,7 @@ function render() {
       transform,
       opacity,
       zIndex: 10 - i,
-      filter:
-        "blur(" +
-        (depth > 0 ? Math.min(depth, 1) * focus * 1.6 : 0) +
-        "px) brightness(" +
-        light * ({ soft: 0.75, bright: 1.2 }[data.gallery?.light] || 1) +
-        ") grayscale(" +
-        clamp(depth - 1 + focus) +
-        ")",
+      filter: "brightness(" + light + ") grayscale(" + clamp(depth - 1 + focus) + ")",
       pointerEvents: opacity > 0.6 ? "auto" : "none",
     });
     frame.style.setProperty("--lines", i === 0 && progress < 1 ? 0.08 : clamp(depth));
@@ -404,66 +252,16 @@ function render() {
     });
   });
 }
-// A fixed travel time keeps a fast wheel or repeated key from racing past the art.
-let travelling = 0,
-  queuedStep = 0;
-function cancelTravel() {
-  cancelAnimationFrame(travelling);
-  travelling = 0;
-  queuedStep = 0;
-}
-function inGallery() {
-  return (
-    step &&
-    !document.body.classList.contains("recruiter") &&
-    !document.querySelector("dialog[open]") &&
-    scrollY <= step * (count + 1) + 2
-  );
-}
-function travel(target) {
-  cancelTravel();
-  if (!step || reduced.matches) {
-    scrollTo({ top: target, behavior: "instant" });
-    return;
-  }
-  const start = scrollY,
-    distance = target - start;
-  if (Math.abs(distance) < 1) return;
-  const duration = Math.max(850, (1500 * Math.abs(distance)) / step);
-  const began = performance.now();
-  function advance(now) {
-    const t = clamp((now - began) / duration);
-    scrollTo({ top: Math.round(start + distance * ease(t)), behavior: "instant" });
-    travelling = t < 1 ? requestAnimationFrame(advance) : 0;
-    if (!travelling) render();
-    if (!travelling && queuedStep) {
-      const next = queuedStep;
-      queuedStep = 0;
-      if (inGallery()) move(next);
-    }
-  }
-  travelling = requestAnimationFrame(advance);
-  plate.inert = card.inert = true;
-}
 function move(delta) {
-  if (!step || travelling) return;
-  const next = Math.round(scrollY / step) + delta;
-  if (next > count + 1) $("#work").scrollIntoView();
-  else travel(Math.max(0, next) * step);
+  if (!step) return;
+  const next = active + 1 + delta;
+  if (next > count) $("#work").scrollIntoView();
+  else window.scrollTo(0, Math.max(0, next) * step);
 }
 explore.onclick = () => move(1);
-plate.onclick = () => {
-  if (renderScene && stage.classList.contains("immersive") && !reduced.matches)
-    renderScene.inspect(plateIndex);
-  else showDetail(plateIndex);
-};
 $("#inspect").onclick = () => showDetail(active);
 document.querySelectorAll("[data-step]").forEach((button) => {
-  button.onclick = () => {
-    const delta = Number(button.dataset.step);
-    if (travelling) queuedStep = delta;
-    else move(delta);
-  };
+  button.onclick = () => move(Number(button.dataset.step));
 });
 document.addEventListener("keydown", (event) => {
   if (
@@ -475,25 +273,10 @@ document.addEventListener("keydown", (event) => {
   )
     return;
   const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-  if (
-    !dialog.open &&
-    step &&
-    scrollY <= step * (count + 1) &&
-    ["PageDown", "PageUp"].includes(event.key) &&
-    !document.querySelector("dialog[open]") &&
-    !document.body.classList.contains("recruiter")
-  ) {
-    event.preventDefault();
-    if (!event.repeat) move(event.key === "PageDown" ? 1 : -1);
-    return;
-  }
   if (!delta) return;
-  if (document.body.classList.contains("recruiter") && !dialog.open) return;
+  if (document.body.classList.contains("recruiter") && !dialog.open)return;
   if (dialog.open) showDetail(selected + delta);
-  else if (inGallery()) {
-    event.preventDefault();
-    if (!event.repeat) move(delta);
-  }
+  else if (scrollY <= step * count && step) move(delta);
 });
 window.addEventListener(
   "scroll",
@@ -505,115 +288,36 @@ window.addEventListener(
   },
   { passive: true },
 );
-// Treat a stream of wheel/trackpad momentum as one deliberate gesture.
-let lastWheel = -Infinity,
-  wheelConsumed = false,
-  wheelAmount = 0;
-window.addEventListener(
-  "wheel",
-  (event) => {
-    if (event.ctrlKey || event.target.closest("dialog") || !inGallery()) return;
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const now = performance.now();
-    if (now - lastWheel > 210) {
-      wheelConsumed = false;
-      wheelAmount = 0;
-    }
-    lastWheel = now;
-    const down = event.deltaY > 0;
-    if (
-      !travelling &&
-      !wheelConsumed &&
-      ((down && scrollY >= step * (count + 1) - 2) || (!down && scrollY <= 0))
-    )
-      return;
-    event.preventDefault();
-    if (wheelConsumed || travelling) {
-      wheelConsumed = true;
-      return;
-    }
-    wheelAmount += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
-    if (Math.abs(wheelAmount) >= 25) {
-      wheelConsumed = true;
-      move(Math.sign(wheelAmount));
-    }
-  },
-  { passive: false },
-);
-document.addEventListener(
-  "click",
-  (event) => {
-    const link = event.target.closest("a");
-    if (link && !link.closest(".rail")) cancelTravel();
-  },
-  true,
-);
-window.addEventListener("hashchange", cancelTravel);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) cancelTravel();
-});
 window.addEventListener("resize", layout);
 reduced.addEventListener("change", layout);
 layout();
 
-const curtain = $("#loading");
-function reveal() {
-  if (curtain.inert) return;
-  curtain.inert = true;
-  curtain.classList.add("ready");
-  setTimeout(() => curtain.remove(), 940);
-}
-async function initScene() {
-  const percentage = curtain.querySelector("#loaded");
-  const meter = curtain.querySelector("progress");
-  if (!supportsScene()) {
-    reveal();
-    return;
-  }
-  const deadline = setTimeout(reveal, 4200);
-  // Let visitors navigate immediately while the scene finishes in the background.
-  const skip = new AbortController();
-  window.addEventListener("scroll", reveal, {
-    once: true,
-    passive: true,
-    signal: skip.signal,
-  });
-  try {
-    const renderer = await (preloadScene || fetchScene());
-    if (!renderer) return;
-    const draw = await renderer.createScene(
-      stage,
-      projects,
-      showDetail,
-      (value) => {
-        meter.value = value;
-        percentage.textContent = Math.round(value * 100) + "%";
-      },
-      data.gallery,
-      positionPlate,
-    );
-    if (!draw) return;
-    renderScene = draw;
-    stage.classList.add("immersive");
-    render();
-    if (curtain.inert && !reduced.matches)
-      stage.querySelector(".webgl").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  } catch {
-    stage.classList.remove("immersive");
-    stage.querySelector(".webgl")?.remove();
-    renderScene = null;
-    render();
-  } finally {
-    clearTimeout(deadline);
-    skip.abort();
-    reveal();
+function initScene() {
+  if (
+    !reduced.matches &&
+    !navigator.connection?.saveData &&
+    !new URLSearchParams(location.search).has("lite")
+  ) {
+    const meter = $("progress"), load=$("#loading");
+    load.hidden=false;
+    const timeout=setTimeout(()=>load.hidden=true,3500);
+    import("./scene.js")
+      .then(({ createScene }) =>
+        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.lastElementChild.textContent=Math.round(100*value)+"%"}),
+      )
+      .then((draw) => {
+        if (!draw) return;
+        renderScene = draw;
+        stage.classList.add("immersive");
+        render();
+      })
+      .catch(() => stage.classList.remove("immersive"))
+      .finally(()=>{clearTimeout(timeout); load.hidden=true});
   }
 }
-if (!recruiterStart) initScene();
-else {
-  reveal();
-  $("#recruiter").addEventListener(
+if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
+else
+  document.querySelector("#recruiter").addEventListener(
     "click",
     () =>
       requestAnimationFrame(() => {
@@ -622,73 +326,58 @@ else {
       }),
     { once: true },
   );
+// Opt-in ambient chord. Pause it whenever the page is in the background.
+let audio, gain;
+const sound = $("#sound");
+if (!window.AudioContext) sound.hidden = true;
+function volume() {
+  if (!gain) return;
+  const audible = sound.getAttribute("aria-pressed") === "true" && !document.hidden;
+  gain.gain.setTargetAtTime(audible ? 0.019 : 0, audio.currentTime, 0.22);
 }
-import "./atmosphere.js";
-// Swipes also advance one stop, including quick vertical flicks.
-let startTouch,
-  swipeConsumed = false;
+sound.onclick = () => {
+  if (!audio) {
+    audio = new AudioContext();
+    gain = audio.createGain();
+    gain.gain.value = 0;
+    gain.connect(audio.destination);
+    for (const frequency of [110, 164.81, 220.3, 277.18]) {
+      const note = audio.createOscillator();
+      note.frequency.value = frequency;
+      note.connect(gain);
+      note.start();
+    }
+  }
+  audio.resume();
+  const on = sound.getAttribute("aria-pressed") !== "true";
+  sound.setAttribute("aria-pressed", String(on));
+  sound.textContent = on ? "Sound on" : "Sound off";
+  volume();
+};
+document.addEventListener("visibilitychange", volume);
+
+// Vertical touch movement stays native. Horizontal swipes move one gallery stop.
+let startTouch;
 stage.addEventListener(
   "touchstart",
   (event) => {
     const t = event.touches[0];
     startTouch =
-      event.touches.length === 1 &&
-      inGallery() &&
-      !event.target.closest("nav, #finale a, button:not(#labelCard)")
-        ? [t.clientX, t.clientY]
-        : null;
-    swipeConsumed = false;
+      event.touches.length === 1 && !event.target.closest("nav") ? [t.clientX, t.clientY] : null;
   },
   { passive: true },
 );
 stage.addEventListener(
-  "touchmove",
+  "touchend",
   (event) => {
-    if (!startTouch || event.touches.length !== 1) return;
-    const t = event.touches[0],
+    if (!startTouch) return;
+    const t = event.changedTouches[0],
       dx = t.clientX - startTouch[0],
       dy = t.clientY - startTouch[1];
-    if (
-      !swipeConsumed &&
-      !travelling &&
-      ((dy < 0 && scrollY >= step * (count + 1) - 2) || (dy > 0 && scrollY <= 0)) &&
-      Math.abs(dy) > Math.abs(dx)
-    )
-      return;
-    if (event.cancelable) event.preventDefault();
-    if (!swipeConsumed && Math.max(Math.abs(dx), Math.abs(dy)) > 35) {
-      swipeConsumed = true;
-      move(Math.sign(Math.abs(dx) > Math.abs(dy) ? -dx : -dy));
-    }
+    startTouch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
   },
-  { passive: false },
+  { passive: true },
 );
-for (const type of ["touchend", "touchcancel"])
-  stage.addEventListener(
-    type,
-    () => {
-      startTouch = null;
-    },
-    { passive: true },
-  );
 import { tools } from "./tools.js";
 tools(data, showDetail);
-import { features } from "./features.js";
-function jump(i) {
-  if (!step) {
-    showDetail(i);
-    return false;
-  }
-  travel((i + 1) * step);
-  return true;
-}
-features(data, jump);
-visit(projects, jump);
-if (import.meta.env.PROD && "serviceWorker" in navigator && !navigator.connection?.saveData) {
-  const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
-  if (document.readyState === "complete") setTimeout(register, 3500);
-  else addEventListener("load", () => setTimeout(register, 3500), { once: true });
-}
-
-import { applySEO } from "./seo.js";
-applySEO(data);

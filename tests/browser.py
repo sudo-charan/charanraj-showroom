@@ -5,7 +5,6 @@ url=os.environ.get('LOCAL_TEST_URL','http://127.0.0.1:4173/')
 def mock(route):
  r=route.request
  if r.url.endswith('/api/admin'):
-  if r.method=='POST' and r.post_data_json['action']=='analytics':return route.fulfill(json={})
   if r.method=='GET':return route.fulfill(json={'data':data,'version':'','messages':[]})
   assert r.post_data_json['action']=='publish'
   return route.fulfill(json={'version':'test','data':r.post_data_json['data']})
@@ -20,7 +19,7 @@ with sync_playwright() as p:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.set_default_timeout(4500)
   page.route('**/api/*',mock)
-  page.goto(url+'showroom/?lite=1')
+  page.goto(url+'?lite=1')
   page.add_style_tag(content=':root{scroll-behavior:auto}')
   page.locator('.tile').first.wait_for()
   page.evaluate('document.fonts.ready')

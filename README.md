@@ -26,37 +26,6 @@ Open [/admin](https://charanraj-showroom.vercel.app/admin) on production. Only t
 
 ## Architecture
 
-Vite builds the gallery, dashboard and case study template into `dist`. The build then generates individual project pages, the sitemap and the QR image. Three.js loads on demand. The static and CSS view covers reduced motion, save-data and unavailable WebGL. The model and content defaults live in `assistant.js` and `content.js`. The initial résumé is a separate PDF, so replace it after a significant career update. The GitHub integration fetches public repository metadata and the public contribution calendar. Both are cached for one hour. When GitHub is unavailable, the profile link stays visible.
+Vite builds two HTML entries into `dist`. Three.js loads on demand. The static and CSS view covers reduced motion, save-data and unavailable WebGL. The model and content defaults live in `assistant.js` and `content.js`. The initial résumé is a separate PDF, so replace it after a significant career update. The GitHub integration only fetches public repository metadata, cached for one hour.
 
 The gallery takes inspiration from [Ryoku Showroom](https://ryoku.dev/showroom). The illustrated covers and hall were generated for this portfolio. Project screenshots are separate from the art. Grenze Gotisch and Geologica are hosted locally with their SIL Open Font Licenses.
-
-
-## Exploring the gallery
-
-Use Ctrl or Command + K or the search icon for commands, project pages, lighting and theme controls. Automatic lighting follows the visitor’s clock, with daylight from 07:00 until 18:00. A guided tour visits each project and stops on manual input. Reduced motion uses the manual project viewer. The digital card contains public profile links and a QR code for the production portfolio.
-
-Edit the five project narratives in `studies.js`. Production builds read the public portfolio record from the dashboard for the static pages, gallery fallback and sitemap. Redeploy after changing project IDs or metadata. Local builds use `content.js`. New dashboard projects without generated pages use the shared case study template. Replace the production URL in the source when moving domains.
-
-Run `python tests/features.py` against the local build for the tour, palette, comparison, journey, card download, PDF viewer and all five project pages. Like the other browser tests this uses mocked APIs.
-
-## Studio and operations
-
-The full directory opens with M. It links to /recruiter and /blog. Interview requests open the existing private contact form with a proposed time. The owner confirms manually. A lightweight public edition is cached after visiting the gallery online. The offline cache excludes API data, admin pages, uploaded media and video.
-
-Under Security in /admin, enroll an authenticator and keep a private recovery copy of the setup key before confirming. Enrollment is optional until the owner completes it. After enrollment a new sign-in needs the key and a fresh code. Sessions last 30 minutes and a new login replaces the previous session. A single authenticator is supported. The studio logs successful operations and keeps the last five pre-save copies of the portfolio and blog in the same private Blob store. Loading a backup creates a draft for review. Media and inbox data are outside this history.
-
-Under Blog, create an article with a unique lowercase slug. Add headings with ## on a new paragraph. Save articles with Published unchecked for private drafts. Only published records are sent to the public reader. The two bundled posts appear until you save a custom collection. Portfolio and blog edits are saved independently.
-
-Every build runs the tests. CI also audits dependencies, builds the site and checks generated pages. A weekly scheduled run probes production routes. Admin, contact and analytics requests also use shared storage counters. The inbox has persistent capacity limits.
-
-## Museum, studio and privacy
-
-Open /museum to enter the first-person rooms. Drag to turn, use WASD or the on-screen arrows to move and select an exhibit to inspect it. Cinema enables bloom and depth of field. The rose window is an original Blender mesh. Rebuild it with `blender -b -P art/window.py`. Desktop reflections, a worker-generated wood texture and a DXT1 marble map are enabled where supported. Offline mode covers the main portfolio, not this additional WebGL view.
-
-The studio Overview aggregates 30 days of UTC page views, browser-tab sessions, résumé download clicks, project opens and average Web Vitals. A visitor can opt out with Do Not Track or Global Privacy Control. No persistent visitor ID is created. The abuse controls use short-lived buckets with hashed network identifiers. These measurements are best effort and may be incomplete.
-
-Use Security to generate one-time recovery codes after setting up an authenticator. Provide a fresh code to replace the current set. Sign in with your owner key plus one recovery code if necessary. Keep your authenticator recovery key separately. Alerts appear in the dashboard on login. The inbox can be archived and replies open your email client.
-
-Use Download encrypted ZIP in Security with a unique passphrase. Save the archive independently of the hosting account. It includes the portfolio draft, articles and referenced uploaded media. It excludes authentication data, history and inbox messages. This is a manual export. Restore individual records through the studio. Media cleanup requires explicit confirmation and excludes references in published content and the five most recent portfolio backups. SEO fields affect browser metadata on the next content refresh and static metadata after a production build.
-
-Run tests/studio.py with the production build served locally on port 4173 and CHROMIUM_PATH pointing to Chromium. Tests use isolated data.
