@@ -2,24 +2,20 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const set = (node, property, value) => node.style.setProperty(property, value);
 
-export function prepareInkMural(finale) {
+export function prepareInkMural(mural) {
   // Native lazy loading initially avoids competing with the 3D scene.
   // Warm the final artwork as the visitor approaches the last exhibit.
-  if (finale.dataset.inkPrepared) return;
-  finale.dataset.inkPrepared = "true";
-  finale.querySelectorAll(".ink-dragon img").forEach(img => { img.loading = "eager"; });
+  if (mural.dataset.inkPrepared) return;
+  mural.dataset.inkPrepared = "true";
+  mural.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
 }
 
-export function initInkMural(finale, passage) {
-  const mural = finale.querySelector(".ink-dragon");
-  const toggle = finale.querySelector(".ink-toggle");
-  const instruction = finale.querySelector(".ink-instruction");
-  if (matchMedia("(pointer: coarse)").matches) instruction.textContent = "Touch the artwork to reveal color.";
+export function initInkMural(mural, passage, toggle) {
   let pointerFrame = 0, target;
 
   const drawLens = () => {
     pointerFrame = 0;
-    if (!target || finale.hidden || finale.inert) return;
+    if (!target || mural.hidden || mural.inert) return;
     const bounds = mural.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const lens = mural.querySelector(".ink-lens").getBoundingClientRect();
@@ -35,7 +31,7 @@ export function initInkMural(finale, passage) {
     }
   };
   function aim(event) {
-    if (finale.hidden || finale.inert || mural.classList.contains("ink-all")) return;
+    if (mural.hidden || mural.inert || mural.classList.contains("ink-all")) return;
     if (event.pointerType === "touch" && event.type === "pointermove" && !event.buttons) return;
     target = { clientX: event.clientX, clientY: event.clientY };
     if (!pointerFrame) pointerFrame = requestAnimationFrame(drawLens);
@@ -46,7 +42,8 @@ export function initInkMural(finale, passage) {
   toggle.addEventListener("click", () => {
     const on = mural.classList.toggle("ink-all");
     toggle.setAttribute("aria-pressed", String(on));
-    toggle.textContent = on ? "Back to ink" : "Reveal all color";
+    toggle.textContent = on ? "Back to ink" : "Reveal color";
+    window.dispatchEvent(new Event("museum-wall-color"));
   });
 
   // The second mural's lens follows scroll progress, only while it is visible.

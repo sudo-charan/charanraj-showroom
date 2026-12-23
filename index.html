@@ -64,6 +64,12 @@
             <div id="first" aria-hidden="true" class="art vibin">
               <img src="/assets/vibin.webp" fetchpriority="high" alt="" />
             </div>
+            <div id="dragonWallBackdrop" hidden aria-hidden="true"></div>
+            <div class="ink-mural ink-dragon" id="dragonWallPreview" hidden aria-hidden="true">
+              <img class="ink-monochrome" src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" />
+              <div class="ink-color"><img src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" /></div>
+              <span class="ink-lens"></span>
+            </div>
           </div>
           <div class="grain"></div>
           <div class="shadow"></div>
@@ -75,22 +81,11 @@
           <article id="placard" hidden aria-label="Exhibit information">
             <p></p><small></small><button type="button">View project <i class="arrow"></i></button>
           </article>
-          <section id="finale" hidden aria-label="End of showroom">
-            <div class="ink-mural ink-dragon" id="dragonMural" aria-hidden="true">
-              <img class="ink-monochrome" src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" />
-              <div class="ink-color"><img src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" /></div>
-              <div class="ink-current"></div>
-              <span class="ink-lens"></span>
-            </div>
-            <div class="farewell">
-              <div class="finale-heading"><h2>Thank you for exploring.</h2><small class="ink-instruction">Move across the artwork to reveal color.</small></div>
-              <div class="finale-controls">
-                <button class="ink-toggle" id="inkToggle" type="button" aria-pressed="false" aria-controls="dragonMural">Reveal all color</button>
-                <nav aria-label="Continue exploring"><a href="#work">All projects</a><button id="replay">Replay gallery</button></nav>
-                <div class="finalActions"><a href="#contact">Get in touch <i class="arrow"></i></a><a class="resume" download="Charanraj-M.pdf">Download résumé</a></div>
-              </div>
-            </div>
-          </section>
+          <nav id="chamberControls" hidden aria-label="Dragon mural controls">
+            <button class="ink-toggle" id="inkToggle" type="button" aria-pressed="false">Reveal color</button>
+            <button id="replay" type="button">Replay</button>
+            <a class="line" href="#work">All projects <i class="arrow down"></i></a>
+          </nav>
           <a id="galleryExit" class="line" href="#work" hidden>All projects <i class="arrow down"></i></a>
           <div class="caption" hidden>
             <span id="counter"></span>

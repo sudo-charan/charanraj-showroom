@@ -1,5 +1,6 @@
 import { architecture, floorMap, mirrorFloor, beam } from "./museum.js";
 import * as T from "three";
+import { createDragonChamber } from "./dragon-chamber.js";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
 const pitch = 8,
@@ -47,6 +48,9 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     relief.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
   }
   architecture(scene, stone, metal, pitch, projects.length,relief);
+  const chamber=createDragonChamber(scene,projects.length,pitch,stone,metal,relief);
+  const inkToggle=document.querySelector("#inkToggle");
+  let wallPointer=null;
   const marble = floorMap(length);
   const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
   const rays = beam(scene);
@@ -184,6 +188,7 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
       .index;
   }
   canvas.onclick = (e) => {
+    if ((stage.exitProgress||0)>.35) return;
     const i = pick(e);
     if (i === undefined || zoom) return;
     if (quality <= 0.56) {
@@ -193,10 +198,23 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     zoom = { index: i, at: performance.now() };
     schedule();
   };
+  const aimWall=e=>{
+    if ((stage.exitProgress||0)<.18) return;
+    wallPointer={clientX:e.clientX,clientY:e.clientY};
+    schedule();
+  };
   canvas.onpointermove = (e) => {
+    if ((stage.exitProgress||0)>.18) {delete canvas.dataset.cursor;aimWall(e);return;}
+    delete canvas.dataset.wallHit;
     if (pick(e) !== undefined) canvas.dataset.cursor = "Open";
     else delete canvas.dataset.cursor;
   };
+  canvas.addEventListener("pointerdown",aimWall,{passive:true});
+  canvas.addEventListener("pointerleave",e=>{
+    // Touch pointers leave immediately after a tap; keep the chosen reveal UV.
+    if(e.pointerType==="touch")return;
+    wallPointer=null;delete canvas.dataset.wallHit;
+  },{passive:true});
   canvas.setAttribute("aria-hidden", "true");
   canvas.className = "webgl";
   stage.insertBefore(canvas, stage.querySelector(".shadow"));
@@ -250,6 +268,7 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     schedule();
   });
   window.addEventListener("museum-light", schedule);
+  window.addEventListener("museum-wall-color",schedule);
   const move = (e) => {
     if (e.pointerType !== "mouse" || small || scrollY > stage.parentNode.offsetHeight) return;
     pan = (e.clientX / width - 0.5) * 0.26;
@@ -275,8 +294,12 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
 
   const projection=new T.Vector3();
   function draw(progress, mobile) {
-    const w = stage.clientWidth,
-      viewHeight = Math.round(stage.clientHeight * (mobile ? 0.7 : 1));
+    const exit=smooth(stage.exitProgress||0);
+    const w = stage.clientWidth;
+    const targetHeight=stage.clientHeight*(mobile?mix(.7,1,exit):1);
+    // Quantize intermediate phone sizes to limit backing-buffer reallocations
+    // while the camera reveals more of the actual floor on its final approach.
+    const viewHeight = Math.round(mobile&&exit>0&&exit<1?Math.round(targetHeight/24)*24:targetHeight);
     if (!w || !viewHeight) return;
     const now = performance.now(),
       elapsed = now - previousTime;
@@ -307,8 +330,7 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     const previous=i?side(i-1)*offset:0;
     const x=mix(previous,side(i)*offset,smooth(t));
     const path=Math.max(0,progress-1);
-    const exit=smooth(stage.exitProgress||0);
-    const z=distance-path*pitch-exit*6.6;
+    const z=distance-path*pitch-exit*(mobile?5.1:6.6);
     if (progress !== last) {
       velocity = T.MathUtils.clamp(0.6 * velocity + 0.1 * (progress - last), -0.017, 0.017);
       swingStart = now;
@@ -322,7 +344,7 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     small = mobile;
     currentX = mix(currentX, mobile ? 0 : pan, 0.18);
     currentY = mix(currentY, mobile ? 0 : tilt, 0.18);
-    camera.position.set((mobile?x:x*.04)*(1-exit)+currentX, y+currentY,z);
+    camera.position.set(((mobile?x:x*.04)+currentX)*(1-exit), mix(y,2.65,exit)+currentY*(1-exit),z);
     let push = 0;
     if (zoom) {
       push = smooth((now - zoom.at) / 380);
@@ -337,7 +359,7 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     }
     dust.position.y = 0.21 * Math.sin(progress * 2) + currentY;
     dust.position.x = currentX * 3 + Math.sin(progress) * 0.27;
-    if (!mobile && Math.abs(currentX - pan) + Math.abs(currentY - tilt) > 0.004) schedule();
+    if (!mobile && exit<.99 && Math.abs(currentX - pan) + Math.abs(currentY - tilt) > 0.004) schedule();
 
     camera.fov = (2 * Math.atan(fovWidth / (2 * aspect)) * 180) / Math.PI;
     camera.setViewOffset(
@@ -352,20 +374,43 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     camera.updateProjectionMatrix();
     const a=mounts[Math.max(0,i-1)].color,b=mounts[Math.min(i,mounts.length-1)].color;
     const daylight=document.body.dataset.light==="day",theme=document.body.dataset.theme;
-    rim.color.copy(a).lerp(b,smooth(t));
+    rim.color.copy(a).lerp(b,smooth(t)).lerp(new T.Color(0xc8c9ba),exit);
     if(theme==="mono")rim.color.set(0xc8c8c8);
     wallWash.color.copy(rim.color);
     key.color.set(0xe1e5db).lerp(rim.color,.24);
-    key.intensity=daylight?95:58;
-    fill.intensity=daylight?1.8:1.45;
-    rim.intensity=exit?80:165*enter+45;
-    wallWash.intensity=theme==="mono"?40:150*enter+24;
+    key.intensity=mix(daylight?95:58,daylight?55:34,exit);
+    fill.intensity=mix(daylight?1.8:1.45,daylight?1.25:.85,exit);
+    rim.intensity=mix(165*enter+45,35,exit);
+    wallWash.intensity=mix(theme==="mono"?40:150*enter+24,28,exit);
     const lightX=mix(previous,side(i)*offset,smooth(t));
     rim.position.set(lightX,3.67,z-focusDepth-1.2);
     wallWash.position.set(Math.max(-6,Math.min(6,lightX*2.2)),3.5,z-focusDepth-1.7);
     rays.visible=false;
-    key.position.set(lightX,6.8,z-1.7);
-    key.target.position.set(lightX,2.35,z-focusDepth);
+    key.position.set(mix(lightX,0,exit),6.8,z-1.7);
+    key.target.position.set(mix(lightX,0,exit),mix(2.35,3.65,exit),mix(z-focusDepth,chamber.z+.55,exit));
+    const distanceToWall=z-chamber.z;
+    for(const lamp of chamber.lamps) {
+      lamp.visible=distanceToWall<28;
+      lamp.intensity=32+18*exit;
+    }
+    chamber.uniforms.revealAmount.value=smooth((exit-.12)/.55);
+    chamber.uniforms.revealAll.value=inkToggle?.getAttribute("aria-pressed")==="true"?1:0;
+    // Update the actual UV of the wall hit; no HTML layer or screen-space image.
+    if(wallPointer&&exit>.12){
+      const rect=canvas.getBoundingClientRect();
+      const px=(wallPointer.clientX-rect.left)/rect.width;
+      const py=(wallPointer.clientY-rect.top)/rect.height;
+      camera.updateMatrixWorld(true);
+      chamber.art.updateWorldMatrix(true,false);
+      ray.setFromCamera({x:px*2-1,y:1-py*2},camera);
+      const hit=px>=0&&px<=1&&py>=0&&py<=1?ray.intersectObject(chamber.art,false)[0]:null;
+      if(hit?.uv){
+        chamber.uniforms.revealUV.value.set(
+          T.MathUtils.clamp(hit.uv.x,.045,.955),T.MathUtils.clamp(hit.uv.y,.135,.865)
+        );
+        canvas.dataset.wallHit="true";
+      }else delete canvas.dataset.wallHit;
+    }else delete canvas.dataset.wallHit;
     mounts.forEach(({ mount, art, reflection }, j) => {
       const dz = z + j * pitch;
       reflection.visible = mount.visible = dz > 0.8 && dz < 48;
@@ -411,5 +456,15 @@ export async function createScene(stage, projects, open, ready, positionPlacard 
     stage.classList.add("immersive");
     draw(last, small);
   };
+  // The final art loads after the core scene, without blocking the first exhibits.
+  loader.loadAsync("/assets/dragon-mural.webp").then(texture=>{
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+    chamber.material.map=texture;
+    chamber.material.color.set(0xffffff);
+    chamber.material.needsUpdate=true;
+    canvas.dataset.wallReady="true";
+    schedule();
+  }).catch(()=>{canvas.dataset.wallReady="false";});
   return draw;
 }

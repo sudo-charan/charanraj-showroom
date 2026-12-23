@@ -57,122 +57,61 @@
   to { transform: translate3d(16%, 5%, 0) rotate(3deg); }
 }
 
-/* A dedicated panoramic artwork: no text, controls or navigation on the print. */
-#home #finale:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: stretch;
-  padding: 0;
-  background: #080b0a;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
-}
-#home.mural-finale #mast:not(:focus-within) {
+/* Only the lite/2D gallery needs a CSS approximation of the wall. In WebGL
+   this element is absent from the rendered scene, and the mural is geometry. */
+#home.at-dragon-wall #mast:not(:focus-within) {
   transform: translateY(-110%);
   opacity: 0;
   pointer-events: none;
 }
-#finale .ink-dragon {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  --ink-half: clamp(45px, 4.35vw, 85px);
-  --ink-x: 50%;
-  --ink-y: 47%;
-  cursor: crosshair;
-  touch-action: pan-y pinch-zoom;
+#dragonWallBackdrop {
+  position:absolute;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#080c0bd9,#101612d6 30%,#101410e8 76%,#090d0c),url(/assets/ink-relief.webp) center/cover;
+  border:5px solid #202722;border-radius:50% 50% 0 0 / 11% 11% 0 0;
+  box-shadow:inset 0 0 0 2px #7b837550,0 9px 16px #000a;
 }
-#finale .ink-dragon img { object-fit: cover; object-position: 18% 50%; }
-#finale .ink-dragon .ink-monochrome { filter: grayscale(1) contrast(1.22) brightness(.88); }
-/* Clip the identical color print to a small framed inspection window.
-   Unlike a floating thumbnail, it stays pixel-aligned with the monochrome artwork. */
-#finale .ink-dragon .ink-color {
-  mask-image: none;
-  -webkit-mask-image: none;
-  clip-path: inset(calc(var(--ink-y) - var(--ink-half))
-      calc(100% - var(--ink-x) - var(--ink-half))
-      calc(100% - var(--ink-y) - var(--ink-half))
-      calc(var(--ink-x) - var(--ink-half)) round 2px);
+#dragonWallBackdrop[hidden]{display:none;}
+#dragonWallPreview {
+  position:absolute;left:50%;transform:translate(-50%,-50%);
+  z-index:1; isolation:isolate; pointer-events:auto; cursor:crosshair;
+  border:3px solid #a29c83; outline:9px solid #222820;
+  box-shadow:0 0 0 13px #101411,0 8px 26px #000b;
+  --ink-half:clamp(12px,3.1vw,58px);
 }
-#finale .ink-dragon .ink-color img { filter: saturate(1.13) brightness(1.13) contrast(1.03); }
-#finale .ink-dragon.ink-all .ink-color { clip-path: none; }
-#finale .ink-lens {
-  position: absolute;
-  z-index: 2;
-  left: var(--ink-x);
-  top: var(--ink-y);
-  width: calc(2 * var(--ink-half));
-  height: calc(2 * var(--ink-half));
-  transform: translate(-50%, -50%);
-  border: 1px solid #dfd2b5cb;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #080b0a75, 0 10px 24px #0005;
-  pointer-events: none;
+#dragonWallPreview[hidden] { display:none; }
+#dragonWallPreview img { transform:none; object-fit:fill; }
+#dragonWallPreview .ink-monochrome { filter:grayscale(1) contrast(1.22) brightness(.78); }
+#dragonWallPreview .ink-color {
+  mask-image:none;-webkit-mask-image:none;
+  clip-path:inset(calc(var(--ink-y) - var(--ink-half))
+    calc(100% - var(--ink-x) - var(--ink-half))
+    calc(100% - var(--ink-y) - var(--ink-half))
+    calc(var(--ink-x) - var(--ink-half)) round 1px);
 }
-#finale .ink-all .ink-lens { display: none; }
-#finale .ink-dragon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, #080b0a77, transparent 9%, transparent 85%, #080b0a 100%);
+#dragonWallPreview.ink-all .ink-color {clip-path:none;}
+#dragonWallPreview .ink-lens {
+  position:absolute;left:var(--ink-x);top:var(--ink-y);
+  height:calc(2*var(--ink-half));width:calc(2*var(--ink-half));
+  transform:translate(-50%,-50%);border:1px solid #dfd2b5cb;
+  pointer-events:none;
 }
-#finale .farewell {
-  box-sizing: border-box;
-  position: relative;
-  flex: 0 0 auto;
-  z-index: 1;
-  width: 100%;
-  max-width: none;
-  padding: 20px var(--edge) max(22px, env(safe-area-inset-bottom));
-  border-top: 1px solid #bdbbb021;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px 28px;
-  text-align: left;
+#dragonWallPreview.ink-all .ink-lens{display:none;}
+.webgl[data-wall-hit="true"] {cursor:crosshair;}
+#chamberControls:not([hidden]) {
+  position:absolute;z-index:4;right:var(--edge);bottom:clamp(20px,3.5vh,56px);
+  display:flex;align-items:center;gap:14px;
+  border:1px solid #c9cbb52e;background:#080b0bd9;
+  padding:8px 13px;font-size:12px;max-width:calc(100% - 2 * var(--edge));
 }
-#finale .farewell h2 {
-  font: 400 clamp(18px, 1.7vw, 26px)/1.25 var(--display);
-  max-width: none;
-  margin: 0;
+#chamberControls button, #chamberControls a {min-height:32px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+#chamberControls .ink-toggle[aria-pressed="true"] {color:#e8c998;}
+#chamberControls :focus-visible {outline:2px solid #e6e5dc;outline-offset:3px;}
+@media(max-width:900px) {
+  #chamberControls:not([hidden]) {bottom:76px;gap:10px;padding:5px 10px;}
 }
-#finale .ink-instruction { display: block; margin-top: 6px; color: #a4ada5; font-size: 11px; }
-#finale .finale-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 11px 20px;
+@media(max-height:560px) and (orientation:landscape) {
+  #chamberControls:not([hidden]) {bottom:58px;}
 }
-#finale .finalActions, #finale nav { gap: 12px; margin: 0; }
-#finale .finalActions a { padding: 9px 12px; border-color: #cdd4c14a; font-size: 12px; }
-#finale .finalActions a:first-child { background: #e6e5dc; border-color: #e6e5dc; color: #151a16; }
-#finale .finalActions a:not(:first-child) { background: #090b0a; }
-#finale nav, #finale #replay { font-size: 12px; }
-#finale .ink-toggle {
-  min-height: 36px;
-  padding: 6px 11px;
-  border: 1px solid #d4dac14c;
-  color: #e6e7de;
-  background: #101410;
-  font-size: 12px;
-  white-space: nowrap;
-}
-#finale .ink-toggle::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border: 1px solid #d7d4ca;
-  vertical-align: -1px;
-  margin-right: 7px;
-  background: linear-gradient(90deg, #b68a56 50%, #d8d9d0 50%);
-}
-#finale .ink-toggle[aria-pressed="true"]::before { background: #b68a56; }
-#finale .ink-toggle:focus-visible { outline: 2px solid #e6e5dc; outline-offset: 4px; }
 
 /* A separate, quieter print eases the transition from projects into About. */
 .ink-passage {
@@ -190,28 +129,9 @@
   background: linear-gradient(180deg, #080b0a 0%, transparent 18%, transparent 79%, #080b0a 100%);
 }
 .recruiter #inkPassage { display: none; }
-@media (max-width: 900px) {
-  #finale .farewell { flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 13px; padding-bottom: 16px; }
-  #finale .finale-controls { justify-content: flex-start; gap: 9px 14px; }
-}
-@media (max-width: 720px) and (orientation: portrait), (max-width: 720px) and (min-height: 561px) {
-  #finale .ink-dragon { --ink-half: 45px; }
-  #finale .ink-dragon img { object-position: 12% 50%; }
-  #finale .farewell h2 { font-size: 20px; }
-  #finale .ink-instruction { font-size: 10px; margin-top: 3px; }
-  #finale .finalActions a { padding: 8px 10px; }
-  .ink-passage { height: clamp(190px, 54vw, 300px); }
-}
-@media (pointer: coarse) {
-  #finale .ink-dragon { cursor: auto; }
-}
-@media (max-height: 560px) and (orientation: landscape) {
-  #finale .farewell { flex-direction: row; align-items: center; padding: 10px var(--edge); gap: 10px; }
-  #finale .finale-heading { max-width: 200px; }
-  #finale .farewell h2 { font-size: 18px; }
-  #finale .ink-instruction { display: none; }
-  #finale .ink-toggle { min-height: 30px; }
-  #finale .finalActions a { padding: 7px 10px; }
+@media(max-width:720px) and (orientation:portrait) {
+  .ink-passage {height:clamp(190px,54vw,300px);}
+  #dragonWallPreview {--ink-half:clamp(15px,6vw,27px);}
 }
 @media (prefers-reduced-motion: reduce) {
   .ink-mural img { transform: none; }

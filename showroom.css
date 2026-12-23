@@ -23,17 +23,7 @@
 #placard button {min-height:32px;border-bottom:1px solid #bda480;font-size:12px;}
 #home .caption {background:#110e0beb; border-color:#c4ab802b;z-index:4;}
 #home .rail {z-index:4;}
-#home .ending :is(.caption,.rail,#sound,.explore) {visibility:hidden;}
-#home #finale:not([hidden]) {position:absolute;inset:0;z-index:5;display:grid;align-items:center;justify-items:start;padding:8vh var(--edge) 0;background:linear-gradient(90deg,#100d0bf7 0%,#100d0bec 26%,#100d0baf 47%,transparent 77%),linear-gradient(0deg,#100d0b99,transparent 42%),url(/assets/torii.webp) 75% center/cover;}
-#finale .farewell {max-width:min(610px,70vw);}
-#finale .mark {display:block;color:var(--gold);font-size:42px;margin-bottom:18px;}
-#finale h2 {font-size:clamp(44px,5.6vw,100px);line-height:1;max-width:10.5ch;text-wrap:balance;}
-#finale p {font-size:clamp(13px,1.2vw,18px);margin:22px 0;}
-#finale .finalActions,#finale nav {display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;}
-#finale .finalActions a {border:1px solid #c9ae8059;padding:12px 16px;}
-#finale .finalActions a:first-child {background:#c9ae80;color:#17100a;}
-#finale nav {margin-top:26px;gap:24px;}
-#finale nav a,#replay {text-decoration:underline;text-underline-offset:5px;}
+#home .ending :is(.caption,.explore) {visibility:hidden;}
 #home #loading:not([hidden]) {position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:0;background:#17110d;overflow:hidden;}
 #home #loading .door {position:absolute;inset:0 50% 0 0;border:8px solid #29211a;background:repeating-linear-gradient(90deg,#1c1711 0 5px,transparent 5px 10vw),repeating-linear-gradient(#1c1711 0 5px,transparent 5px 14vh),url(/assets/paper.svg),radial-gradient(ellipse at right,#73543c,#271c13);transition:transform .62s cubic-bezier(.65,0,.2,1);}
 #home #loading .rightDoor {inset:0 0 0 50%;scale:-1 1;}
@@ -52,24 +42,14 @@
  #home #placard small {font-size:10px;margin:4px 0;}
  #home #placard button {min-height:25px;}
  #home .caption {bottom:12%;left:var(--edge);right:var(--edge);gap:8px;}
- #home #finale:not([hidden]) {align-items:end;justify-items:center;text-align:center;padding:0 var(--edge) 9vh;background:linear-gradient(0deg,#110d0b 8%,#110d0bdf 34%,transparent 85%),url(/assets/torii.webp) 65% top/cover;}
- #finale .farewell {max-width:100%;}
- #finale h2 {font-size:clamp(34px,9vw,60px);margin:0 auto;max-width:13ch;}
- #finale .finalActions,#finale nav {justify-content:center;gap:10px;}
- #finale .mark {font-size:36px;margin-bottom:12px;}
 }
 @media(max-width:720px) and (max-height:650px) and (orientation:portrait) {
  #home #placard p {display:none;}
  #home #placard:not([hidden]) {top:58%;}
- #finale .mark {display:none;}
 }
 @media(max-height:560px) and (orientation:landscape) {
  #home #placard:not([hidden]) {font-size:11px;width:25vw;padding:7px 11px;}
  #home .intro h1 {font-size:clamp(36px,6.5vw,70px);}
- #finale .mark {display:none;}
- #finale h2 {font-size:clamp(28px,7vh,48px);}
- #finale p {margin:12px 0;}
- #finale nav {margin-top:12px;}
 }
 
 /* Ink pavilion — silver-grey structure and artwork-led color, with no full-screen UI chrome. */

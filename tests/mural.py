@@ -1,4 +1,4 @@
-"""Exercise the ink finale, scroll-driven divider, touch and motion preferences."""
+"""Exercise the lite gallery wall, scroll-driven divider, touch and reduced motion."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -15,21 +15,22 @@ with sync_playwright() as p:
         page.wait_for_selector(".rail a")
         page.evaluate("document.fonts.ready")
         page.evaluate("""() => scrollTo({top:document.querySelector('.hall').offsetHeight-document.querySelector('.stage').clientHeight,behavior:'instant'})""")
-        finale=page.locator("#finale")
-        page.wait_for_function("!document.querySelector('#finale').inert")
-        page.wait_for_function("Array.from(document.querySelectorAll('#dragonMural img')).every(i=>i.complete&&i.naturalWidth>0)")
-        assert finale.is_visible()
-        assert page.locator("body").evaluate("el=>el.classList.contains('mural-finale')")
+        controls=page.locator("#chamberControls")
+        controls.wait_for()
+        page.wait_for_function("Array.from(document.querySelectorAll('#dragonWallPreview img')).every(i=>i.complete&&i.naturalWidth>0)")
+        assert controls.is_visible()
+        assert page.locator("#finale").count()==0
+        assert page.locator("body").evaluate("el=>el.classList.contains('at-dragon-wall')")
         assert page.locator("#mast").evaluate("el=>getComputedStyle(el).opacity")!="1" or page.locator("#mast").evaluate("el=>getComputedStyle(el).pointerEvents")=="none"
-        mural=page.locator("#dragonMural")
+        mural=page.locator("#dragonWallPreview")
         box=mural.bounding_box()
         point=(box["x"]+box["width"]*.25, box["y"]+box["height"]*.43)
         if touch:page.touchscreen.tap(*point)
         else:page.mouse.move(*point)
-        page.wait_for_function("""() => {let el=document.querySelector('#dragonMural'); return Math.abs(parseFloat(el.style.getPropertyValue('--ink-x'))-25)<3}""")
+        page.wait_for_function("""() => {let el=document.querySelector('#dragonWallPreview'); return Math.abs(parseFloat(el.style.getPropertyValue('--ink-x'))-25)<3}""")
         assert 39 < float(mural.evaluate("el=>parseFloat(el.style.getPropertyValue('--ink-y'))")) < 47
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        for el in finale.locator("h2, a, button").all():
+        for el in controls.locator("a, button").all():
             rect=el.bounding_box()
             assert rect and rect['x']>=-1 and rect['y']>=-1 and rect['x']+rect['width']<=width+1 and rect['y']+rect['height']<=height+1,(width,height,rect,el.inner_text())
         page.screenshot(path=f"/tmp/mural-end-{width}.jpg",type="jpeg",quality=88)

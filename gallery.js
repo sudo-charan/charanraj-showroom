@@ -30,8 +30,8 @@ const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
 );
 const count = projects.length;
-const placard = $("#placard"), finale = $("#finale");
-initInkMural(finale, $("#inkPassage"));
+const placard = $("#placard"), wallPreview = $("#dragonWallPreview"), wallBackdrop = $("#dragonWallBackdrop"), chamberControls = $("#chamberControls");
+initInkMural(wallPreview, $("#inkPassage"), $("#inkToggle"));
 placard.querySelector("button").onclick = () => showDetail(Math.max(0,active));
 function positionPlacard(left, top, right, bottom) {
   if (portrait.matches) return;
@@ -202,34 +202,47 @@ function render() {
         [0.501, 0.45, 0.171],
         [0.617, 0.493, 0.124],
       ];
+  const ending = step ? clamp(scrollY / step - count) : 0;
   const fade = 1 - ease(clamp(progress * 1.65));
   intro.style.translate = "0 " + (-40 * (1-fade)) + "px";
   intro.style.opacity = fade;
   intro.inert = fade < 0.4;
-  $(".shadow").style.opacity = mobile ? 1 : fade;
-  $(".print").style.transform = "scale(" + (1 + progress * 0.095) + ")";
+  $(".shadow").style.opacity = mobile ? 1-.88*ease(ending) : fade;
+  $(".print").style.transform = "scale(" + (1 + progress * 0.095 + ending*.13) + ")";
   $(".room").style.opacity = 1 - 0.3 * focus;
-  const ending = step ? clamp(scrollY / step - count) : 0;
   stage.exitProgress = ending;
-  if (progress > count - 1.1) prepareInkMural(finale);
-  finale.hidden = ending === 0;
-  finale.inert = ending < .9;
-  finale.style.opacity = ease(ending);
+  const immersive = renderScene && stage.classList.contains("immersive") && !reduced.matches;
+  if (!immersive && progress > count - 1.1) prepareInkMural(wallPreview);
+  wallPreview.hidden = immersive || ending < .02;
+  wallBackdrop.hidden=wallPreview.hidden;
+  if (!wallPreview.hidden) {
+    const widthPx=Math.min(width*.87,roomHeight*1.65)*mix(.30,1,ease(ending));
+    wallPreview.style.width=widthPx+"px";
+    wallPreview.style.height=(widthPx/3)+"px";
+    wallPreview.style.top=mix(roomHeight*.41,roomHeight*.39,ease(ending))+"px";
+    wallPreview.style.opacity=ease(clamp(ending*2.5));
+    wallBackdrop.style.width=Math.min(width*.98,widthPx*1.114)+"px";
+    wallBackdrop.style.height=(roomHeight*mix(.32,.71,ease(ending)))+"px";
+    wallBackdrop.style.top=(roomHeight*mix(.24,.065,ease(ending)))+"px";
+    wallBackdrop.style.opacity=ease(clamp(ending*2.25));
+    wallPreview.inert=ending<.62;
+  }
+  chamberControls.hidden=ending<.64 || !step;
   const current = progress < .58 ? -1 : Math.max(0, Math.round(progress)-1);
   const rest = 1 - ease(clamp(Math.abs(progress - Math.round(progress)) * 1.8));
   placard.hidden = current < 0 || ending > .2 || !step;
   placard.inert = rest < .35 || !!travelling;
   placard.style.opacity = Math.max(0,rest);
-  const inExhibit = progress>.64 && ending<.42 && scrollY < hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter");
+  const inExhibit = progress>.64 && scrollY <= hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter");
   document.body.classList.toggle("in-exhibition",inExhibit);
-  document.body.classList.toggle("mural-finale",ending>.42 && scrollY<=hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter"));
-  $("#galleryExit").hidden = !inExhibit;
+  document.body.classList.toggle("at-dragon-wall",ending>.42 && inExhibit);
+  $("#galleryExit").hidden = !inExhibit || ending>.42;
   caption.hidden = current < 0 || ending > .4;
   caption.inert = !!travelling;
   explore.hidden = current >= 0;
   stage.classList.toggle("viewing", current >= 0);
   stage.classList.toggle("ending", ending > .4);
-  $(".rail").inert = ending > .4;
+  $(".rail").inert = false;
   if (current !== active || !step) {
     active = current;
 
@@ -245,7 +258,7 @@ function render() {
       placard.querySelector("small").textContent = projects[active].tech;
     }
   }
-  if (renderScene && stage.classList.contains("immersive") && !reduced.matches) {
+  if (immersive) {
     renderScene(progress, mobile);
     return;
   }
@@ -283,7 +296,7 @@ function render() {
       opacity: opacity * (1 - ending),
       zIndex: 10 - i,
       filter: "brightness(" + light + ") grayscale(" + (i===0&&!focus?0:clamp(depth - .25 + focus*.3)) + ")",
-      pointerEvents: opacity > 0.6 ? "auto" : "none",
+      pointerEvents: opacity * (1-ending) > 0.6 ? "auto" : "none",
     });
     frame.style.setProperty("--lines", i === 0 && progress < 1 ? 0.08 : clamp(depth));
     Object.assign(reflection.style, {
@@ -402,7 +415,7 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener(
   "scroll",
   () => {
-    if (scrollY > hall.offsetHeight-height+2) document.body.classList.remove("in-exhibition","mural-finale");
+    if (scrollY > hall.offsetHeight-height+2) document.body.classList.remove("in-exhibition","at-dragon-wall");
     if (!scheduled && scrollY < hall.offsetHeight + height) {
       scheduled = true;
       requestAnimationFrame(render);
@@ -489,7 +502,7 @@ document.addEventListener("visibilitychange", volume);
 let startTouch, touchMoved=false;
 stage.addEventListener("touchstart",event=>{
   const t=event.touches[0];
-  startTouch=event.touches.length===1&&withinGallery()&&!event.target.closest("nav,a,button:not(.frame),article,section#finale") ? [t.clientX,t.clientY]:null;
+  startTouch=event.touches.length===1&&withinGallery()&&!event.target.closest("nav,a,button:not(.frame),article,#dragonWallPreview") ? [t.clientX,t.clientY]:null;
   touchMoved=false;
 },{passive:true});
 stage.addEventListener("touchmove",event=>{

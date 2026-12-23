@@ -41,8 +41,9 @@ with sync_playwright() as p:
         page.wait_for_timeout(1850)
         assert abs(page.evaluate("scrollY")-2*step)<3
         page.evaluate("scrollTo({top: " + str(step*(page.locator('.rail a').count()+1)) + ",behavior:'instant'})")
-        page.locator("#finale a").first.wait_for()
-        assert page.locator("#finale h2").is_visible()
+        page.locator("#chamberControls a").first.wait_for()
+        assert page.locator("#dragonWallPreview").is_visible()
+        assert page.locator("#finale").count()==0
         page.screenshot(path=f"/tmp/ink-end-{w}.jpg",type="jpeg",quality=85)
         assert not errors,errors
         page.close()
