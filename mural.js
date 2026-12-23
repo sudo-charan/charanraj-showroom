@@ -13,7 +13,8 @@ export function prepareInkMural(finale) {
 export function initInkMural(finale, passage) {
   const mural = finale.querySelector(".ink-dragon");
   const toggle = finale.querySelector(".ink-toggle");
-  const interactive = event => event.target.closest("a,button,nav");
+  const instruction = finale.querySelector(".ink-instruction");
+  if (matchMedia("(pointer: coarse)").matches) instruction.textContent = "Touch the artwork to reveal color.";
   let pointerFrame = 0, target;
 
   const drawLens = () => {
@@ -21,8 +22,11 @@ export function initInkMural(finale, passage) {
     if (!target || finale.hidden || finale.inert) return;
     const bounds = mural.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    const x = clamp((target.clientX - bounds.left) / bounds.width);
-    const y = clamp((target.clientY - bounds.top) / bounds.height);
+    const lens = mural.querySelector(".ink-lens").getBoundingClientRect();
+    const marginX = Math.min(.5, lens.width / (2 * bounds.width));
+    const marginY = Math.min(.5, lens.height / (2 * bounds.height));
+    const x = clamp((target.clientX - bounds.left) / bounds.width, marginX, 1 - marginX);
+    const y = clamp((target.clientY - bounds.top) / bounds.height, marginY, 1 - marginY);
     set(mural, "--ink-x", (x * 100).toFixed(2) + "%");
     set(mural, "--ink-y", (y * 100).toFixed(2) + "%");
     if (!reduced.matches) {
@@ -31,18 +35,18 @@ export function initInkMural(finale, passage) {
     }
   };
   function aim(event) {
-    if (interactive(event) || finale.hidden || finale.inert || mural.classList.contains("ink-all")) return;
+    if (finale.hidden || finale.inert || mural.classList.contains("ink-all")) return;
     if (event.pointerType === "touch" && event.type === "pointermove" && !event.buttons) return;
     target = { clientX: event.clientX, clientY: event.clientY };
     if (!pointerFrame) pointerFrame = requestAnimationFrame(drawLens);
   }
-  finale.addEventListener("pointermove", aim, { passive: true });
-  finale.addEventListener("pointerdown", aim, { passive: true });
+  mural.addEventListener("pointermove", aim, { passive: true });
+  mural.addEventListener("pointerdown", aim, { passive: true });
   // Touch taps and horizontal drags reveal the artwork; vertical scroll stays native.
   toggle.addEventListener("click", () => {
     const on = mural.classList.toggle("ink-all");
     toggle.setAttribute("aria-pressed", String(on));
-    toggle.textContent = on ? "Back to ink" : "Reveal color";
+    toggle.textContent = on ? "Back to ink" : "Reveal all color";
   });
 
   // The second mural's lens follows scroll progress, only while it is visible.

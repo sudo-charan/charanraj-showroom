@@ -222,6 +222,7 @@ function render() {
   placard.style.opacity = Math.max(0,rest);
   const inExhibit = progress>.64 && ending<.42 && scrollY < hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter");
   document.body.classList.toggle("in-exhibition",inExhibit);
+  document.body.classList.toggle("mural-finale",ending>.42 && scrollY<=hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter"));
   $("#galleryExit").hidden = !inExhibit;
   caption.hidden = current < 0 || ending > .4;
   caption.inert = !!travelling;
@@ -401,7 +402,7 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener(
   "scroll",
   () => {
-    if (scrollY > hall.offsetHeight-height+2) document.body.classList.remove("in-exhibition");
+    if (scrollY > hall.offsetHeight-height+2) document.body.classList.remove("in-exhibition","mural-finale");
     if (!scheduled && scrollY < hall.offsetHeight + height) {
       scheduled = true;
       requestAnimationFrame(render);

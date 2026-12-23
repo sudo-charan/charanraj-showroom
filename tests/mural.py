@@ -19,6 +19,8 @@ with sync_playwright() as p:
         page.wait_for_function("!document.querySelector('#finale').inert")
         page.wait_for_function("Array.from(document.querySelectorAll('#dragonMural img')).every(i=>i.complete&&i.naturalWidth>0)")
         assert finale.is_visible()
+        assert page.locator("body").evaluate("el=>el.classList.contains('mural-finale')")
+        assert page.locator("#mast").evaluate("el=>getComputedStyle(el).opacity")!="1" or page.locator("#mast").evaluate("el=>getComputedStyle(el).pointerEvents")=="none"
         mural=page.locator("#dragonMural")
         box=mural.bounding_box()
         point=(box["x"]+box["width"]*.25, box["y"]+box["height"]*.43)
@@ -36,9 +38,12 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert toggle.get_attribute("aria-pressed")=="true"
         assert mural.evaluate("el=>el.classList.contains('ink-all')")
-        assert mural.locator(".ink-color").evaluate("el=>getComputedStyle(el).maskImage")=="none"
+        assert mural.locator(".ink-color").evaluate("el=>getComputedStyle(el).clipPath")=="none"
+        assert not mural.locator(".ink-lens").is_visible()
         toggle.click()
         assert toggle.get_attribute("aria-pressed")=="false"
+        assert mural.locator(".ink-lens").is_visible()
+        assert mural.locator(".ink-color").evaluate("el=>getComputedStyle(el).clipPath")!="none"
         passage=page.locator("#inkPassage")
         passage.scroll_into_view_if_needed()
         page.wait_for_function("document.querySelector('#inkPassage').classList.contains('ink-visible')")
