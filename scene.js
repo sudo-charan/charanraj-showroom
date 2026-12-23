@@ -3,12 +3,12 @@ import * as T from "three";
 
 // Distances are measured in metres. Each exhibit hangs in its own bay.
 const pitch = 8,
-  span = 4.1,
+  span = 4.25,
   height = (span * 9) / 16;
 const side = (i) => (i % 2 ? -1 : 1);
 const mix = T.MathUtils.lerp;
 const smooth = (x) => T.MathUtils.smoothstep(x, 0, 1);
-export async function createScene(stage, projects, open, ready) {
+export async function createScene(stage, projects, open, ready, positionPlacard = () => {}) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", {
     alpha: true,
@@ -19,16 +19,16 @@ export async function createScene(stage, projects, open, ready) {
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(50, 1, 0.1, 58);
-  scene.fog = new T.FogExp2(0x17120e, 0.033);
-  scene.add(new T.HemisphereLight(0xffeddb, 0x74665b, 1.15));
-  const key = new T.SpotLight(0xffdfb1, 98, 21, 0.68, 0.8);
+  scene.fog = new T.FogExp2(0x090e0c, 0.027);
+  scene.add(new T.HemisphereLight(0xe2e8e2, 0x646e64, 1.65));
+  const key = new T.SpotLight(0xd9dcd4, 62, 22, 0.78, 0.85);
   scene.add(key, key.target);
-  const fill = new T.DirectionalLight(0xffeee6, 1.2);
+  const fill = new T.DirectionalLight(0xe2e7df, 1.4);
   fill.position.set(-2, 5, 4);
   scene.add(fill);
-  const metal = new T.MeshStandardMaterial({ color: 0xb69b70, metalness: 0.52, roughness: 0.36 });
-  const ebony = new T.MeshStandardMaterial({ color: 0x282526, roughness: 0.66 });
-  const stone = new T.MeshStandardMaterial({ color: 0x302a24, roughness: 0.86 });
+  const metal = new T.MeshStandardMaterial({ color: 0xb8c3b9, metalness: 0.45, roughness: 0.39 });
+  const ebony = new T.MeshStandardMaterial({ color: 0x171c19, roughness: 0.66 });
+  const stone = new T.MeshStandardMaterial({ color: 0x4a514a, roughness: 0.84 });
   const box = new T.BoxGeometry(),
     loader = new T.TextureLoader();
   function block(group, mat, x, y, z, w, h, d) {
@@ -41,12 +41,18 @@ export async function createScene(stage, projects, open, ready) {
   const canReflect = innerWidth >= 1000 && (navigator.hardwareConcurrency || 4) >= 4;
   const length = Math.max(96, projects.length * pitch + 40),
     center = 18 - length / 2;
-  architecture(scene, stone, metal, pitch, projects.length);
+  const relief=await loader.loadAsync("/assets/ink-relief.webp").catch(()=>null);
+  if(relief){
+    relief.colorSpace=T.SRGBColorSpace;
+    relief.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+  }
+  architecture(scene, stone, metal, pitch, projects.length,relief);
   const marble = floorMap(length);
   const mirror = canReflect ? mirrorFloor(scene, length, center) : null;
   const rays = beam(scene);
-  const rim = new T.PointLight(0xc89161, 45, 12);
-  scene.add(rim);
+  const rim = new T.PointLight(0xa5ad9f, 80, 15);
+  const wallWash=new T.PointLight(0xffffff,100,12);
+  scene.add(rim,wallWash);
   if (canReflect) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
@@ -59,9 +65,9 @@ export async function createScene(stage, projects, open, ready) {
     new T.PlaneGeometry(24, length),
     new T.MeshStandardMaterial({
       map: marble,
-      roughness: 0.52,
+      roughness: 0.59,
       transparent: true,
-      opacity: 0.76,
+      opacity: 0.79,
       depthWrite: false,
     }),
   );
@@ -113,19 +119,43 @@ export async function createScene(stage, projects, open, ready) {
       }
       mount.add(chain);
       const art = new T.Mesh(
-        new T.PlaneGeometry(span, height),
-        new T.MeshBasicMaterial({ map: texture }),
+        new T.PlaneGeometry(span,height),
+        new T.MeshBasicMaterial({map:texture})
       );
+      // Only the distant prints are rendered as silver ink; the focused exhibit
+      // remains accurate to the original project artwork. No global grayscale filter.
+      const fadeUniform={value:0};
+      art.material.onBeforeCompile=shader=>{
+        shader.uniforms.inkAmount=fadeUniform;
+        shader.fragmentShader="uniform float inkAmount;\n"+shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+           float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+           vec3 silver=vec3(.9,.96,.92)*luma;
+           float grain=.93+.07*sin(vMapUv.y*940.);
+           diffuseColor.rgb=mix(diffuseColor.rgb,silver*grain,inkAmount);`
+        );
+      };
+      art.material.customProgramCacheKey=()=>"gallery-print-v1";
+      art.userData.ink=fadeUniform;
       art.position.z = 0.156;
       art.castShadow = true;
-      const sample = document.createElement("canvas");
-      sample.width = sample.height = 1;
-      const pixel = sample.getContext("2d");
-      pixel.drawImage(texture.image, 0, 0, 1, 1);
-      const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
-      const color = new T.Color().setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace);
-      const peak = Math.max(color.r, color.g, color.b, 0.02);
-      color.multiplyScalar(1 / peak);
+      const accents={vibin:0xb44332,guard:0xd8a35c,studio:0x738fc9,search:0xa06cb2,study:0x7ca59a};
+      const color=new T.Color(accents[p.id]??0x9daba5);
+      if(!(p.id in accents)){
+        try{
+          const sample=document.createElement("canvas");sample.width=sample.height=8;
+          const pixel=sample.getContext("2d");pixel.drawImage(texture.image,0,0,8,8);
+          const rgba=pixel.getImageData(0,0,8,8).data;
+          let best=0;
+          for(let n=0;n<rgba.length;n+=4){
+            const r=rgba[n]/255,g=rgba[n+1]/255,b=rgba[n+2]/255;
+            const strength=(Math.max(r,g,b)-Math.min(r,g,b))*Math.max(r,g,b);
+            if(strength>best){best=strength;color.setRGB(r,g,b,T.SRGBColorSpace);}
+          }
+          if(best>.1)color.multiplyScalar(1/Math.max(color.r,color.g,color.b,.15));
+        }catch{}
+      }
       art.userData.index = i;
       mount.add(art);
       const reflection = new T.Mesh(
@@ -243,6 +273,7 @@ export async function createScene(stage, projects, open, ready) {
       });
   }
 
+  const projection=new T.Vector3();
   function draw(progress, mobile) {
     const w = stage.clientWidth,
       viewHeight = Math.round(stage.clientHeight * (mobile ? 0.7 : 1));
@@ -266,20 +297,18 @@ export async function createScene(stage, projects, open, ready) {
       );
       renderer.setSize(w, h);
     }
-    const aspect = w / h,
-      enter = smooth(progress);
-    const i = Math.floor(progress),
-      t = progress - i;
-    const focusDepth = mobile ? 5.1 : 6.4;
-    const fovWidth = mix(mobile ? 1.21 : Math.max(1.5, aspect * .79),
-      mobile ? Math.max(1.34, aspect * 1.35) : Math.max(1.84,aspect*1.08),enter);
-    const distance = mix(mobile ? 7.25 : 10.65, focusDepth, enter);
-    const offset = mobile ? 1.43 : 2.55;
-    const previous = i ? side(i - 1) * offset : 0;
-    const x = mix(previous, side(i) * offset, smooth(t));
-    const path = i < 1 ? 0 : i - 1 + mix(t, smooth(t), 0.65);
-    const exit = smooth(stage.exitProgress || 0);
-    const z = distance - path * pitch - exit*6;
+    const aspect=w/h, enter=smooth(progress);
+    const i=Math.floor(progress),t=progress-i;
+    const focusDepth=mobile?5.1:5.95;
+    // Constant field of view, distance-driven camera. No jump at exhibit boundaries.
+    const fovWidth=mobile?mix(1.25,Math.max(1.34,aspect*1.35),enter):Math.max(1.62,aspect*.94);
+    const distance=mix(mobile?7.25:10.3,focusDepth,Math.min(1,progress));
+    const offset=mobile?1.43:2.42;
+    const previous=i?side(i-1)*offset:0;
+    const x=mix(previous,side(i)*offset,smooth(t));
+    const path=Math.max(0,progress-1);
+    const exit=smooth(stage.exitProgress||0);
+    const z=distance-path*pitch-exit*6.6;
     if (progress !== last) {
       velocity = T.MathUtils.clamp(0.6 * velocity + 0.1 * (progress - last), -0.017, 0.017);
       swingStart = now;
@@ -288,12 +317,12 @@ export async function createScene(stage, projects, open, ready) {
     const sway = velocity * Math.sin(3.2 * age) * Math.exp(-2.2 * age);
     if (age > 1.6) velocity = 0;
     if (velocity && age < 1.6 && quality > 0.56) schedule();
-    const y = mix(mobile ? 2.35 : 1.72, 2.34, enter);
+    const y = mix(mobile ? 2.35 : 1.83, 2.32, enter);
     last = progress;
     small = mobile;
     currentX = mix(currentX, mobile ? 0 : pan, 0.18);
     currentY = mix(currentY, mobile ? 0 : tilt, 0.18);
-    camera.position.set((mobile?x:x*.08)*(1-exit)+currentX, y + currentY, z);
+    camera.position.set((mobile?x:x*.04)*(1-exit)+currentX, y+currentY,z);
     let push = 0;
     if (zoom) {
       push = smooth((now - zoom.at) / 380);
@@ -314,36 +343,35 @@ export async function createScene(stage, projects, open, ready) {
     camera.setViewOffset(
       w,
       h,
-      -w * (mobile ? -.056*(1-enter) : .135*(1-enter) +
-         (.19 - (offset*.92)/(focusDepth*fovWidth))*(x/offset)*enter*(1-exit))*(1-push),
-      h * (mobile ? -.045*enter : mix(.045,.015,enter))*(1-push),
+      -w * (mobile?-.05*(1-enter):.105*(1-enter))*(1-push),
+      h * (mobile ? -.045*enter : mix(.054,.012,enter))*(1-push),
       w,
       h,
     );
     camera.zoom = 1 + push * 0.1;
     camera.updateProjectionMatrix();
-    const a = mounts[Math.max(0, i - 1)].color,
-      b = mounts[Math.min(i, mounts.length - 1)].color;
-    const daylight = document.body.dataset.light === "day";
-    const theme = document.body.dataset.theme;
-    rim.color.copy(a).lerp(b, smooth(t));
-    if (theme === "mono") rim.color.set(0xc8c8c8);
-    key.color.set(daylight ? 0xffecd3 : 0xffd6a4).lerp(rim.color, 0.28);
-    key.intensity = daylight ? 156 : 105;
-    fill.intensity = daylight ? 1.6 : 1.2;
-    rim.position.set(mix(previous, side(i) * offset, smooth(t)), 2.1, z - focusDepth - 1.6);
-    rays.position.set(x + 1, 3.87, z - focusDepth + 0.7);
-    rays.rotation.z = -0.24;
-    rays.material.uniforms.tint.value.copy(key.color);
-    rays.visible = quality > 0.56;
-    key.position.set(x, 5.8, z - 1.35);
-    key.target.position.set(x, 1.7, z - focusDepth);
+    const a=mounts[Math.max(0,i-1)].color,b=mounts[Math.min(i,mounts.length-1)].color;
+    const daylight=document.body.dataset.light==="day",theme=document.body.dataset.theme;
+    rim.color.copy(a).lerp(b,smooth(t));
+    if(theme==="mono")rim.color.set(0xc8c8c8);
+    wallWash.color.copy(rim.color);
+    key.color.set(0xe1e5db).lerp(rim.color,.24);
+    key.intensity=daylight?95:58;
+    fill.intensity=daylight?1.8:1.45;
+    rim.intensity=exit?80:165*enter+45;
+    wallWash.intensity=theme==="mono"?40:150*enter+24;
+    const lightX=mix(previous,side(i)*offset,smooth(t));
+    rim.position.set(lightX,3.67,z-focusDepth-1.2);
+    wallWash.position.set(Math.max(-6,Math.min(6,lightX*2.2)),3.5,z-focusDepth-1.7);
+    rays.visible=false;
+    key.position.set(lightX,6.8,z-1.7);
+    key.target.position.set(lightX,2.35,z-focusDepth);
     mounts.forEach(({ mount, art, reflection }, j) => {
       const dz = z + j * pitch;
-      reflection.visible = mount.visible = dz > 0 && dz < 44;
+      reflection.visible = mount.visible = dz > 0.8 && dz < 48;
       if (!mount.visible) return;
       reflection.visible = !mirror?.visible;
-      const angle = -side(j) * 0.12 * smooth(Math.abs(progress - j - 1));
+      const angle = -side(j) * 0.07 * smooth(Math.abs(progress - j - 1));
       mount.position.set(side(j) * offset, 2.47, -j * pitch);
       mount.rotation.set(sway, angle, 0, "YXZ");
       // The chain tops are the pivot, so a swing moves the lower edge most.
@@ -352,10 +380,25 @@ export async function createScene(stage, projects, open, ready) {
       reflection.position.copy(mount.position);
       reflection.position.y *= -1;
       reflection.rotation.set(-sway, angle, 0);
-      const brightness = 1 - 0.47 * smooth((dz - 10) / 8);
-      art.material.color.setScalar(brightness);
+      const distant=smooth((dz-8.6)/8.5);
+      art.userData.ink.value=Math.min(1,distant);
+      art.material.color.setScalar(1-.31*distant);
+      reflection.material.color.setScalar(.72-.32*distant);
+      reflection.material.opacity=.52*(1-.65*distant);
     });
-    renderer.render(scene, camera);
+    renderer.render(scene,camera);
+    // The label is projected from the exhibit itself, not a fixed panel on the opposite wall.
+    const index=Math.max(0,Math.min(mounts.length-1,Math.round(progress)-1));
+    const target=mounts[index].mount;
+    if(target.visible && exit<.4){
+      let l=w,r=0,top=h,bottom=0;
+      for(const sx of [-1,1])for(const sy of [-1,1]){
+        projection.set(sx*(span+.24)/2,sy*(height+.24)/2,.16).applyMatrix4(target.matrixWorld).project(camera);
+        const px=(projection.x+1)*w/2,py=(1-projection.y)*h/2;
+        l=Math.min(l,px);r=Math.max(r,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+      }
+      positionPlacard(l,top,r,bottom);
+    }
   }
   canvas.onwebglcontextlost = (e) => {
     e.preventDefault();

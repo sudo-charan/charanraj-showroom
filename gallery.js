@@ -30,7 +30,15 @@ const portrait = matchMedia(
 );
 const count = projects.length;
 const placard = $("#placard"), finale = $("#finale");
-placard.querySelector("button").onclick = () => showDetail(active);
+placard.querySelector("button").onclick = () => showDetail(Math.max(0,active));
+function positionPlacard(left, top, right, bottom) {
+  if (portrait.matches) return;
+  const w = Math.max(0,right-left);
+  const labelWidth = Math.min(Math.max(w,180),380,width-2*22);
+  placard.style.setProperty("--note-x",Math.max(22,Math.min(width-labelWidth-22,left))+"px");
+  placard.style.setProperty("--note-y",Math.max(86,Math.min(height-145,bottom+10))+"px");
+  placard.style.setProperty("--note-w",labelWidth+"px");
+}
 const number = (value) => String(value).padStart(2, "0");
 const clamp = (value) => Math.max(0, Math.min(value, 1));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -167,7 +175,7 @@ function layout() {
   cancelTravel();
   width = stage.clientWidth;
   height = stage.clientHeight;
-  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.92 : 1.12));
+  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 1.08 : 1.20));
   hall.style.height = height + step * (count + 1) + "px";
   frames.forEach(({ stop }, i) => (stop.style.top = step * (i + 1) + "px"));
   render();
@@ -180,7 +188,7 @@ function render() {
   const progress = step ? Math.min(count, Math.max(0, scrollY / step)) : 0;
   const focus = ease(clamp(progress));
   const roomHeight = height * (mobile ? 0.7 : 1);
-  const maxWidth = Math.min(width * (mobile ? 0.8 : 0.45), height * (mobile ? 0.53 : 0.84));
+  const maxWidth = Math.min(width * (mobile ? 0.8 : 0.46), height * (mobile ? 0.53 : 0.88));
   const opening = mobile
     ? [
         [0.625, 0.49, 0.66],
@@ -192,7 +200,8 @@ function render() {
         [0.501, 0.45, 0.171],
         [0.617, 0.493, 0.124],
       ];
-  const fade = clamp(1 - progress * 1.75);
+  const fade = 1 - ease(clamp(progress * 1.65));
+  intro.style.translate = "0 " + (-40 * (1-fade)) + "px";
   intro.style.opacity = fade;
   intro.inert = fade < 0.4;
   $(".shadow").style.opacity = mobile ? 1 : fade;
@@ -203,11 +212,14 @@ function render() {
   finale.hidden = ending === 0;
   finale.inert = ending < .9;
   finale.style.opacity = ease(ending);
-  const current = Math.round(progress) - 1;
-  const rest = 1 - ease(clamp(Math.abs(progress - Math.round(progress)) * 2));
+  const current = progress < .58 ? -1 : Math.max(0, Math.round(progress)-1);
+  const rest = 1 - ease(clamp(Math.abs(progress - Math.round(progress)) * 1.8));
   placard.hidden = current < 0 || ending > .2 || !step;
-  placard.inert = rest < .9 || !!travelling;
-  placard.style.opacity = rest;
+  placard.inert = rest < .35 || !!travelling;
+  placard.style.opacity = Math.max(0,rest);
+  const inExhibit = progress>.64 && ending<.42 && scrollY < hall.offsetHeight-height+2 && !document.body.classList.contains("recruiter");
+  document.body.classList.toggle("in-exhibition",inExhibit);
+  $("#galleryExit").hidden = !inExhibit;
   caption.hidden = current < 0 || ending > .4;
   caption.inert = !!travelling;
   explore.hidden = current >= 0;
@@ -249,10 +261,11 @@ function render() {
       focus,
     );
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
-    const x = width * mix(start[0], 0.5 + side * ((mobile ? shift * 0.89 : 0.19 * scale) + retreat * 1.25), focus);
+    const x = width * mix(start[0], 0.5 + side * ((mobile ? shift * 0.89 : 0.225 * scale) + retreat * 1.25), focus);
     const y =
       roomHeight * mix(start[1], (mobile ? 0.58 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
-    const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
+    if(i===active) positionPlacard(x-w/2,y-w*.28125,x+w/2,y+w*.28125);
+    const angle = mix(-side * 7, -side * 12 * clamp(depth + retreat), focus);
     const light = mix(i === 0 ? 1 : i === 1 ? 0.68 : 0.45, 1 - 0.64 * clamp(depth), focus);
     const opacity = clamp((3.6 - distance) * 2) * clamp(1 - retreat * 1.4);
     const transform =
@@ -265,7 +278,7 @@ function render() {
       transform,
       opacity: opacity * (1 - ending),
       zIndex: 10 - i,
-      filter: "brightness(" + light + ") grayscale(" + clamp(depth - 1 + focus) + ")",
+      filter: "brightness(" + light + ") grayscale(" + (i===0&&!focus?0:clamp(depth - .25 + focus*.3)) + ")",
       pointerEvents: opacity > 0.6 ? "auto" : "none",
     });
     frame.style.setProperty("--lines", i === 0 && progress < 1 ? 0.08 : clamp(depth));
@@ -278,50 +291,83 @@ function render() {
     });
   });
 }
-// Wheel bursts are treated as one gesture; the next exhibit always takes 1.65s.
-let travelling = 0, lastWheel = 0;
+// Continuous distance-based camera control. Wheel deltas are bounded and integrated
+// in time, rather than turning every wheel event into a full exhibit jump.
+let travelling=0, steering=0, targetY=0, motorY=0, motorAt=0, lastDirection=0;
 function cancelTravel() {
   cancelAnimationFrame(travelling);
-  travelling = 0;
+  cancelAnimationFrame(steering);
+  travelling=steering=0;
+  targetY=motorY=scrollY;
+  lastDirection=0;
 }
 function withinGallery() {
   return !!step && !document.body.classList.contains("recruiter") &&
-    !document.querySelector("dialog[open]") && scrollY <= step * (count + 1) + 2;
+    !document.querySelector("dialog[open]") && scrollY<=step*(count+1)+2;
 }
 function travel(target) {
   cancelTravel();
-  const start = scrollY, distance = target - start;
-  if (!step || reduced.matches || Math.abs(distance) < 2) {
-    scrollTo({top:target, behavior:"instant"});
+  const start=scrollY, distance=target-start;
+  if (!step || reduced.matches || Math.abs(distance)<2) {
+    scrollTo({top:target,behavior:"instant"});
     return;
   }
-  const begin = performance.now(), duration = Math.max(950, 1650 * Math.abs(distance) / step);
-  function advance(now) {
-    const t = clamp((now - begin) / duration);
-    scrollTo({top: Math.round(start + distance * ease(t)), behavior:"instant"});
-    travelling = t < 1 ? requestAnimationFrame(advance) : 0;
-    if (!travelling) render();
+  // Deliberate multi-exhibit jumps use a short fade rather than a high-speed fly-through.
+  if (Math.abs(distance)>step*1.6) {
+    stage.animate([{opacity:.22},{opacity:1}],{duration:480});
+    scrollTo({top:target,behavior:"instant"});
+    return;
   }
-  travelling = requestAnimationFrame(advance);
-  placard.inert = caption.inert = true;
+  const begin=performance.now(), duration=Math.max(650,1550*Math.abs(distance)/step);
+  function advance(now) {
+    const t=clamp((now-begin)/duration);
+    scrollTo({top:Math.round(start+distance*ease(t)),behavior:"instant"});
+    travelling=t<1?requestAnimationFrame(advance):0;
+    if(!travelling) render();
+  }
+  travelling=requestAnimationFrame(advance);
+  caption.inert=placard.inert=true;
+}
+function steer(delta) {
+  if(!withinGallery()||!delta) return;
+  if(travelling) cancelTravel();
+  if(!steering){motorY=targetY=scrollY;motorAt=performance.now();}
+  const direction=Math.sign(delta);
+  if(lastDirection && direction!==lastDirection) targetY=motorY;
+  lastDirection=direction;
+  const limit=step*.48;
+  targetY=Math.max(0,Math.min(step*(count+1),motorY+limit,Math.max(motorY-limit,targetY+delta)));
+  if(steering) return;
+  function advance(now) {
+    const dt=Math.min(.05,Math.max(.001,(now-motorAt)/1000));motorAt=now;
+    const diff=targetY-motorY;
+    if(Math.abs(diff)<1.5){motorY=targetY;scrollTo({top:Math.round(motorY),behavior:"instant"});steering=0;lastDirection=0;render();return;}
+    // Limit forward speed to 0.62 exhibits per second, taper to rest.
+    const speed=Math.sign(diff)*Math.min(step*.62,Math.max(16,Math.abs(diff)*5.1));
+    motorY+=Math.sign(diff)*Math.min(Math.abs(diff),Math.abs(speed)*dt);
+    scrollTo({top:Math.round(motorY),behavior:"instant"});
+    steering=requestAnimationFrame(advance);
+  }
+  steering=requestAnimationFrame(advance);
 }
 function move(delta) {
-  if (!withinGallery() || travelling) return;
-  const next = Math.round(scrollY / step) + delta;
-  if (next > count + 1) $("#work").scrollIntoView();
-  else travel(Math.max(0, next) * step);
+  if(!withinGallery()||travelling) return;
+  const p=scrollY/step, next=delta>0?Math.floor(p+.04)+1:Math.ceil(p-.04)-1;
+  if(next>count+1){cancelTravel();$("#work").scrollIntoView();}
+  else travel(Math.max(0,next)*step);
 }
-window.addEventListener("wheel", event => {
-  if (!withinGallery() || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-  const delta = Math.sign(event.deltaY);
-  if (!delta) return;
-  if (!travelling && scrollY >= step*(count+1)-2 && delta > 0) return;
+window.addEventListener("wheel",event=>{
+  if(!withinGallery()||event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
+  const direction=Math.sign(event.deltaY);
+  if(!travelling&&!steering && scrollY>=step*(count+1)-2 && direction>0)return;
+  if(!travelling&&!steering && scrollY<=0 && direction<0)return;
   event.preventDefault();
-  const now = performance.now(), fresh = !lastWheel || now - lastWheel > 240;
-  lastWheel = now;
-  if (fresh && !travelling) move(delta);
-}, {passive:false});
+  const pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?height:1);
+  steer(direction*Math.min(Math.abs(pixels)*1.15,step*.26));
+},{passive:false});
 window.addEventListener("hashchange",cancelTravel);
+document.querySelectorAll("a[href^=\"#\"]:not(.rail a)").forEach(a=>a.addEventListener("click",cancelTravel));
+$("#recruiter").addEventListener("click",cancelTravel);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelTravel();});
 explore.onclick = () => move(1);
 $("#enter").onclick = () => step ? move(1) : $("#work").scrollIntoView();
@@ -352,6 +398,7 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener(
   "scroll",
   () => {
+    if (scrollY > hall.offsetHeight-height+2) document.body.classList.remove("in-exhibition");
     if (!scheduled && scrollY < hall.offsetHeight + height) {
       scheduled = true;
       requestAnimationFrame(render);
@@ -381,7 +428,7 @@ function initScene() {
     window.addEventListener("scroll",reveal,{once:true,passive:true});
     import("./scene.js")
       .then(({ createScene }) =>
-        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.querySelector("small").textContent=Math.round(100*value)+"%"}),
+        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.querySelector("small").textContent=Math.round(100*value)+"%"}, positionPlacard),
       )
       .then((draw) => {
         if (!draw) return;
@@ -434,31 +481,24 @@ sound.onclick = () => {
 };
 document.addEventListener("visibilitychange", volume);
 
-// Vertical touch movement stays native. Horizontal swipes move one gallery stop.
-let startTouch;
-stage.addEventListener(
-  "touchstart",
-  (event) => {
-    const t = event.touches[0];
-    startTouch =
-      event.touches.length === 1 && withinGallery() && !event.target.closest("nav,a,button:not(.frame),article,section#finale") ? [t.clientX, t.clientY] : null;
-  },
-  { passive: true },
-);
-stage.addEventListener("touchmove", event => {
-  if (startTouch && withinGallery() && scrollY < step*(count+1)-2 && event.cancelable) event.preventDefault();
-}, {passive:false});
-stage.addEventListener(
-  "touchend",
-  (event) => {
-    if (!startTouch) return;
-    const t = event.changedTouches[0],
-      dx = t.clientX - startTouch[0],
-      dy = t.clientY - startTouch[1];
-    startTouch = null;
-    if (Math.max(Math.abs(dx),Math.abs(dy)) > 45) move((Math.abs(dx)>Math.abs(dy)?dx:dy)<0?1:-1);
-  },
-  { passive: true },
-);
+// Touch dragging moves continuously, with the same velocity cap as a mouse wheel.
+let startTouch, touchMoved=false;
+stage.addEventListener("touchstart",event=>{
+  const t=event.touches[0];
+  startTouch=event.touches.length===1&&withinGallery()&&!event.target.closest("nav,a,button:not(.frame),article,section#finale") ? [t.clientX,t.clientY]:null;
+  touchMoved=false;
+},{passive:true});
+stage.addEventListener("touchmove",event=>{
+  if(!startTouch||!withinGallery()||!event.cancelable)return;
+  const t=event.touches[0],dx=startTouch[0]-t.clientX,dy=startTouch[1]-t.clientY;
+  if(!touchMoved&&Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+  if(scrollY>=step*(count+1)-2&&dy>0)return;
+  event.preventDefault();touchMoved=true;
+  steer(Math.abs(dx)>Math.abs(dy)?dx*1.7:dy*1.7);
+  startTouch=[t.clientX,t.clientY];
+},{passive:false});
+stage.addEventListener("touchend",()=>{startTouch=null;},{passive:true});
+stage.addEventListener("touchcancel",()=>{startTouch=null;touchMoved=false;},{passive:true});
+stage.addEventListener("click",event=>{if(touchMoved){event.preventDefault();event.stopImmediatePropagation();touchMoved=false;}},true);
 import { tools } from "./tools.js";
 tools(data, showDetail);

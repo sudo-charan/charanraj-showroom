@@ -2,7 +2,7 @@ import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 
 // Repeat the same stonework in each bay without a draw call per ornament.
-export function architecture(scene, stone, metal, pitch, count) {
+export function architecture(scene, stone, metal, pitch, count, relief) {
   const axis = new T.Object3D(),
     parts = new Map();
   function add(geometry, mat, x, y, z, sx = 1, sy = 1, sz = 1, ry = 0) {
@@ -20,16 +20,22 @@ export function architecture(scene, stone, metal, pitch, count) {
     fillet = plinth.clone();
   const vault = new T.TorusGeometry(1, 0.035, 8, 40, Math.PI);
   const moulding = new T.TorusGeometry(1, 0.009, 6, 40, Math.PI);
-  const lamp = new T.MeshBasicMaterial({ color: 0xffcf84 });
+  const lamp = new T.MeshBasicMaterial({ color: 0xc9d2b8 });
   const lampGeo = new T.CylinderGeometry(0.06, 0.07, 0.62, 10);
   // recessed timber and paper panels below the historic stone vaults.
-  const timber = new T.MeshStandardMaterial({color:0x30271f,roughness:.85});
-  const paper = new T.MeshStandardMaterial({color:0x786343,roughness:.92});
+  const timber = new T.MeshStandardMaterial({color:0x282c29,roughness:.72});
+  const paper = new T.MeshStandardMaterial({
+    color:0xb5beb5,map:relief,roughness:.9,bumpMap:relief,bumpScale:.17,
+    emissive:0x8b968c,emissiveMap:relief,emissiveIntensity:.16
+  });
+  const ribGeo=new T.BoxGeometry(), beamGeo=new T.BoxGeometry(), railGeo=new T.BoxGeometry();
+  const edgeMetal=new T.MeshStandardMaterial({color:0x888d80,metalness:.32,roughness:.66});
+  const panelEdge=new T.MeshStandardMaterial({color:0x303831,roughness:.78});
   const panelGeo = new T.BoxGeometry(), latticeGeo = new T.BoxGeometry();
   const ceilingGeo = new T.CylinderGeometry(7.32,7.32,8,40,1,true,-Math.PI/2,Math.PI);
   ceilingGeo.rotateX(-Math.PI/2);
-  const ceiling = new T.MeshStandardMaterial({color:0x211b17,roughness:.96,side:T.DoubleSide});
-  const lampPaper = new T.MeshBasicMaterial({color:0xdca66b});
+  const ceiling = new T.MeshStandardMaterial({color:0x252c27,map:relief,roughness:.96,side:T.DoubleSide});
+  const lampPaper = new T.MeshBasicMaterial({color:0xbabfb1});
   const lanternBody = new T.CylinderGeometry(.19,.19,.58,12);
   const lanternRim = new T.CylinderGeometry(.22,.22,.06,12);
   const cord = new T.CylinderGeometry(.012,.012,1,5);
@@ -37,12 +43,25 @@ export function architecture(scene, stone, metal, pitch, count) {
     const z = -bay * pitch;
     add(ceilingGeo, ceiling, 0, 6.38, z-4, 1,.61,1);
     add(vault, stone, 0, 6.38, z, 7.35, 4.5, 5);
+    // Longitudinal joists and layered ribs give the lacquered ceiling real depth.
+    for(let r=-5;r<=5;r++){
+      const x=r*1.25, y=6.38+4.46*Math.sqrt(Math.max(0,1-(x/7.35)**2));
+      add(beamGeo,panelEdge,x,y-.12,z-4,.095,.13,8);
+    }
+    for(const zz of [z-2,z-4,z-6]) add(moulding,metal,0,6.38,zz,7.05,4.31,2.9);
     add(moulding, metal, 0, 6.38, z, 7.05, 4.27, 5);
     for (const dir of [-1, 1]) {
       const x = dir * 7.35;
       add(panelGeo,paper,x+dir*.34,3.1,z-4,.16,5.5,7.94);
-      for(let j=0;j<15;j++) add(latticeGeo,timber,x+dir*.16,3.12,z-.25-j*.52,.17,5.55,.08);
-      for(const y of [.48,1.1,3.45,5.88]) add(latticeGeo,timber,x+dir*.13,y,z-4,.19,.11,8);
+      for(const zz of [z-.2,z-4,z-7.8]) {
+        add(latticeGeo,timber,x+dir*.16,3.1,zz,.22,5.55,.15);
+        add(railGeo,edgeMetal,x+dir*.02,3.1,zz,.02,5.42,.023);
+      }
+      for(const y of [.55,1.13,5.78]) {
+        add(latticeGeo,timber,x+dir*.13,y,z-4,.24,.13,8);
+        add(railGeo,edgeMetal,x+dir*.005,y+.09,z-4,.035,.033,8);
+      }
+      for(let j=0;j<20;j++) add(ribGeo,panelEdge,x+dir*.04,.85,z-.2-j*.39,.23,.5,.055);
       add(shaft, stone, x, 3.39, z);
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6;
@@ -97,7 +116,7 @@ export function floorMap(length) {
           0.045 * Math.sin(89 * u + 58 * v),
       );
       const light = x < 256 === y < 256;
-      const base = light ? 106 : 44;
+      const base = light ? 118 : 34;
       const lum =
         x % 256 < 2 || y % 256 < 2
           ? 24
@@ -106,7 +125,7 @@ export function floorMap(length) {
             6 * waves +
             Math.random() * 6;
       const i = 4 * (x + y * 512);
-      pixels.data.set([lum, lum * 0.94, lum * 0.86, 255], i);
+      pixels.data.set([lum, lum * 0.995, lum * 0.97, 255], i);
     }
   ctx.putImageData(pixels, 0, 0);
   const map = new T.CanvasTexture(canvas);
@@ -118,7 +137,7 @@ export function floorMap(length) {
 }
 export function mirrorFloor(scene, length, center) {
   const mirror = new Reflector(new T.PlaneGeometry(24, length), {
-    color: 0xb49579,
+    color: 0x92988d,
     textureWidth: 576,
     textureHeight: 336,
     clipBias: 0.002,
