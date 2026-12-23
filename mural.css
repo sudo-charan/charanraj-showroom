@@ -1,0 +1,175 @@
+/* Living Ink: a lightweight pair of original, self-hosted exhibition prints.
+   The color layer is identical to the monochrome print, so the lens stays aligned. */
+.ink-mural {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #090b0a;
+  --ink-x: 54%;
+  --ink-y: 42%;
+  --ink-radius: clamp(100px, 13vw, 228px);
+  --ink-shift-x: 0px;
+  --ink-shift-y: 0px;
+}
+.ink-mural img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transform: translate3d(var(--ink-shift-x), var(--ink-shift-y), 0) scale(1.055);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ink-monochrome {
+  filter: grayscale(1) contrast(1.16) brightness(.81);
+}
+.ink-color {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(circle var(--ink-radius) at var(--ink-x) var(--ink-y),
+    #000 0 44%, #000d 59%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--ink-radius) at var(--ink-x) var(--ink-y),
+    #000 0 44%, #000d 59%, transparent 100%);
+  pointer-events: none;
+}
+.ink-color img { filter: saturate(1.1) contrast(1.04) brightness(1.12); }
+.ink-mural.ink-all .ink-color {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.ink-current {
+  position: absolute;
+  inset: -12%;
+  opacity: .31;
+  background: linear-gradient(108deg, transparent 31%, #c2cfb415 46%, #dfc29b20 50%, transparent 68%);
+  animation: ink-current 18s ease-in-out infinite alternate;
+  animation-play-state: paused;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.ink-mural.ink-visible .ink-current { animation-play-state: running; }
+@keyframes ink-current {
+  from { transform: translate3d(-16%, -5%, 0) rotate(-3deg); }
+  to { transform: translate3d(16%, 5%, 0) rotate(3deg); }
+}
+
+/* The existing end screen becomes a full-bleed mural instead of another UI card. */
+#home #finale:not([hidden]) {
+  align-items: end;
+  justify-items: start;
+  padding: 0 var(--edge) clamp(34px, 7vh, 80px);
+  background: #090b0a;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+#finale .ink-dragon {
+  position: absolute;
+  inset: 7% 0 21%;
+  pointer-events: none;
+}
+#finale .ink-dragon img { object-fit: contain; }
+#finale .ink-dragon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #090b0a99, transparent 23%, transparent 41%, #090b0a22 70%, #090b0a 100%),
+              linear-gradient(90deg, #090b0a66, transparent 42%);
+}
+#finale .farewell {
+  position: relative;
+  z-index: 1;
+  max-width: min(760px, 80vw);
+  text-align: left;
+}
+#finale .farewell .mark { font-size: 28px; margin: 0 0 8px; }
+#finale .farewell h2 { font-size: clamp(37px, 4.4vw, 74px); max-width: 20ch; line-height: 1.02; }
+#finale .farewell p { margin: 12px 0 16px; color: #dce0d8; }
+#finale .finalActions a:first-child { background: #e6e5dc; border-color: #e6e5dc; color: #151a16; }
+#finale .finalActions a:not(:first-child) { background: #090b0a88; border-color: #aeb7ab75; }
+#finale nav { margin-top: 16px; }
+#finale .ink-toggle {
+  position: absolute;
+  z-index: 2;
+  top: max(90px, 12vh);
+  right: var(--edge);
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #d4dac15c;
+  background: #090b0acd;
+  color: #e6e7de;
+  font-size: 12px;
+  letter-spacing: .025em;
+}
+#finale .ink-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #e3d9c7;
+  border-radius: 50%;
+  vertical-align: -1px;
+  margin-right: 8px;
+  background: linear-gradient(90deg, #b68a56 50%, #d8d9d0 50%);
+}
+#finale .ink-toggle[aria-pressed="true"]::before { background: #b68a56; }
+#finale .ink-toggle:focus-visible { outline: 2px solid #e6e5dc; outline-offset: 4px; }
+
+/* A separate, quieter print eases the transition from projects into About. */
+.ink-passage {
+  height: clamp(220px, 30vw, 460px);
+  --ink-radius: clamp(82px, 11vw, 180px);
+  --ink-y: 50%;
+}
+.ink-passage img { object-position: 50% 52%; }
+.ink-passage .ink-monochrome { filter: grayscale(1) contrast(1.12) brightness(.72); }
+.ink-passage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #080b0a 0%, transparent 18%, transparent 79%, #080b0a 100%);
+}
+.recruiter #inkPassage { display: none; }
+@media (max-width: 720px) and (orientation: portrait), (max-width: 720px) and (min-height: 561px) {
+  #home #finale:not([hidden]) { padding: 0 var(--edge) 5vh; }
+  #finale .ink-dragon { inset: 0 0 24% 0; --ink-radius: 114px; }
+  #finale .ink-dragon img { object-fit: cover; object-position: 13% 50%; }
+  #finale .ink-dragon::after {
+    background: linear-gradient(180deg,#090b0a90,transparent 22%,transparent 43%,#090b0a 99%);
+  }
+  #finale .farewell { max-width: 100%; }
+  #finale .farewell .mark { display: none; }
+  #finale .farewell h2 { font-size: clamp(32px, 9vw, 52px); margin: 0; }
+  #finale .farewell p { margin: 10px 0 13px; }
+  #finale .finalActions, #finale nav { justify-content: flex-start; gap: 10px 14px; }
+  #finale .finalActions a { padding: 10px 12px; }
+  #finale nav { margin-top: 14px; }
+  #finale .ink-toggle { top: 79px; min-height: 38px; padding: 8px 11px; font-size: 11px; }
+  .ink-passage { height: clamp(190px, 54vw, 300px); }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #finale .farewell h2 { font-size: clamp(29px, 8vw, 39px); }
+  #finale .farewell p { font-size: 12px; }
+  #finale .ink-dragon { bottom: 28%; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #home #finale:not([hidden]) { padding-bottom: 20px; }
+  #finale .farewell .mark { display: none; }
+  #finale .farewell h2 { font-size: clamp(29px, 6vh, 40px); }
+  #finale .farewell p { margin: 8px 0; }
+  #finale .finalActions a { padding: 8px 12px; }
+  #finale nav { margin-top: 9px; }
+  #finale .ink-toggle { top: 68px; min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-mural img { transform: none; }
+  .ink-current { display: none; animation: none; }
+}
+@supports not ((mask-image: radial-gradient(#000, transparent)) or (-webkit-mask-image: radial-gradient(#000, transparent))) {
+  .ink-mural:not(.ink-all) .ink-color { visibility: hidden; }
+}

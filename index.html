@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/exhibit.css" />
     <link rel="stylesheet" href="/showroom.css" />
+    <link rel="stylesheet" href="/mural.css" />
     <script src="/gallery.js" type="module"></script>
   </head>
   <body id="home">
@@ -75,6 +76,12 @@
             <p></p><small></small><button type="button">View project <i class="arrow"></i></button>
           </article>
           <section id="finale" hidden aria-label="End of showroom">
+            <div class="ink-mural ink-dragon" id="dragonMural" aria-hidden="true">
+              <img class="ink-monochrome" src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" />
+              <div class="ink-color"><img src="/assets/dragon-mural.webp" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ink-current"></div>
+            </div>
+            <button class="ink-toggle" id="inkToggle" type="button" aria-pressed="false" aria-controls="dragonMural">Reveal color</button>
             <div class="farewell">
               <span class="mark" aria-hidden="true">CR</span>
               <h2>Let’s build something meaningful.</h2>
@@ -124,6 +131,11 @@
           </p></noscript
         >
       </section>
+      <div id="inkPassage" class="ink-mural ink-passage" aria-hidden="true">
+        <img class="ink-monochrome" src="/assets/koi-passage.webp" alt="" loading="lazy" decoding="async" />
+        <div class="ink-color"><img src="/assets/koi-passage.webp" alt="" loading="lazy" decoding="async" /></div>
+        <div class="ink-current"></div>
+      </div>
       <section id="about" class="section">
         <div class="identity">
           <h2>About me</h2>

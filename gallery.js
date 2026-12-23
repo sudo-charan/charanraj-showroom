@@ -3,6 +3,7 @@ import { populate } from "./profile.js";
 let renderScene;
 import "./contact.js";
 import {navigation} from "./navigation.js";
+import { initInkMural, prepareInkMural } from "./mural.js";
 navigation();
 async function loadContent() {
   try {
@@ -30,6 +31,7 @@ const portrait = matchMedia(
 );
 const count = projects.length;
 const placard = $("#placard"), finale = $("#finale");
+initInkMural(finale, $("#inkPassage"));
 placard.querySelector("button").onclick = () => showDetail(Math.max(0,active));
 function positionPlacard(left, top, right, bottom) {
   if (portrait.matches) return;
@@ -209,6 +211,7 @@ function render() {
   $(".room").style.opacity = 1 - 0.3 * focus;
   const ending = step ? clamp(scrollY / step - count) : 0;
   stage.exitProgress = ending;
+  if (progress > count - 1.1) prepareInkMural(finale);
   finale.hidden = ending === 0;
   finale.inert = ending < .9;
   finale.style.opacity = ease(ending);
