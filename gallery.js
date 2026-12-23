@@ -29,6 +29,8 @@ const portrait = matchMedia(
   "(max-width:720px) and (min-height:561px), (max-width:720px) and (orientation:portrait)",
 );
 const count = projects.length;
+const placard = $("#placard"), finale = $("#finale");
+placard.querySelector("button").onclick = () => showDetail(active);
 const number = (value) => String(value).padStart(2, "0");
 const clamp = (value) => Math.max(0, Math.min(value, 1));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -38,6 +40,7 @@ function artwork(project) {
   const art = document.createElement("span");
   art.className = project.cover === "/assets/vibin.webp" ? "art vibin" : "art";
   const img = new Image();
+  img.decoding = "async";
   img.src = project.cover;
   img.alt = "";
   img.draggable = false;
@@ -122,6 +125,11 @@ const frames = projects.map((project, i) => {
   const name = document.createElement("span");
   name.textContent = project.name;
   tick.append(name);
+  tick.addEventListener("click", (event) => {
+    if (!step || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    travel((i + 1) * step);
+  });
   $(".rail").append(tick);
 
   const tile = document.createElement("button");
@@ -156,10 +164,11 @@ const intro = $(".intro"),
   caption = $(".caption"),
   explore = $(".explore");
 function layout() {
+  cancelTravel();
   width = stage.clientWidth;
   height = stage.clientHeight;
-  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.68 : 0.8));
-  hall.style.height = height + step * count + "px";
+  step = reduced.matches ? 0 : Math.round(height * (portrait.matches ? 0.92 : 1.12));
+  hall.style.height = height + step * (count + 1) + "px";
   frames.forEach(({ stop }, i) => (stop.style.top = step * (i + 1) + "px"));
   render();
 }
@@ -171,7 +180,7 @@ function render() {
   const progress = step ? Math.min(count, Math.max(0, scrollY / step)) : 0;
   const focus = ease(clamp(progress));
   const roomHeight = height * (mobile ? 0.7 : 1);
-  const maxWidth = Math.min(width * (mobile ? 0.87 : 0.58), height * (mobile ? 0.83 : 1.04));
+  const maxWidth = Math.min(width * (mobile ? 0.8 : 0.45), height * (mobile ? 0.53 : 0.84));
   const opening = mobile
     ? [
         [0.625, 0.49, 0.66],
@@ -179,7 +188,7 @@ function render() {
         [0.4, 0.59, 0.18],
       ]
     : [
-        [0.775, 0.403, 0.337],
+        [0.775, 0.403, 0.30],
         [0.501, 0.45, 0.171],
         [0.617, 0.493, 0.124],
       ];
@@ -189,11 +198,25 @@ function render() {
   $(".shadow").style.opacity = mobile ? 1 : fade;
   $(".print").style.transform = "scale(" + (1 + progress * 0.095) + ")";
   $(".room").style.opacity = 1 - 0.3 * focus;
+  const ending = step ? clamp(scrollY / step - count) : 0;
+  stage.exitProgress = ending;
+  finale.hidden = ending === 0;
+  finale.inert = ending < .9;
+  finale.style.opacity = ease(ending);
   const current = Math.round(progress) - 1;
+  const rest = 1 - ease(clamp(Math.abs(progress - Math.round(progress)) * 2));
+  placard.hidden = current < 0 || ending > .2 || !step;
+  placard.inert = rest < .9 || !!travelling;
+  placard.style.opacity = rest;
+  caption.hidden = current < 0 || ending > .4;
+  caption.inert = !!travelling;
+  explore.hidden = current >= 0;
+  stage.classList.toggle("viewing", current >= 0);
+  stage.classList.toggle("ending", ending > .4);
+  $(".rail").inert = ending > .4;
   if (current !== active || !step) {
     active = current;
-    caption.hidden = active < 0;
-    explore.hidden = active >= 0;
+
     frames.forEach(({ tick }, i) => {
       if (i === active) tick.setAttribute("aria-current", "true");
       else tick.removeAttribute("aria-current");
@@ -201,6 +224,9 @@ function render() {
     if (active >= 0) {
       $("#counter").textContent = number(active + 1) + " / " + number(count);
       $("#inspect").textContent = projects[active].name;
+      placard.classList.toggle("west", active % 2 === 0);
+      placard.querySelector("p").textContent = projects[active].description.split(/(?<=[.!?])\s+/)[0];
+      placard.querySelector("small").textContent = projects[active].tech;
     }
   }
   if (renderScene && stage.classList.contains("immersive") && !reduced.matches) {
@@ -223,7 +249,7 @@ function render() {
       focus,
     );
     const shift = Math.sin((Math.min(1, depth) * Math.PI) / 2) * scale;
-    const x = width * mix(start[0], 0.5 + side * (shift * 0.89 + retreat * 1.25), focus);
+    const x = width * mix(start[0], 0.5 + side * ((mobile ? shift * 0.89 : 0.19 * scale) + retreat * 1.25), focus);
     const y =
       roomHeight * mix(start[1], (mobile ? 0.58 : 0.465) + 0.04 * depth * scale - 0.07 * retreat, focus);
     const angle = mix(-side * 13, -side * 18 * clamp(depth + retreat), focus);
@@ -237,7 +263,7 @@ function render() {
       top: y + "px",
       height: w * 0.5625 + "px",
       transform,
-      opacity,
+      opacity: opacity * (1 - ending),
       zIndex: 10 - i,
       filter: "brightness(" + light + ") grayscale(" + clamp(depth - 1 + focus) + ")",
       pointerEvents: opacity > 0.6 ? "auto" : "none",
@@ -248,17 +274,62 @@ function render() {
       left: x + "px",
       top: roomHeight * 1.34 - y + "px",
       transform: transform + " scaleY(-1)",
-      opacity: opacity * light * 0.24,
+      opacity: opacity * light * 0.24 * (1 - ending),
     });
   });
 }
-function move(delta) {
-  if (!step) return;
-  const next = active + 1 + delta;
-  if (next > count) $("#work").scrollIntoView();
-  else window.scrollTo(0, Math.max(0, next) * step);
+// Wheel bursts are treated as one gesture; the next exhibit always takes 1.65s.
+let travelling = 0, lastWheel = 0;
+function cancelTravel() {
+  cancelAnimationFrame(travelling);
+  travelling = 0;
 }
+function withinGallery() {
+  return !!step && !document.body.classList.contains("recruiter") &&
+    !document.querySelector("dialog[open]") && scrollY <= step * (count + 1) + 2;
+}
+function travel(target) {
+  cancelTravel();
+  const start = scrollY, distance = target - start;
+  if (!step || reduced.matches || Math.abs(distance) < 2) {
+    scrollTo({top:target, behavior:"instant"});
+    return;
+  }
+  const begin = performance.now(), duration = Math.max(950, 1650 * Math.abs(distance) / step);
+  function advance(now) {
+    const t = clamp((now - begin) / duration);
+    scrollTo({top: Math.round(start + distance * ease(t)), behavior:"instant"});
+    travelling = t < 1 ? requestAnimationFrame(advance) : 0;
+    if (!travelling) render();
+  }
+  travelling = requestAnimationFrame(advance);
+  placard.inert = caption.inert = true;
+}
+function move(delta) {
+  if (!withinGallery() || travelling) return;
+  const next = Math.round(scrollY / step) + delta;
+  if (next > count + 1) $("#work").scrollIntoView();
+  else travel(Math.max(0, next) * step);
+}
+window.addEventListener("wheel", event => {
+  if (!withinGallery() || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  const delta = Math.sign(event.deltaY);
+  if (!delta) return;
+  if (!travelling && scrollY >= step*(count+1)-2 && delta > 0) return;
+  event.preventDefault();
+  const now = performance.now(), fresh = !lastWheel || now - lastWheel > 240;
+  lastWheel = now;
+  if (fresh && !travelling) move(delta);
+}, {passive:false});
+window.addEventListener("hashchange",cancelTravel);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelTravel();});
 explore.onclick = () => move(1);
+$("#enter").onclick = () => step ? move(1) : $("#work").scrollIntoView();
+$("#replay").onclick = () => {
+  cancelTravel();
+  scrollTo({top:0,behavior:"instant"});
+  if (!reduced.matches) stage.animate([{opacity:.2},{opacity:1}],{duration:700});
+};
 $("#inspect").onclick = () => showDetail(active);
 document.querySelectorAll("[data-step]").forEach((button) => {
   button.onclick = () => move(Number(button.dataset.step));
@@ -272,11 +343,11 @@ document.addEventListener("keydown", (event) => {
     event.ctrlKey
   )
     return;
-  const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  const delta = ["ArrowRight","ArrowDown","PageDown"].includes(event.key) ? 1 : ["ArrowLeft","ArrowUp","PageUp"].includes(event.key) ? -1 : 0;
   if (!delta) return;
   if (document.body.classList.contains("recruiter") && !dialog.open)return;
-  if (dialog.open) showDetail(selected + delta);
-  else if (scrollY <= step * count && step) move(delta);
+  if (dialog.open) { if (["ArrowLeft","ArrowRight"].includes(event.key)) showDetail(selected + delta); }
+  else if (withinGallery()) { event.preventDefault(); move(delta); }
 });
 window.addEventListener(
   "scroll",
@@ -298,12 +369,19 @@ function initScene() {
     !navigator.connection?.saveData &&
     !new URLSearchParams(location.search).has("lite")
   ) {
-    const meter = $("progress"), load=$("#loading");
+    const meter = $("#loading progress"), load=$("#loading");
     load.hidden=false;
-    const timeout=setTimeout(()=>load.hidden=true,3500);
+    const reveal = () => {
+      if (load.classList.contains("ready")) return;
+      load.classList.add("ready");
+      load.inert = true;
+      setTimeout(()=>load.hidden=true,650);
+    };
+    const timeout=setTimeout(reveal,4000);
+    window.addEventListener("scroll",reveal,{once:true,passive:true});
     import("./scene.js")
       .then(({ createScene }) =>
-        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.lastElementChild.textContent=Math.round(100*value)+"%"}),
+        createScene(stage, projects, showDetail, (value) => {meter.value=value;load.querySelector("small").textContent=Math.round(100*value)+"%"}),
       )
       .then((draw) => {
         if (!draw) return;
@@ -311,8 +389,8 @@ function initScene() {
         stage.classList.add("immersive");
         render();
       })
-      .catch(() => stage.classList.remove("immersive"))
-      .finally(()=>{clearTimeout(timeout); load.hidden=true});
+      .catch(() => {stage.classList.remove("immersive");stage.querySelector(".webgl")?.remove();renderScene=null;render();})
+      .finally(()=>{clearTimeout(timeout); requestAnimationFrame(reveal)});
   }
 }
 if (new URLSearchParams(location.search).get("view") !== "recruiter") initScene();
@@ -363,10 +441,13 @@ stage.addEventListener(
   (event) => {
     const t = event.touches[0];
     startTouch =
-      event.touches.length === 1 && !event.target.closest("nav") ? [t.clientX, t.clientY] : null;
+      event.touches.length === 1 && withinGallery() && !event.target.closest("nav,a,button:not(.frame),article,section#finale") ? [t.clientX, t.clientY] : null;
   },
   { passive: true },
 );
+stage.addEventListener("touchmove", event => {
+  if (startTouch && withinGallery() && scrollY < step*(count+1)-2 && event.cancelable) event.preventDefault();
+}, {passive:false});
 stage.addEventListener(
   "touchend",
   (event) => {
@@ -375,7 +456,7 @@ stage.addEventListener(
       dx = t.clientX - startTouch[0],
       dy = t.clientY - startTouch[1];
     startTouch = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
+    if (Math.max(Math.abs(dx),Math.abs(dy)) > 45) move((Math.abs(dx)>Math.abs(dy)?dx:dy)<0?1:-1);
   },
   { passive: true },
 );

@@ -22,12 +22,27 @@ export function architecture(scene, stone, metal, pitch, count) {
   const moulding = new T.TorusGeometry(1, 0.009, 6, 40, Math.PI);
   const lamp = new T.MeshBasicMaterial({ color: 0xffcf84 });
   const lampGeo = new T.CylinderGeometry(0.06, 0.07, 0.62, 10);
+  // recessed timber and paper panels below the historic stone vaults.
+  const timber = new T.MeshStandardMaterial({color:0x30271f,roughness:.85});
+  const paper = new T.MeshStandardMaterial({color:0x786343,roughness:.92});
+  const panelGeo = new T.BoxGeometry(), latticeGeo = new T.BoxGeometry();
+  const ceilingGeo = new T.CylinderGeometry(7.32,7.32,8,40,1,true,-Math.PI/2,Math.PI);
+  ceilingGeo.rotateX(-Math.PI/2);
+  const ceiling = new T.MeshStandardMaterial({color:0x211b17,roughness:.96,side:T.DoubleSide});
+  const lampPaper = new T.MeshBasicMaterial({color:0xdca66b});
+  const lanternBody = new T.CylinderGeometry(.19,.19,.58,12);
+  const lanternRim = new T.CylinderGeometry(.22,.22,.06,12);
+  const cord = new T.CylinderGeometry(.012,.012,1,5);
   for (let bay = -1; bay <= count + 1; bay++) {
     const z = -bay * pitch;
+    add(ceilingGeo, ceiling, 0, 6.38, z-4, 1,.61,1);
     add(vault, stone, 0, 6.38, z, 7.35, 4.5, 5);
     add(moulding, metal, 0, 6.38, z, 7.05, 4.27, 5);
     for (const dir of [-1, 1]) {
       const x = dir * 7.35;
+      add(panelGeo,paper,x+dir*.34,3.1,z-4,.16,5.5,7.94);
+      for(let j=0;j<15;j++) add(latticeGeo,timber,x+dir*.16,3.12,z-.25-j*.52,.17,5.55,.08);
+      for(const y of [.48,1.1,3.45,5.88]) add(latticeGeo,timber,x+dir*.13,y,z-4,.19,.11,8);
       add(shaft, stone, x, 3.39, z);
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6;
@@ -50,6 +65,9 @@ export function architecture(scene, stone, metal, pitch, count) {
       add(plinth, stone, x, 0.35, z - 4, 0.49, 0.7, 8);
       for (const y of [0.76, 6.73, 7.21]) add(fillet, metal, x, y, z - 4, 0.77, 0.045, 8);
       add(lampGeo, lamp, x - dir * 0.45, 3.42, z);
+      add(lanternBody,lampPaper,x-dir*.82,4.76,z-3);
+      for(const y of [4.43,5.09]) add(lanternRim,timber,x-dir*.82,y,z-3);
+      add(cord,timber,x-dir*.82,5.69,z-3,1,1.2,1);
       for (const y of [3.07, 3.77]) add(fillet, metal, x - dir * 0.45, y, z, 0.23, 0.08, 0.23);
     }
   }
@@ -79,7 +97,7 @@ export function floorMap(length) {
           0.045 * Math.sin(89 * u + 58 * v),
       );
       const light = x < 256 === y < 256;
-      const base = light ? 129 : 32;
+      const base = light ? 106 : 44;
       const lum =
         x % 256 < 2 || y % 256 < 2
           ? 24
@@ -88,7 +106,7 @@ export function floorMap(length) {
             6 * waves +
             Math.random() * 6;
       const i = 4 * (x + y * 512);
-      pixels.data.set([lum, lum * 0.95, lum * 0.91, 255], i);
+      pixels.data.set([lum, lum * 0.94, lum * 0.86, 255], i);
     }
   ctx.putImageData(pixels, 0, 0);
   const map = new T.CanvasTexture(canvas);
